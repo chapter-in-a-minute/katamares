@@ -173,3 +173,29 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .rd .txt h3.synh:first-of-type{margin-top:14px}
 .rd .txt p.synp{font-size:calc(17px*var(--z));line-height:1.95;margin:0 0 10px}
 .src{color:var(--ink2);font-size:calc(13px*var(--z));line-height:1.7;margin:10px 0 0}
+
+/* ===== أشرطة تفاعلية: رأس اليوم، عناوين الأقسام، سطر المصدر ===== */
+.hero .wrap[role=button]{cursor:pointer}
+.hero .hint{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-family:var(--head);font-size:calc(13.5px*var(--z));font-weight:800;color:#1b1500;background:var(--gold);border-radius:999px;padding:5px 16px;min-height:38px;line-height:1.6}
+.hero .hint .chev{transition:transform .25s}
+.hero .wrap[aria-expanded=false] .hint .chev{transform:rotate(180deg)}
+.hero .wrap[role=button]:active .hint{filter:brightness(.94)}
+.picker.closed{display:none}
+.sech{display:flex;width:100%;align-items:center;gap:10px;border:1.5px solid var(--line);background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:11px 16px;margin:0 0 12px;text-align:start;min-height:56px;transition:background .2s,border-color .2s}
+.sech:active{background:var(--chip)}
+.sech .sh{display:flex;align-items:center;gap:8px;font-family:var(--head);font-weight:800;font-size:calc(19px*var(--z));color:var(--brand2);line-height:1.6}
+.sech .sh::before{content:"";width:8px;height:22px;border-radius:4px;background:var(--gold);flex:none}
+.sech .sc{flex:1;text-align:end;font-family:var(--head);font-weight:600;font-size:calc(13px*var(--z));color:var(--ink2)}
+.sech .chev{color:var(--ink2);transition:transform .25s;flex:none}
+.sec.closed .sech .chev{transform:rotate(180deg)}
+.sec.closed .secb{display:none}
+.srcbtn{display:flex;width:100%;align-items:center;gap:10px;text-align:start;border:1.5px dashed var(--line);background:var(--surface);border-radius:14px;padding:10px 14px;margin:12px 0 0;color:var(--ink2);font-size:calc(13.5px*var(--z));line-height:1.8;min-height:48px}
+.srcbtn .srct{flex:1}
+.srcbtn .chev{transition:transform .25s;flex:none}
+.srcbtn[aria-expanded=true] .chev{transform:rotate(180deg)}
+.srcbtn:active{background:var(--chip)}
+.srcbox{display:none;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin:8px 0 0;color:var(--ink2);font-size:calc(14px*var(--z));line-height:1.9}
+.srcbox.open{display:block}
+.srcbox p{margin:0 0 8px}
+.srcbox p:last-child{margin:0}
+.srcbox a{font-family:var(--head);font-weight:700;font-size:calc(14px*var(--z))}

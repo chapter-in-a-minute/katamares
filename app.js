@@ -63,14 +63,15 @@ function render() {
   let h = `<header class="top"><div class="wrap row"><div class="logo">القطمارس التفاعلي</div>
     <button class="tbtn" id="zm" aria-label="تصغير الخط">أ−</button><button class="tbtn" id="zp" aria-label="تكبير الخط">أ+</button>
     <button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button></div></header>
-  <section class="hero"><div class="wrap col">
+  <section class="hero"><div class="wrap col" role="button" tabindex="0" id="herot" aria-expanded="true" aria-controls="pk">
     <p class="kick">${AR(g.d)} ${GM[g.m - 1]} ${AR(g.y)} م · ${wd}</p>
     <div class="big">${AR(c.d)} ${C.MONTHS[c.m - 1]} ${AR(c.y)} ق</div>
     <p class="sub">${c.m === 13 ? 'أيام النسيء' : 'الشهر القبطي ' + C.MONTHS[c.m - 1]}${C.isLeap(c.y) ? ' · سنة قبطية كبيسة' : ''}</p>
     <div class="tags">${title ? `<span class="pill">${esc(title)}</span>` : ''}${info ? `<span class="pill">${esc(info)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}</div>
+    <div class="hint"><span id="hintt">إخفاء اختيار التاريخ</span><span class="chev">▾</span></div>
   </div></section>
   <main class="wrap col">
-  <div class="picker"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
+  <div class="picker" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
   if (mode === 'g') {
     h += `<div class="fields"><label>اليوم<input id="gd" type="number" inputmode="numeric" min="1" max="31" value="${g.d}"></label>
       <label>الشهر<select id="gm">${GM.map((n, i) => `<option value="${i + 1}"${i + 1 === g.m ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -105,9 +106,14 @@ function loadSyn() {
   return synP;
 }
 function synSection(c) {
-  return `<section class="sec"><h2>السنكسار</h2>
+  return `<section class="sec"><button class="sech" aria-expanded="true"><span class="sh">السنكسار</span><span class="sc">سير القديسين</span><span class="chev">▾</span></button><div class="secb">
     <div class="rd syn" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">سنكسار اليوم</span><span class="refs"><span>سير قديسي اليوم</span></span><span class="chev">▾</span></button><div class="txt"></div></div>
-    <p class="src">المصدر: طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي.</p></section>`;
+    <button class="srcbtn" aria-expanded="false"><span class="srct">المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي.</span><span class="chev">▾</span></button>
+    <div class="srcbox">
+      <p>النص منقول كما هو من الصفحة المنشورة على موقع مركز بوباسطس للتاريخ القبطي، وهي تنسبه إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢. النسبة هنا كما وردت في المصدر، ولم يصل إلينا من جهة كنسية ما يؤكدها.</p>
+      <p>الطبعة المذكورة: اللجنة الطقسية بالمجمع المقدس، ٢٠١٢.</p>
+      <p><a href="https://bubastis.deltamultisys.com/Synaxarium/Edition/4" target="_blank" rel="noopener">فتح صفحة المصدر</a></p>
+    </div></div></section>`;
 }
 async function fillSyn(card) {
   const box = $('.txt', card);
@@ -123,6 +129,7 @@ async function fillSyn(card) {
   });
   box.innerHTML = h; box.dataset.done = 1;
 }
+const rdCount = n => (n === 1 ? 'قراءة واحدة' : n === 2 ? 'قراءتان' : n <= 10 ? AR(n) + ' قراءات' : AR(n) + ' قراءة');
 const PSALM = 19;                            // book index of the Psalms: a reading from it is the psalm, not the gospel
 const ORD_M = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'];      // مذكّر: المزمور الأول، الإنجيل الأول
 const ORD_F = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة'];   // مؤنّث: النبوات الأولى
@@ -145,7 +152,7 @@ function secHtml(blk) {
     const count = new Map();
     items.forEach(it => { if (it.label) count.set(it.label, (count.get(it.label) || 0) + 1); });
     const seen = new Map();
-    h += `<section class="sec"><h2>${esc(str(sec[0]) || 'القراءات')}</h2>`;
+    h += `<section class="sec"><button class="sech" aria-expanded="true"><span class="sh">${esc(str(sec[0]) || 'القراءات')}</span><span class="sc">${rdCount(items.length)}</span><span class="chev">▾</span></button><div class="secb">`;
     for (const it of items) {
       const id = n++, rd = it.rd;
       let label = it.label;
@@ -156,7 +163,7 @@ function secHtml(blk) {
       }
       h += `<div class="rd" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(label)}</span><span class="refs">${rd[2].map(p => `<span>${esc(passageLabel(p))}</span>`).join('')}</span>${medOf(rd) ? '<span class="mk" title="فيها نقاط للتأمل">✦</span>' : ''}<span class="chev">▾</span></button><div class="txt"></div></div>`;
     }
-    h += '</section>';
+    h += '</div></section>';
   }
   return h;
 }
@@ -215,6 +222,25 @@ function bind() {
     render();
   };
   document.querySelectorAll('.fields input,.fields select').forEach(el => el.onchange = go);
+  const herot = $('#herot'), pk = $('#pk'), hintt = $('#hintt');
+  if (herot && pk) {
+    const tg = () => {
+      const o = herot.getAttribute('aria-expanded') !== 'true';
+      herot.setAttribute('aria-expanded', o); pk.classList.toggle('closed', !o);
+      if (hintt) hintt.textContent = o ? 'إخفاء اختيار التاريخ' : 'تغيير التاريخ';
+      if (o) pk.scrollIntoView({ block: 'nearest' });
+    };
+    herot.onclick = tg;
+    herot.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } };
+  }
+  document.querySelectorAll('.sech').forEach(b => b.onclick = () => {
+    const sec = b.closest('.sec'), o = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', o); sec.classList.toggle('closed', !o);
+  });
+  document.querySelectorAll('.srcbtn').forEach(b => b.onclick = () => {
+    const o = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o);
+  });
   document.querySelectorAll('.rd:not(.syn)>button').forEach(b => b.onclick = async () => {
     const card = b.parentElement, open = !card.classList.contains('open');
     if (open) { await loadVerses(); fill(card); }
