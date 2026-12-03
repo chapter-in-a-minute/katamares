@@ -96,16 +96,34 @@ function render() {
 
 const medKey = p => p[0] + '|' + p[2];
 const medOf = rd => { const t = rd[2].map(p => M[medKey(p)]).filter(Boolean); return t.length === rd[2].length ? t : null; };
+const PSALM = 19;                            // book index of the Psalms: a reading from it is the psalm, not the gospel
+const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'];
+function rdLabel(sub, rd) {                  // the shared slot name «المزمور والإنجيل» covers two readings: name each by what it is
+  const nm = str(sub[0]);
+  if (nm.includes('المزمور') && nm.includes('الإنجيل')) {
+    if (rd[2].every(p => p[0] === PSALM)) return 'المزمور';
+    if (!rd[2].some(p => p[0] === PSALM)) return 'الإنجيل';
+  }
+  return nm;
+}
 function secHtml(blk) {
   if (!blk[2].length) return '<div class="note">لا توجد قراءات مسجلة لهذا اليوم في المصدر.</div>';
   let h = '', n = 0;
   for (const sec of blk[2]) {
+    const items = [];
+    for (const sub of sec[1]) for (const rd of sub[1]) items.push({ sub, rd, label: rdLabel(sub, rd) });
+    const count = new Map();
+    items.forEach(it => { if (it.label) count.set(it.label, (count.get(it.label) || 0) + 1); });
+    const seen = new Map();
     h += `<section class="sec"><h2>${esc(str(sec[0]) || 'القراءات')}</h2>`;
-    for (const sub of sec[1]) {
-      sub[1].forEach((rd) => {
-        const id = n++;
-        h += `<div class="rd" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(str(sub[0]))}</span><span class="refs">${rd[2].map(p => `<span>${esc(passageLabel(p))}</span>`).join('')}</span>${medOf(rd) ? '<span class="mk" title="فيها نقاط للتأمل">✦</span>' : ''}<span class="chev">▾</span></button><div class="txt"></div></div>`;
-      });
+    for (const it of items) {
+      const id = n++, rd = it.rd;
+      let label = it.label;
+      if (label && count.get(label) > 1) {          // keep every tab name unique inside its section
+        const i = seen.get(label) || 0; seen.set(label, i + 1);
+        label = label + ' ' + (ORD[i] || AR(i + 1));
+      }
+      h += `<div class="rd" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(label)}</span><span class="refs">${rd[2].map(p => `<span>${esc(passageLabel(p))}</span>`).join('')}</span>${medOf(rd) ? '<span class="mk" title="فيها نقاط للتأمل">✦</span>' : ''}<span class="chev">▾</span></button><div class="txt"></div></div>`;
     }
     h += '</section>';
   }
