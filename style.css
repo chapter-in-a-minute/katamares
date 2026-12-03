@@ -320,3 +320,10 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .sech .sh::before,.sermbtn .sh::before{background:var(--sech-ink);opacity:.8}
 .sech .chev,.sermbtn .chev{color:var(--sech-ink)}
 .sech .sc{color:var(--sech-ink);opacity:.8}
+
+.reflbox .rsec{font-family:var(--head);color:var(--sech-ink);font-size:calc(15px*var(--z));margin:14px 4px 6px;font-weight:800}
+.refl{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 8px}
+.refl .rh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:4px}
+.refl .rh b{font-family:var(--head);color:var(--gold);font-size:calc(15px*var(--z))}
+.refl .rh span{font-size:calc(13px*var(--z));color:var(--ink2)}
+.refl p{margin:4px 0 0;font-size:calc(17px*var(--z));line-height:1.9}

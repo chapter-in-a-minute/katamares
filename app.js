@@ -166,6 +166,7 @@ function render() {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${AR(MIN)} إلى ${AR(MAX)} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
   } else {
     h += secHtml(blk, c) + (synHosted ? '' : synSection(c));
+    h += reflBlock(blk);
     h += sermBlock(g);
   }
   h += footBlock() + `</main>`;
@@ -261,15 +262,34 @@ function fillSerm(panel, s) {
   panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function bindSerm() {
-  const btn = $('.sermbtn'); if (!btn) return;
-  const box = btn.nextElementSibling;
-  btn.onclick = () => { const o = btn.getAttribute('aria-expanded') !== 'true'; btn.setAttribute('aria-expanded', o); box.classList.toggle('open', o); };
+  document.querySelectorAll('.sermbtn').forEach(btn => {
+    const box = btn.nextElementSibling;
+    btn.onclick = () => { const o = btn.getAttribute('aria-expanded') !== 'true'; btn.setAttribute('aria-expanded', o); box.classList.toggle('open', o); };
+  });
   const d = daySerm(cur), panel = $('.sermpanel');
   if (d && panel) {
     document.querySelectorAll('.sermcard').forEach(c => c.onclick = () => fillSerm(panel, d.sermons[+c.dataset.i]));
   }
   const go = $('.sermgo');
   if (go) go.onclick = () => { const p = go.dataset.d.split('-').map(Number); setFromG({ y: p[0], m: p[1], d: p[2] }); };
+}
+
+
+/* ===== تأمل: باب منفصل يجمع نقاط التأمل لقراءات اليوم، والقراءات نفسها للقراءة فقط ===== */
+function reflBlock(blk) {
+  let body = '', n = 0;
+  for (const sec of blk[2]) {
+    let rows = '';
+    for (const sub of sec[1]) for (const rd of sub[1]) {
+      const t = medOf(rd); if (!t) continue;
+      n++;
+      rows += `<div class="refl"><div class="rh"><b>${esc(rdLabel(sub, rd) || 'قراءة')}</b><span>${esc(rd[2].map(passageLabel).join('، '))}</span></div>${t.map(x => `<p>${esc(x)}</p>`).join('')}</div>`;
+    }
+    if (rows) { const nm = secName0(sec); body += `<h4 class="rsec">${esc(nm === 'قداس' ? 'القداس' : nm)}</h4>${rows}`; }
+  }
+  if (!n) return '';
+  return `<button class="sermbtn reflbtn" aria-expanded="false"><span class="sh">تأمل</span><span class="chev">▾</span></button>
+    <div class="sermbox reflbox">${body}</div>`;
 }
 
 function medBlock(blk) {                     // شريط تفاعلي: يفتح قائمة قراءات اليوم وما وصلها من نقاط
@@ -330,7 +350,7 @@ function secHtml(blk, c) {
         const ords = FEM.indexOf(label) > -1 ? ORD_F : ORD_M;
         label = label + ' ' + (ords[i] || AR(i + 1));
       }
-      h += `<div class="rd" style="grid-column:span ${spans[ti++]}" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(label)}${medOf(rd) ? '<span class="mk" title="فيها نقاط للتأمل">&nbsp;✦</span>' : ''}</span><span class="refs">${rd[2].map(p => `<span>${esc(passageLabel(p))}</span>`).join('')}</span></button></div>`;
+      h += `<div class="rd" style="grid-column:span ${spans[ti++]}" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(label)}</span><span class="refs">${rd[2].map(p => `<span>${esc(passageLabel(p))}</span>`).join('')}</span></button></div>`;
     }
     h += `</div><div class="rdpanel" hidden><div class="txt"></div></div>`;
     h += '</div></section>';
@@ -358,8 +378,6 @@ function fill(card) {
       }
     }
   }
-  const mt = card.dataset.k.split('+').map(k => M[k]).filter(Boolean);
-  if (mt.length) h += `<div class="medp"><b>للتأمل</b>${mt.map(t => `<p>${esc(t)}</p>`).join('')}</div>`;
   if (card.dataset.co) h += `<p class="concl">${esc(str(+card.dataset.co))}</p>`;
   box.innerHTML = h; box.dataset.done = 1;
 }
@@ -434,7 +452,7 @@ async function init() {
   render();
   const sq = new URLSearchParams(location.search).get('serm');       // رابط مباشر لعظة: ?serm=3
   if (sq !== null) {
-    const b = $('.sermbtn'); if (b) b.click();
+    const b = $('.sermbtn:not(.reflbtn)'); if (b) b.click();
     const card = document.querySelector('.sermcard[data-i="' + (parseInt(sq, 10) || 0) + '"]');
     if (card) card.click();
   }
