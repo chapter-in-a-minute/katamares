@@ -143,6 +143,7 @@ function render() {
   const info = blk && blk[1] != null ? str(blk[1]) : '';
   const monthLen = C.monthLength(c.y, c.m);
   let h = `<header class="top"><div class="wrap row"><div class="logo">تأملات</div>
+    <a class="tbtn homelink" href="https://chapter-in-a-minute.github.io/" aria-label="العودة إلى المدخل">المدخل</a>
     <button class="tbtn" id="zm" aria-label="تصغير الخط">أ−</button><button class="tbtn" id="zp" aria-label="تكبير الخط">أ+</button>
     <button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button></div></header>
   <section class="hero"><div class="wrap col" role="button" tabindex="0" id="herot" aria-expanded="true" aria-controls="pk">
