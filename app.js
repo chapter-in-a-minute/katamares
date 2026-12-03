@@ -38,7 +38,19 @@ function parseRef(ref) {                    // "8:19-9:24" / "9:1-14" / "9:10,17
 const str = i => (i == null ? '' : D.strings[i]);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-function passageLabel(p) { return `${D.books[p[0]] || ''} ${AR(p[2])}`.replace(/:/g, ': '); }
+function lxx(n) {                          // Hebrew psalm number -> Greek (LXX) number; null where the mapping is not one-to-one
+  if (n <= 8 || n >= 148) return n;
+  if ((n >= 11 && n <= 113) || (n >= 117 && n <= 146)) return n - 1;
+  return null;                              // 9-10, 114-116, 147: split or merged in the Greek numbering
+}
+function passageLabel(p) {
+  let t = `${D.books[p[0]] || ''} ${AR(p[2])}`.replace(/:/g, ': ');
+  if (p[0] === 19 && /^\d+:/.test(p[2]) && !/-\d+:/.test(p[2])) {
+    const h = +p[2].split(':')[0], g = lxx(h);
+    if (g !== null && g !== h) t += ` (في الترجمة السبعينية: مزمور ${AR(g)})`;
+  }
+  return t;
+}
 
 function render() {
   const g = cur, c = C.gregorianToCoptic(g.y, g.m, g.d), wd = C.WEEKDAYS[c.wd];
