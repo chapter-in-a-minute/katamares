@@ -6,7 +6,7 @@ const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const GM = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const P = n => String(n).padStart(2, '0');
 const MIN = 2026, MAX = 2035;
-let D = null, V = null, M = {}, mode = 'g', cur = null;     // cur = {y,m,d} gregorian
+let D = null, V = null, M = {}, SM = {}, mode = 'g', cur = null;     // cur = {y,m,d} gregorian
 const st = { get(k, f) { try { return localStorage.getItem(k) ?? f; } catch (_) { return f; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
 
 // theme + zoom
@@ -150,7 +150,7 @@ function render() {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${AR(MIN)} إلى ${AR(MAX)} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
   } else {
     h += secHtml(blk) + synSection(c);
-    h += medBlock(blk);
+    h += medBlock(blk) + sermBlock(g);
   }
   h += footBlock() + `</main>`;
   $('#app').innerHTML = h;
@@ -204,6 +204,55 @@ function rdLabel(sub, rd) {                  // the shared slot name «المز�
     if (!rd[2].some(p => p[0] === PSALM)) return 'الإنجيل';
   }
   return nm;
+}
+
+/* ===== عظات التأمل: مربع تفاعلي تحت القراءات، يفتح عشرين عظة، وكل عظة تفتح سبعة عناصر ===== */
+const SERM_DAY = '2026-12-04';
+const daySerm = g => (SM && SM.days && SM.days[iso(g)]) || null;
+function sermBlock(g) {
+  const d = daySerm(g);
+  const n = d ? d.sermons.length : 0;
+  const line = d
+    ? (n === 1 ? 'عظة واحدة لقراءات اليوم' : AR(n) + ' عظة لقراءات اليوم، كل عظة تفتح عناصرها')
+    : 'لم تُكتب عظات هذا اليوم بعد';
+  let h = `<button class="xbtn sermbtn" aria-expanded="false"><b>عظات التأمل</b><span class="mtxt">${line}</span><span class="chev">▾</span></button>
+    <div class="sermbox">`;
+  if (!d) {
+    h += `<p class="sermnone">العظات تُكتب يومًا بيوم على قراءات اليوم نفسه. المقترح التجريبي جاهز لقراءات الجمعة ${AR(4)} ديسمبر.</p>
+      <button class="sermgo" data-d="${SERM_DAY}">عرض مقترح عظات الجمعة</button>`;
+  } else {
+    h += `<div class="sermgrid">` + d.sermons.map((s, i) =>
+      `<button class="sermcard${s.items ? ' full' : ''}" data-i="${i}"><span class="sn">${AR(i + 1)}</span><span class="st">${esc(s.t)}</span><span class="ss">${esc(s.src)}</span></button>`
+    ).join('') + `</div><div class="sermpanel" hidden></div>`;
+    if (d.note) h += `<p class="sermnote">${esc(d.note)}</p>`;
+  }
+  return h + `</div>`;
+}
+function fillSerm(panel, s) {
+  let h = `<div class="sermhead"><span class="ssrc">${esc(s.src)}</span><button class="sermclose" aria-label="إغلاق">✕</button></div>
+    <h3 class="sermt">${esc(s.t)}</h3><p class="sermm">${esc(s.m)}</p>`;
+  if (s.items && s.items.length) {
+    h += `<div class="sermitems">` + s.items.map((it, i) =>
+      `<div class="sermitem"><span class="si">${AR(i + 1)}</span><div><p class="sish">${esc(it.s)}</p><p class="six">${esc(it.x)}</p></div></div>`
+    ).join('') + `</div>`;
+  } else {
+    h += `<p class="sermnone">عناصر هذه العظة قيد الإعداد، والمقترح التجريبي فيه ثلاث عظات كاملة ليعرف أبونا الشكل.</p>`;
+  }
+  panel.innerHTML = h;
+  panel.hidden = false;
+  $('.sermclose', panel).onclick = () => { panel.hidden = true; panel.innerHTML = ''; };
+  panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function bindSerm() {
+  const btn = $('.sermbtn'); if (!btn) return;
+  const box = btn.nextElementSibling;
+  btn.onclick = () => { const o = btn.getAttribute('aria-expanded') !== 'true'; btn.setAttribute('aria-expanded', o); box.classList.toggle('open', o); };
+  const d = daySerm(cur), panel = $('.sermpanel');
+  if (d && panel) {
+    document.querySelectorAll('.sermcard').forEach(c => c.onclick = () => fillSerm(panel, d.sermons[+c.dataset.i]));
+  }
+  const go = $('.sermgo');
+  if (go) go.onclick = () => { const p = go.dataset.d.split('-').map(Number); setFromG({ y: p[0], m: p[1], d: p[2] }); };
 }
 
 function medBlock(blk) {                     // شريط تفاعلي: يفتح قائمة قراءات اليوم وما وصلها من نقاط
@@ -319,6 +368,7 @@ function bind() {
     if (open) { await loadVerses(); fill(card); }
     card.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
   });
+  bindSerm();
   document.querySelectorAll('.rd.syn>button').forEach(b => b.onclick = async () => {
     const card = b.parentElement, open = !card.classList.contains('open');
     if (open) { await fillSyn(card); }
@@ -330,9 +380,16 @@ async function init() {
   $('#app').innerHTML = '<div class="wrap col" style="padding-top:90px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
   D = await (await fetch('data/days.json')).json();
   try { M = await (await fetch('data/med.json')).json(); } catch (_) { M = {}; }
+  try { SM = await (await fetch('data/sermons.json')).json(); } catch (_) { SM = {}; }
   const q = new URLSearchParams(location.search).get('d');
   cur = q && /^\d{4}-\d{2}-\d{2}$/.test(q) && C.validG(...q.split('-').map(Number)) ? (([y, m, d]) => ({ y, m, d }))(q.split('-').map(Number)) : today();
   render();
+  const sq = new URLSearchParams(location.search).get('serm');       // رابط مباشر لعظة: ?serm=3
+  if (sq !== null) {
+    const b = $('.sermbtn'); if (b) b.click();
+    const card = document.querySelector('.sermcard[data-i="' + (parseInt(sq, 10) || 0) + '"]');
+    if (card) card.click();
+  }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 init();
