@@ -126,7 +126,7 @@ function render() {
   const title = blk && blk[0] != null ? str(blk[0]) : '';
   const info = blk && blk[1] != null ? str(blk[1]) : '';
   const monthLen = C.monthLength(c.y, c.m);
-  let h = `<header class="top"><div class="wrap row"><div class="logo">القطمارس التفاعلي</div>
+  let h = `<header class="top"><div class="wrap row"><div class="logo">تأملات</div>
     <button class="tbtn" id="zm" aria-label="تصغير الخط">أ−</button><button class="tbtn" id="zp" aria-label="تكبير الخط">أ+</button>
     <button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button></div></header>
   <section class="hero"><div class="wrap col" role="button" tabindex="0" id="herot" aria-expanded="true" aria-controls="pk">
