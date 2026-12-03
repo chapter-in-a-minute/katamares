@@ -278,3 +278,8 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .rdpanel{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:2px 16px 14px}
 .rdpanel[hidden]{display:none}
 @media(max-width:420px){.tiles{gap:8px}.tiles .rd .refs{font-size:calc(12.5px*var(--z))}}
+.rdpanel .txt h3.synh{font-family:var(--head);font-size:calc(16.5px*var(--z));color:var(--brand2);margin:18px 0 6px;font-weight:800;line-height:1.6}
+.rdpanel .txt p.synp{font-size:calc(17px*var(--z));line-height:1.95;margin:0 0 10px}
+.srcnote{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+.srcnote p{font-size:calc(13px*var(--z));color:var(--ink2);line-height:1.8;margin:0 0 4px}
+.srcnote a{color:var(--brand2)}

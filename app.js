@@ -149,7 +149,7 @@ function render() {
   if (!has) {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${AR(MIN)} إلى ${AR(MAX)} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
   } else {
-    h += secHtml(blk) + synSection(c);
+    h += secHtml(blk, c) + (synHosted ? '' : synSection(c));
     h += sermBlock(g);
   }
   h += footBlock() + `</main>`;
@@ -177,6 +177,7 @@ function synSection(c) {
       <p><a href="https://bubastis.deltamultisys.com/Synaxarium/Edition/4" target="_blank" rel="noopener">فتح صفحة المصدر</a></p>
     </div></div></section>`;
 }
+const SRC_NOTE = `<div class="srcnote"><p>المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي. النسبة هنا كما وردت في المصدر، ولم يصل إلينا من جهة كنسية ما يؤكدها.</p><p><a href="https://bubastis.deltamultisys.com/Synaxarium/Edition/4" target="_blank" rel="noopener">فتح صفحة المصدر</a></p></div>`;
 async function fillSyn(card) {
   const box = $('.txt', card);
   if (box.dataset.done) return;
@@ -278,12 +279,15 @@ function footBlock() {                      // شريط تفاعلي: يفتح �
   </div>`;
 }
 
+const secName0 = sec => str(sec[0]) || 'القراءات';
 function tileSpans(n) {                      // صفوف من ثلاثة مربعات (أو اثنين)، والباقي يتقاسم الصف الأخير
   const out = [], per = n === 4 ? 2 : 3;
   for (let i = 0; i < n; i += per) { const k = Math.min(per, n - i); for (let j = 0; j < k; j++) out.push(6 / k); }
   return out;
 }
-function secHtml(blk) {
+let synHosted = false;
+function secHtml(blk, c) {
+  synHosted = false;
   if (!blk[2].length) return '<div class="note">لا توجد قراءات مسجلة لهذا اليوم في المصدر.</div>';
   let h = '', n = 0;
   for (const sec of blk[2]) {
@@ -292,11 +296,17 @@ function secHtml(blk) {
     const count = new Map();
     items.forEach(it => { if (it.label) count.set(it.label, (count.get(it.label) || 0) + 1); });
     const seen = new Map();
-    const secName = str(sec[0]) || 'القراءات';
+    const secName = secName0(sec);
+    const hostSyn = secName0(sec) === 'قداس' && c;
+    if (hostSyn) { synHosted = true; items.splice(Math.max(items.length - 2, 0), 0, { syn: true }); }
     const spans = tileSpans(items.length);
     h += `<section class="sec"><button class="sech" aria-expanded="true"><span class="sh">${esc(secName === 'قداس' ? 'القداس' : secName)}</span><span class="chev">▾</span></button><div class="secb"><div class="tiles">`;
     let ti = 0;
     for (const it of items) {
+      if (it.syn) {
+        h += `<div class="rd syn" style="grid-column:span ${spans[ti++]}" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">السنكسار</span><span class="refs"><span>سير قديسي اليوم</span></span></button></div>`;
+        continue;
+      }
       const id = n++, rd = it.rd;
       let label = it.label;
       if (label && count.get(label) > 1) {          // keep every tab name unique inside its section
@@ -372,20 +382,26 @@ function bind() {
     const o = b.getAttribute('aria-expanded') !== 'true';
     b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o);
   });
-  document.querySelectorAll('.rd:not(.syn)>button').forEach(b => b.onclick = async () => {
+  document.querySelectorAll('.tiles .rd>button').forEach(b => b.onclick = async () => {
     const tile = b.parentElement, secb = tile.closest('.secb'), panel = $('.rdpanel', secb);
     const open = !tile.classList.contains('open');
     secb.querySelectorAll('.rd.open').forEach(t => { t.classList.remove('open'); $('button', t).setAttribute('aria-expanded', 'false'); });
     if (!open) { panel.hidden = true; return; }
-    await loadVerses();
-    Object.assign(panel.dataset, { r: tile.dataset.r, k: tile.dataset.k, in: tile.dataset.in, co: tile.dataset.co });
     const box = $('.txt', panel); delete box.dataset.done; box.innerHTML = '';
-    fill(panel);
+    if (tile.classList.contains('syn')) {
+      Object.assign(panel.dataset, { cm: tile.dataset.cm, cd: tile.dataset.cd });
+      await fillSyn(panel);
+      box.insertAdjacentHTML('beforeend', SRC_NOTE);
+    } else {
+      await loadVerses();
+      Object.assign(panel.dataset, { r: tile.dataset.r, k: tile.dataset.k, in: tile.dataset.in, co: tile.dataset.co });
+      fill(panel);
+    }
     panel.hidden = false; tile.classList.add('open'); b.setAttribute('aria-expanded', 'true');
     panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
   bindSerm();
-  document.querySelectorAll('.rd.syn>button').forEach(b => b.onclick = async () => {
+  document.querySelectorAll('.secb>.rd.syn>button').forEach(b => b.onclick = async () => {
     const card = b.parentElement, open = !card.classList.contains('open');
     if (open) { await fillSyn(card); }
     card.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
