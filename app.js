@@ -215,7 +215,7 @@ function sermBlock(g) {
   const line = d
     ? (n === 1 ? 'عظة واحدة لقراءات اليوم' : AR(n) + ' عظة لقراءات اليوم، كل عظة تفتح عناصرها')
     : 'لم تُكتب عظات هذا اليوم بعد';
-  let h = `<button class="xbtn sermbtn" aria-expanded="false"><b>عظات التأمل</b><span class="mtxt">${line}</span><span class="chev">▾</span></button>
+  let h = `<button class="sermbtn" aria-expanded="false"><span class="sh">عظات</span><span class="mtxt">${line}</span><span class="chev">▾</span></button>
     <div class="sermbox">`;
   if (!d) {
     h += `<p class="sermnone">العظات تُكتب يومًا بيوم على قراءات اليوم نفسه. المقترح التجريبي جاهز لقراءات الجمعة ${AR(4)} ديسمبر.</p>
