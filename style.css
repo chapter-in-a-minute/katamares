@@ -199,3 +199,21 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .srcbox p{margin:0 0 8px}
 .srcbox p:last-child{margin:0}
 .srcbox a{font-family:var(--head);font-weight:700;font-size:calc(14px*var(--z))}
+
+/* أشرطة تفاعلية موحّدة: نقاط التأمل، المصادر */
+.xbtn{display:flex;width:100%;align-items:center;gap:10px;text-align:start;border:1.5px dashed var(--line);background:var(--surface);border-radius:14px;padding:10px 14px;margin:12px 0 0;color:var(--ink2);font-size:calc(13.5px*var(--z));line-height:1.8;min-height:48px}
+.xbtn .chev{transition:transform .25s;flex:none}
+.xbtn[aria-expanded=true] .chev{transform:rotate(180deg)}
+.xbtn:active{background:var(--chip)}
+.medbtn b{font-family:var(--head);color:var(--ink);flex:none;font-size:calc(14px*var(--z))}
+.medbtn .mtxt{flex:1}
+.medbox,.footbox{display:none;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px 16px;margin:8px 0 0;font-size:calc(14.5px*var(--z));line-height:1.9}
+.medbox.open,.footbox.open{display:block}
+.medbox p{margin:6px 0;color:var(--ink);display:flex;gap:8px;align-items:flex-start}
+.medbox .dot{flex:none;line-height:1.7}
+.medbox p.yes .dot{color:var(--gold)}
+.medbox p.no{color:var(--ink2)}
+.footbtn{margin:26px 0 34px}
+.footbtn .fl{flex:1;text-align:center;font-family:var(--head);font-weight:700;font-size:calc(14px*var(--z))}
+.footbox p{margin:0 0 8px}
+.footbox p:last-child{margin:0}

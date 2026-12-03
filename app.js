@@ -87,10 +87,9 @@ function render() {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${AR(MIN)} إلى ${AR(MAX)} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
   } else {
     h += secHtml(blk) + synSection(c);
-    const all = blk[2].flatMap(sec => sec[1].flatMap(sub => sub[1])), have = all.filter(rd => medOf(rd)).length;
-    if (have < all.length) h += `<div class="med"><b>نقاط للتأمل</b><br>${have ? 'أُضيفت نقاط التأمل لـ ' + AR(have) + ' من ' + AR(all.length) + ' قراءات اليوم، والباقي سيُضاف قريبًا.' : 'ستُضاف قريبًا.'}</div>`;
+    h += medBlock(blk);
   }
-  h += `<p class="foot">القراءات من قاعدة بيانات katameros-api مفتوحة المصدر (رخصة MIT)، والنص من ترجمة فاندايك. التقويم القبطي: السنة الكبيسة عندما تساوي (السنة ÷ ٤) باقيًا ٣، ويكون النسيء ٦ أيام بدل ٥.</p></main>`;
+  h += footBlock() + `</main>`;
   $('#app').innerHTML = h;
   bind();
 }
@@ -108,7 +107,7 @@ function loadSyn() {
 function synSection(c) {
   return `<section class="sec"><button class="sech" aria-expanded="true"><span class="sh">السنكسار</span><span class="sc">سير القديسين</span><span class="chev">▾</span></button><div class="secb">
     <div class="rd syn" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">سنكسار اليوم</span><span class="refs"><span>سير قديسي اليوم</span></span><span class="chev">▾</span></button><div class="txt"></div></div>
-    <button class="srcbtn" aria-expanded="false"><span class="srct">المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي.</span><span class="chev">▾</span></button>
+    <button class="xbtn srcbtn" aria-expanded="false"><span class="srct">المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي.</span><span class="chev">▾</span></button>
     <div class="srcbox">
       <p>النص منقول كما هو من الصفحة المنشورة على موقع مركز بوباسطس للتاريخ القبطي، وهي تنسبه إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢. النسبة هنا كما وردت في المصدر، ولم يصل إلينا من جهة كنسية ما يؤكدها.</p>
       <p>الطبعة المذكورة: اللجنة الطقسية بالمجمع المقدس، ٢٠١٢.</p>
@@ -143,6 +142,30 @@ function rdLabel(sub, rd) {                  // the shared slot name «المز�
   }
   return nm;
 }
+
+function medBlock(blk) {                     // شريط تفاعلي: يفتح قائمة قراءات اليوم وما وصلها من نقاط
+  const rows = [];
+  for (const sec of blk[2]) for (const sub of sec[1]) for (const rd of sub[1]) {
+    rows.push({ lab: rdLabel(sub, rd) || 'قراءة', ref: rd[2].map(passageLabel).join('، '), ok: !!medOf(rd) });
+  }
+  const have = rows.filter(r => r.ok).length;
+  const line = have === rows.length
+    ? 'أُضيفت نقاط التأمل لجميع قراءات اليوم.'
+    : have
+      ? `أُضيفت نقاط التأمل لـ ${AR(have)} من ${AR(rows.length)} قراءات اليوم، والباقي سيُضاف قريبًا.`
+      : 'ستُضاف نقاط التأمل لهذا اليوم قريبًا.';
+  return `<button class="xbtn medbtn" aria-expanded="false"><b>نقاط للتأمل</b><span class="mtxt">${line}</span><span class="chev">▾</span></button>
+    <div class="medbox">${rows.map(r => `<p class="${r.ok ? 'yes' : 'no'}"><span class="dot">${r.ok ? '✦' : '○'}</span>${esc(r.lab)} · ${esc(r.ref)}</p>`).join('')}</div>`;
+}
+
+function footBlock() {                      // شريط تفاعلي: يفتح مصادر التطبيق وقاعدة التقويم
+  return `<button class="xbtn footbtn" aria-expanded="false"><span class="fl">عن التطبيق ومصادره</span><span class="chev">▾</span></button>
+  <div class="footbox">
+    <p>القراءات من قاعدة بيانات katameros-api مفتوحة المصدر (رخصة MIT)، والنص من ترجمة فاندايك.</p>
+    <p>التقويم القبطي: السنة الكبيسة عندما تساوي (السنة ÷ ٤) باقيًا ٣، ويكون النسيء ٦ أيام بدل ٥.</p>
+  </div>`;
+}
+
 function secHtml(blk) {
   if (!blk[2].length) return '<div class="note">لا توجد قراءات مسجلة لهذا اليوم في المصدر.</div>';
   let h = '', n = 0;
@@ -237,7 +260,7 @@ function bind() {
     const sec = b.closest('.sec'), o = b.getAttribute('aria-expanded') !== 'true';
     b.setAttribute('aria-expanded', o); sec.classList.toggle('closed', !o);
   });
-  document.querySelectorAll('.srcbtn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.xbtn').forEach(b => b.onclick = () => {
     const o = b.getAttribute('aria-expanded') !== 'true';
     b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o);
   });
