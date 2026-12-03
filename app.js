@@ -150,7 +150,7 @@ function render() {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${AR(MIN)} إلى ${AR(MAX)} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
   } else {
     h += secHtml(blk) + synSection(c);
-    h += medBlock(blk) + sermBlock(g);
+    h += sermBlock(g);
   }
   h += footBlock() + `</main>`;
   $('#app').innerHTML = h;
@@ -278,6 +278,11 @@ function footBlock() {                      // شريط تفاعلي: يفتح �
   </div>`;
 }
 
+function tileSpans(n) {                      // صفوف من ثلاثة مربعات (أو اثنين)، والباقي يتقاسم الصف الأخير
+  const out = [], per = n === 4 ? 2 : 3;
+  for (let i = 0; i < n; i += per) { const k = Math.min(per, n - i); for (let j = 0; j < k; j++) out.push(6 / k); }
+  return out;
+}
 function secHtml(blk) {
   if (!blk[2].length) return '<div class="note">لا توجد قراءات مسجلة لهذا اليوم في المصدر.</div>';
   let h = '', n = 0;
@@ -287,7 +292,10 @@ function secHtml(blk) {
     const count = new Map();
     items.forEach(it => { if (it.label) count.set(it.label, (count.get(it.label) || 0) + 1); });
     const seen = new Map();
-    h += `<section class="sec"><button class="sech" aria-expanded="true"><span class="sh">${esc(str(sec[0]) || 'القراءات')}</span><span class="sc">${rdCount(items.length)}</span><span class="chev">▾</span></button><div class="secb">`;
+    const secName = str(sec[0]) || 'القراءات';
+    const spans = tileSpans(items.length);
+    h += `<section class="sec"><button class="sech" aria-expanded="true"><span class="sh">${esc(secName === 'قداس' ? 'القداس' : secName)}</span><span class="chev">▾</span></button><div class="secb"><div class="tiles">`;
+    let ti = 0;
     for (const it of items) {
       const id = n++, rd = it.rd;
       let label = it.label;
@@ -296,8 +304,9 @@ function secHtml(blk) {
         const ords = FEM.indexOf(label) > -1 ? ORD_F : ORD_M;
         label = label + ' ' + (ords[i] || AR(i + 1));
       }
-      h += `<div class="rd" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(label)}</span><span class="refs">${rd[2].map(p => `<span>${esc(passageLabel(p))}</span>`).join('')}</span>${medOf(rd) ? '<span class="mk" title="فيها نقاط للتأمل">✦</span>' : ''}<span class="chev">▾</span></button><div class="txt"></div></div>`;
+      h += `<div class="rd" style="grid-column:span ${spans[ti++]}" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(label)}${medOf(rd) ? '<span class="mk" title="فيها نقاط للتأمل">&nbsp;✦</span>' : ''}</span><span class="refs">${rd[2].map(p => `<span>${esc(passageLabel(p))}</span>`).join('')}</span></button></div>`;
     }
+    h += `</div><div class="rdpanel" hidden><div class="txt"></div></div>`;
     h += '</div></section>';
   }
   return h;
@@ -364,9 +373,16 @@ function bind() {
     b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o);
   });
   document.querySelectorAll('.rd:not(.syn)>button').forEach(b => b.onclick = async () => {
-    const card = b.parentElement, open = !card.classList.contains('open');
-    if (open) { await loadVerses(); fill(card); }
-    card.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
+    const tile = b.parentElement, secb = tile.closest('.secb'), panel = $('.rdpanel', secb);
+    const open = !tile.classList.contains('open');
+    secb.querySelectorAll('.rd.open').forEach(t => { t.classList.remove('open'); $('button', t).setAttribute('aria-expanded', 'false'); });
+    if (!open) { panel.hidden = true; return; }
+    await loadVerses();
+    Object.assign(panel.dataset, { r: tile.dataset.r, k: tile.dataset.k, in: tile.dataset.in, co: tile.dataset.co });
+    const box = $('.txt', panel); delete box.dataset.done; box.innerHTML = '';
+    fill(panel);
+    panel.hidden = false; tile.classList.add('open'); b.setAttribute('aria-expanded', 'true');
+    panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
   bindSerm();
   document.querySelectorAll('.rd.syn>button').forEach(b => b.onclick = async () => {

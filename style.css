@@ -265,3 +265,16 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .sermgo{width:100%;min-height:48px;border:1.5px solid var(--gold);background:var(--goldsoft);color:var(--ink);border-radius:14px;font-family:var(--head);font-weight:700;font-size:calc(14.5px*var(--z));box-shadow:0 2px 10px rgba(169,123,34,.16)}
 :root[data-theme=dark] .sermcard{box-shadow:0 1px 3px rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.28)}
 :root[data-theme=dark] .sermitem{background:var(--surface)}
+
+/* مربعات القراءات: شبكة من ستة أعمدة، كل مربع بطاقة بظل، والنص يفتح تحت الشبكة */
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.tiles .rd{margin:0;overflow:visible;transition:box-shadow .2s,transform .2s var(--ease),border-color .2s}
+.tiles .rd>button{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;min-height:88px;padding:12px 8px}
+.tiles .rd .k{min-width:0;font-size:calc(17px*var(--z));font-weight:800;color:var(--brand2)}
+.tiles .rd .k .mk{color:var(--gold);font-size:.8em}
+.tiles .rd .refs{flex:none;font-size:calc(14px*var(--z));line-height:1.6;color:var(--ink2)}
+.tiles .rd:active{transform:scale(.99)}
+.tiles .rd.open{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),var(--shadow)}
+.rdpanel{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:2px 16px 14px}
+.rdpanel[hidden]{display:none}
+@media(max-width:420px){.tiles{gap:8px}.tiles .rd .refs{font-size:calc(12.5px*var(--z))}}
