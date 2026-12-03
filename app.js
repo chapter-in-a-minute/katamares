@@ -216,7 +216,7 @@ function sermBlock(g) {
   const line = d
     ? (n === 1 ? 'عظة واحدة لقراءات اليوم' : AR(n) + ' عظة لقراءات اليوم، كل عظة تفتح عناصرها')
     : 'لم تُكتب عظات هذا اليوم بعد';
-  let h = `<button class="sermbtn" aria-expanded="false"><span class="sh">عظات</span><span class="mtxt">${line}</span><span class="chev">▾</span></button>
+  let h = `<button class="sermbtn" aria-expanded="false"><span class="sh">عظات</span><span class="chev">▾</span></button>
     <div class="sermbox">`;
   if (!d) {
     h += `<p class="sermnone">العظات تُكتب يومًا بيوم على قراءات اليوم نفسه. المقترح التجريبي جاهز لقراءات الجمعة ${AR(4)} ديسمبر.</p>
@@ -267,7 +267,7 @@ function medBlock(blk) {                     // شريط تفاعلي: يفتح 
     : have
       ? `أُضيفت نقاط التأمل لـ ${AR(have)} من ${AR(rows.length)} قراءات اليوم، والباقي سيُضاف قريبًا.`
       : 'ستُضاف نقاط التأمل لهذا اليوم قريبًا.';
-  return `<button class="xbtn medbtn" aria-expanded="false"><b>نقاط للتأمل</b><span class="mtxt">${line}</span><span class="chev">▾</span></button>
+  return `<button class="xbtn medbtn" aria-expanded="false"><b>نقاط للتأمل</b><span class="chev">▾</span></button>
     <div class="medbox">${rows.map(r => `<p class="${r.ok ? 'yes' : 'no'}"><span class="dot">${r.ok ? '✦' : '○'}</span>${esc(r.lab)} · ${esc(r.ref)}</p>`).join('')}</div>`;
 }
 

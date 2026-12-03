@@ -283,3 +283,9 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .srcnote{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
 .srcnote p{font-size:calc(13px*var(--z));color:var(--ink2);line-height:1.8;margin:0 0 4px}
 .srcnote a{color:var(--brand2)}
+
+/* عناوين الأقسام في الوسط، وزر تغيير التاريخ أصغر */
+.sech,.sermbtn{position:relative;justify-content:center}
+.sech .chev,.sermbtn .chev{position:absolute;inset-inline-end:16px;top:50%;margin-top:-.6em;line-height:1.2}
+.sech .sc{flex:none;text-align:center}
+.hero .hint{font-size:calc(11.5px*var(--z));padding:2px 11px;min-height:28px;gap:5px;margin-top:12px}
