@@ -167,3 +167,9 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .medp{margin-top:14px;background:var(--goldsoft);border-radius:14px;padding:10px 14px}
 .medp b{font-family:var(--head);color:var(--gold);font-size:calc(14px*var(--z))}
 .medp p{margin:4px 0 0;font-size:calc(17px*var(--z))}
+
+/* السنكسار */
+.rd .txt h3.synh{font-family:var(--head);font-size:calc(16.5px*var(--z));color:var(--brand2);margin:18px 0 6px;font-weight:800;line-height:1.6}
+.rd .txt h3.synh:first-of-type{margin-top:14px}
+.rd .txt p.synp{font-size:calc(17px*var(--z));line-height:1.95;margin:0 0 10px}
+.src{color:var(--ink2);font-size:calc(13px*var(--z));line-height:1.7;margin:10px 0 0}

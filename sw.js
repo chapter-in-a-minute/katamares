@@ -1,5 +1,5 @@
 // Service worker: يخزّن التطبيق كله عند أول فتح ليعمل بدون إنترنت.
-const BUILD = '22dfc262bd86';
+const BUILD = '0dee99fb62c7';
 const CACHE = 'kat-' + BUILD;
 const FILES = ['./', 'index.html', 'style.css', 'coptic.js', 'seasons.js', 'app.js', 'manifest.webmanifest',
   'data/days.json', 'data/verses.json', 'data/med.json', 'fonts/naskh.woff', 'fonts/kufi.woff',
@@ -21,7 +21,11 @@ self.addEventListener('fetch', e => {
     const c = await caches.open(CACHE);
     const hit = await c.match(r, {ignoreSearch: true});
     if (hit) return hit;
-    try { return await fetch(r); }
+    try {
+      const res = await fetch(r);
+      if (res && res.ok && res.type === 'basic') c.put(r, res.clone());   // ما يُطلب لاحقًا (السنكسار) يُخزَّن ليعمل بدون إنترنت
+      return res;
+    }
     catch (_) { return (r.mode === 'navigate' && await c.match('index.html')) || Response.error(); }
   })());
 });

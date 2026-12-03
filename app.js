@@ -85,7 +85,7 @@ function render() {
   if (!has) {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${AR(MIN)} إلى ${AR(MAX)} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
   } else {
-    h += secHtml(blk);
+    h += secHtml(blk) + synSection(c);
     const all = blk[2].flatMap(sec => sec[1].flatMap(sub => sub[1])), have = all.filter(rd => medOf(rd)).length;
     if (have < all.length) h += `<div class="med"><b>نقاط للتأمل</b><br>${have ? 'أُضيفت نقاط التأمل لـ ' + AR(have) + ' من ' + AR(all.length) + ' قراءات اليوم، والباقي سيُضاف قريبًا.' : 'ستُضاف قريبًا.'}</div>`;
   }
@@ -96,8 +96,37 @@ function render() {
 
 const medKey = p => p[0] + '|' + p[2];
 const medOf = rd => { const t = rd[2].map(p => M[medKey(p)]).filter(Boolean); return t.length === rd[2].length ? t : null; };
+
+/* السنكسار: يُطلب مرة واحدة عند أول فتح للقسم، ثم يبقى في الذاكرة وفي تخزين عامل الخدمة للعمل بدون إنترنت */
+let SYN = null, synP = null;
+function loadSyn() {
+  if (SYN) return Promise.resolve(SYN);
+  if (!synP) synP = fetch('data/synaxarium.json').then(r => r.json()).then(j => (SYN = j)).catch(() => { synP = null; return null; });
+  return synP;
+}
+function synSection(c) {
+  return `<section class="sec"><h2>السنكسار</h2>
+    <div class="rd syn" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">سنكسار اليوم</span><span class="refs"><span>سير قديسي اليوم</span></span><span class="chev">▾</span></button><div class="txt"></div></div>
+    <p class="src">المصدر: طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي.</p></section>`;
+}
+async function fillSyn(card) {
+  const box = $('.txt', card);
+  if (box.dataset.done) return;
+  const j = await loadSyn();
+  if (!j) { box.innerHTML = '<p class="intro">تعذّر تحميل السنكسار الآن.</p>'; return; }
+  const d = j.days[card.dataset.cm + '-' + card.dataset.cd];
+  if (!d) { box.innerHTML = '<p class="intro">لا يوجد مدخل لهذا اليوم في السنكسار.</p>'; box.dataset.done = 1; return; }
+  let h = `<p class="intro">${esc(d.t)}</p>`;
+  d.c.forEach((cm, i) => {                      // العنوان ثم فقراته بترتيبها كما نُشرت
+    if (!(i === 0 && cm[0] === d.t)) h += `<h3 class="synh">${esc(cm[0])}</h3>`;   // لا نكرر عنوان اليوم نفسه
+    for (const t of cm[1]) h += `<p class="synp">${esc(t)}</p>`;
+  });
+  box.innerHTML = h; box.dataset.done = 1;
+}
 const PSALM = 19;                            // book index of the Psalms: a reading from it is the psalm, not the gospel
-const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'];
+const ORD_M = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'];      // مذكّر: المزمور الأول، الإنجيل الأول
+const ORD_F = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة'];   // مؤنّث: النبوات الأولى
+const FEM = ['النبوات'];
 function rdLabel(sub, rd) {                  // the shared slot name «المزمور والإنجيل» covers two readings: name each by what it is
   const nm = str(sub[0]);
   if (!nm && rd[2].every(p => p[0] !== PSALM)) return 'النبوات';   // the Lenten prophecy readings carry no name in the source
@@ -122,7 +151,8 @@ function secHtml(blk) {
       let label = it.label;
       if (label && count.get(label) > 1) {          // keep every tab name unique inside its section
         const i = seen.get(label) || 0; seen.set(label, i + 1);
-        label = label + ' ' + (ORD[i] || AR(i + 1));
+        const ords = FEM.indexOf(label) > -1 ? ORD_F : ORD_M;
+        label = label + ' ' + (ords[i] || AR(i + 1));
       }
       h += `<div class="rd" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(label)}</span><span class="refs">${rd[2].map(p => `<span>${esc(passageLabel(p))}</span>`).join('')}</span>${medOf(rd) ? '<span class="mk" title="فيها نقاط للتأمل">✦</span>' : ''}<span class="chev">▾</span></button><div class="txt"></div></div>`;
     }
@@ -185,9 +215,14 @@ function bind() {
     render();
   };
   document.querySelectorAll('.fields input,.fields select').forEach(el => el.onchange = go);
-  document.querySelectorAll('.rd>button').forEach(b => b.onclick = async () => {
+  document.querySelectorAll('.rd:not(.syn)>button').forEach(b => b.onclick = async () => {
     const card = b.parentElement, open = !card.classList.contains('open');
     if (open) { await loadVerses(); fill(card); }
+    card.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
+  });
+  document.querySelectorAll('.rd.syn>button').forEach(b => b.onclick = async () => {
+    const card = b.parentElement, open = !card.classList.contains('open');
+    if (open) { await fillSyn(card); }
     card.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
   });
 }
