@@ -100,6 +100,7 @@ const PSALM = 19;                            // book index of the Psalms: a read
 const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'];
 function rdLabel(sub, rd) {                  // the shared slot name «المزمور والإنجيل» covers two readings: name each by what it is
   const nm = str(sub[0]);
+  if (!nm && rd[2].every(p => p[0] !== PSALM)) return 'النبوات';   // the Lenten prophecy readings carry no name in the source
   if (nm.includes('المزمور') && nm.includes('الإنجيل')) {
     if (rd[2].every(p => p[0] === PSALM)) return 'المزمور';
     if (!rd[2].some(p => p[0] === PSALM)) return 'الإنجيل';
