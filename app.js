@@ -1,0 +1,156 @@
+(() => {
+'use strict';
+const C = Copt, S = Seasons;
+const $ = (s, r = document) => r.querySelector(s);
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const GM = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const P = n => String(n).padStart(2, '0');
+const MIN = 2026, MAX = 2035;
+let D = null, V = null, mode = 'g', cur = null;     // cur = {y,m,d} gregorian
+const st = { get(k, f) { try { return localStorage.getItem(k) ?? f; } catch (_) { return f; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+
+// theme + zoom
+function applyPrefs() {
+  const t = st.get('kat-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = t;
+  document.documentElement.style.setProperty('--z', st.get('kat-z', '1'));
+}
+applyPrefs();
+
+const today = () => { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() }; };
+const iso = g => `${g.y}-${P(g.m)}-${P(g.d)}`;
+const inRange = g => g.y >= MIN && g.y <= MAX;
+const dayIndex = g => C.gToDay(g.y, g.m, g.d) - C.gToDay(MIN, 1, 1);
+
+function parseRef(ref) {                    // "9,10,17,18" / "1-14" -> [numbers]
+  const out = [];
+  for (const part of String(ref).split(',')) {
+    const m = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if (!m) continue;
+    const a = +m[1], b = m[2] ? +m[2] : a;
+    for (let i = a; i <= b; i++) out.push(i);
+  }
+  return out;
+}
+const str = i => (i == null ? '' : D.strings[i]);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function passageLabel(p) { return `${D.books[p[0]] || ''} ${AR(p[1])}: ${AR(p[2])}`; }
+
+function render() {
+  const g = cur, c = C.gregorianToCoptic(g.y, g.m, g.d), wd = C.WEEKDAYS[c.wd];
+  const seas = S.season(g.y, g.m, g.d);
+  const has = inRange(g);
+  const blk = has ? D.blocks[D.days[dayIndex(g)]] : null;
+  const title = blk && blk[0] != null ? str(blk[0]) : '';
+  const info = blk && blk[1] != null ? str(blk[1]) : '';
+  const monthLen = C.monthLength(c.y, c.m);
+  let h = `<header class="top"><div class="wrap row"><div class="logo">القطمارس التفاعلي</div>
+    <button class="tbtn" id="zm" aria-label="تصغير الخط">أ−</button><button class="tbtn" id="zp" aria-label="تكبير الخط">أ+</button>
+    <button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button></div></header>
+  <section class="hero"><div class="wrap col">
+    <p class="kick">${AR(g.d)} ${GM[g.m - 1]} ${AR(g.y)} م · ${wd}</p>
+    <div class="big">${AR(c.d)} ${C.MONTHS[c.m - 1]} ${AR(c.y)} ق</div>
+    <p class="sub">${c.m === 13 ? 'أيام النسيء' : 'الشهر القبطي ' + C.MONTHS[c.m - 1]}${C.isLeap(c.y) ? ' · سنة قبطية كبيسة' : ''}</p>
+    <div class="tags">${title ? `<span class="pill">${esc(title)}</span>` : ''}${info ? `<span class="pill">${esc(info)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}</div>
+  </div></section>
+  <main class="wrap col">
+  <div class="picker"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
+  if (mode === 'g') {
+    h += `<div class="fields"><label>اليوم<input id="gd" type="number" inputmode="numeric" min="1" max="31" value="${g.d}"></label>
+      <label>الشهر<select id="gm">${GM.map((n, i) => `<option value="${i + 1}"${i + 1 === g.m ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label>السنة<input id="gy" type="number" inputmode="numeric" min="1900" max="2199" value="${g.y}"></label></div>`;
+  } else {
+    h += `<div class="fields"><label>اليوم<input id="cd" type="number" inputmode="numeric" min="1" max="30" value="${c.d}"></label>
+      <label>الشهر<select id="cm">${C.MONTHS.map((n, i) => `<option value="${i + 1}"${i + 1 === c.m ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label>السنة القبطية<input id="cy" type="number" inputmode="numeric" min="1616" max="1915" value="${c.y}"></label></div>`;
+  }
+  h += `<div class="nav"><button id="prev">السابق</button><button class="main" id="tod">اليوم</button><button id="next">التالي</button></div>
+    <p id="err" class="note" style="display:none;margin-bottom:0"></p></div>`;
+  if (!has) {
+    h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${AR(MIN)} إلى ${AR(MAX)} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
+  } else {
+    h += secHtml(blk);
+    h += `<div class="med"><b>نقاط للتأمل في قراءات اليوم</b><br>ستُضاف قريبًا في مرحلة لاحقة.</div>`;
+  }
+  h += `<p class="foot">القراءات من قاعدة بيانات katameros-api مفتوحة المصدر (رخصة MIT)، والنص من ترجمة فاندايك. التقويم القبطي: السنة الكبيسة عندما تساوي (السنة ÷ ٤) باقيًا ٣، ويكون النسيء ٦ أيام بدل ٥.</p></main>`;
+  $('#app').innerHTML = h;
+  bind();
+}
+
+function secHtml(blk) {
+  if (!blk[2].length) return '<div class="note">لا توجد قراءات مسجلة لهذا اليوم في المصدر.</div>';
+  let h = '', n = 0;
+  for (const sec of blk[2]) {
+    h += `<section class="sec"><h2>${esc(str(sec[0]) || 'القراءات')}</h2>`;
+    for (const sub of sec[1]) {
+      sub[1].forEach((rd) => {
+        const id = n++;
+        h += `<div class="rd" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(str(sub[0]))}</span><span class="refs">${rd[2].map(p => `<span>${esc(passageLabel(p))}</span>`).join('')}</span><span class="chev">▾</span></button><div class="txt"></div></div>`;
+      });
+    }
+    h += '</section>';
+  }
+  return h;
+}
+
+function fill(card) {
+  const box = $('.txt', card);
+  if (box.dataset.done) return;
+  const rs = JSON.parse(card.dataset.r);
+  let h = '';
+  if (card.dataset.in) h += `<p class="intro">${esc(str(+card.dataset.in))}</p>`;
+  for (const p of rs) {
+    h += `<div class="ps">${esc(passageLabel(p))}</div>`;
+    const ch = V && V[p[0]] && V[p[0]][p[1]];
+    for (const v of parseRef(p[2])) h += ch && ch[v] ? `<p><sup>${AR(v)}</sup>${esc(ch[v])}</p>` : '';
+  }
+  if (card.dataset.co) h += `<p class="concl">${esc(str(+card.dataset.co))}</p>`;
+  box.innerHTML = h; box.dataset.done = 1;
+}
+
+async function loadVerses() {
+  if (V) return;
+  try { V = await (await fetch('data/verses.json')).json(); } catch (_) { V = {}; }
+}
+
+function setFromG(g) { cur = g; st.set('kat-last', ''); render(); }
+function showErr(t) { const e = $('#err'); e.textContent = t; e.style.display = 'block'; }
+
+function bind() {
+  $('#th').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; st.set('kat-theme', t); applyPrefs(); };
+  const zoom = k => { const z = Math.min(1.5, Math.max(.85, +(+st.get('kat-z', '1') + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); };
+  $('#zm').onclick = () => zoom(-.1); $('#zp').onclick = () => zoom(.1);
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
+  const shift = k => { const n = C.gToDay(cur.y, cur.m, cur.d) + k; const g = C.dayToG(n); setFromG({ y: g.y, m: g.m, d: g.d }); };
+  $('#prev').onclick = () => shift(-1); $('#next').onclick = () => shift(1); $('#tod').onclick = () => setFromG(today());
+  const go = () => {
+    if (mode === 'g') {
+      const y = +$('#gy').value, m = +$('#gm').value, d = +$('#gd').value;
+      if (!C.validG(y, m, d)) return showErr('هذا التاريخ الميلادي غير صحيح.');
+      cur = { y, m, d };
+    } else {
+      const y = +$('#cy').value, m = +$('#cm').value, d = +$('#cd').value;
+      if (!C.validC(y, m, d)) return showErr(m === 13 ? `النسيء في السنة ${AR(y)} ${C.isLeap(y) ? '٦' : '٥'} أيام فقط.` : 'هذا التاريخ القبطي غير صحيح.');
+      const g = C.copticToGregorian(y, m, d); cur = { y: g.y, m: g.m, d: g.d };
+    }
+    render();
+  };
+  document.querySelectorAll('.fields input,.fields select').forEach(el => el.onchange = go);
+  document.querySelectorAll('.rd>button').forEach(b => b.onclick = async () => {
+    const card = b.parentElement, open = !card.classList.contains('open');
+    if (open) { await loadVerses(); fill(card); }
+    card.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
+  });
+}
+
+async function init() {
+  $('#app').innerHTML = '<div class="wrap col" style="padding-top:90px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
+  D = await (await fetch('data/days.json')).json();
+  const q = new URLSearchParams(location.search).get('d');
+  cur = q && /^\d{4}-\d{2}-\d{2}$/.test(q) && C.validG(...q.split('-').map(Number)) ? (([y, m, d]) => ({ y, m, d }))(q.split('-').map(Number)) : today();
+  render();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+init();
+})();
