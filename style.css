@@ -162,3 +162,8 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .med b{font-family:var(--head);color:var(--ink)}
 .foot{color:var(--ink2);font-size:calc(14px*var(--z));text-align:center;margin:26px 0 40px;line-height:1.8}
 .sk{height:60px;border-radius:var(--r);background:var(--chip);margin:0 0 10px}
+
+.rd .mk{color:var(--gold);font-size:calc(15px*var(--z))}
+.medp{margin-top:14px;background:var(--goldsoft);border-radius:14px;padding:10px 14px}
+.medp b{font-family:var(--head);color:var(--gold);font-size:calc(14px*var(--z))}
+.medp p{margin:4px 0 0;font-size:calc(17px*var(--z))}

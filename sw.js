@@ -1,8 +1,8 @@
 // Service worker: يخزّن التطبيق كله عند أول فتح ليعمل بدون إنترنت.
-const BUILD = '6828ed0553e7';
+const BUILD = '68e74dedb5a4';
 const CACHE = 'kat-' + BUILD;
 const FILES = ['./', 'index.html', 'style.css', 'coptic.js', 'seasons.js', 'app.js', 'manifest.webmanifest',
-  'data/days.json', 'data/verses.json', 'fonts/naskh.woff', 'fonts/kufi.woff',
+  'data/days.json', 'data/verses.json', 'data/med.json', 'fonts/naskh.woff', 'fonts/kufi.woff',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))));

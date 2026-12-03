@@ -6,7 +6,7 @@ const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const GM = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const P = n => String(n).padStart(2, '0');
 const MIN = 2026, MAX = 2035;
-let D = null, V = null, mode = 'g', cur = null;     // cur = {y,m,d} gregorian
+let D = null, V = null, M = {}, mode = 'g', cur = null;     // cur = {y,m,d} gregorian
 const st = { get(k, f) { try { return localStorage.getItem(k) ?? f; } catch (_) { return f; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
 
 // theme + zoom
@@ -86,13 +86,16 @@ function render() {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${AR(MIN)} إلى ${AR(MAX)} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
   } else {
     h += secHtml(blk);
-    h += `<div class="med"><b>نقاط للتأمل في قراءات اليوم</b><br>ستُضاف قريبًا في مرحلة لاحقة.</div>`;
+    const all = blk[2].flatMap(sec => sec[1].flatMap(sub => sub[1])), have = all.filter(rd => medOf(rd)).length;
+    if (have < all.length) h += `<div class="med"><b>نقاط للتأمل</b><br>${have ? 'أُضيفت نقاط التأمل لـ ' + AR(have) + ' من ' + AR(all.length) + ' قراءات اليوم، والباقي سيُضاف قريبًا.' : 'ستُضاف قريبًا.'}</div>`;
   }
   h += `<p class="foot">القراءات من قاعدة بيانات katameros-api مفتوحة المصدر (رخصة MIT)، والنص من ترجمة فاندايك. التقويم القبطي: السنة الكبيسة عندما تساوي (السنة ÷ ٤) باقيًا ٣، ويكون النسيء ٦ أيام بدل ٥.</p></main>`;
   $('#app').innerHTML = h;
   bind();
 }
 
+const medKey = p => p[0] + '|' + p[2];
+const medOf = rd => { const t = rd[2].map(p => M[medKey(p)]).filter(Boolean); return t.length === rd[2].length ? t : null; };
 function secHtml(blk) {
   if (!blk[2].length) return '<div class="note">لا توجد قراءات مسجلة لهذا اليوم في المصدر.</div>';
   let h = '', n = 0;
@@ -101,7 +104,7 @@ function secHtml(blk) {
     for (const sub of sec[1]) {
       sub[1].forEach((rd) => {
         const id = n++;
-        h += `<div class="rd" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(str(sub[0]))}</span><span class="refs">${rd[2].map(p => `<span>${esc(passageLabel(p))}</span>`).join('')}</span><span class="chev">▾</span></button><div class="txt"></div></div>`;
+        h += `<div class="rd" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(str(sub[0]))}</span><span class="refs">${rd[2].map(p => `<span>${esc(passageLabel(p))}</span>`).join('')}</span>${medOf(rd) ? '<span class="mk" title="فيها نقاط للتأمل">✦</span>' : ''}<span class="chev">▾</span></button><div class="txt"></div></div>`;
       });
     }
     h += '</section>';
@@ -129,6 +132,8 @@ function fill(card) {
       }
     }
   }
+  const mt = card.dataset.k.split('+').map(k => M[k]).filter(Boolean);
+  if (mt.length) h += `<div class="medp"><b>للتأمل</b>${mt.map(t => `<p>${esc(t)}</p>`).join('')}</div>`;
   if (card.dataset.co) h += `<p class="concl">${esc(str(+card.dataset.co))}</p>`;
   box.innerHTML = h; box.dataset.done = 1;
 }
@@ -171,6 +176,7 @@ function bind() {
 async function init() {
   $('#app').innerHTML = '<div class="wrap col" style="padding-top:90px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
   D = await (await fetch('data/days.json')).json();
+  try { M = await (await fetch('data/med.json')).json(); } catch (_) { M = {}; }
   const q = new URLSearchParams(location.search).get('d');
   cur = q && /^\d{4}-\d{2}-\d{2}$/.test(q) && C.validG(...q.split('-').map(Number)) ? (([y, m, d]) => ({ y, m, d }))(q.split('-').map(Number)) : today();
   render();
