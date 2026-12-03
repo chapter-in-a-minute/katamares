@@ -46,8 +46,7 @@ function lxx(n) {                          // Hebrew psalm number -> Greek (LXX)
 function passageLabel(p) {
   let t = `${D.books[p[0]] || ''} ${AR(p[2])}`.replace(/:/g, ': ');
   if (p[0] === 19 && /^\d+:/.test(p[2]) && !/-\d+:/.test(p[2])) {
-    const h = +p[2].split(':')[0], g = lxx(h);
-    if (g !== null && g !== h) t += ` (في الترجمة السبعينية: مزمور ${AR(g)})`;
+    
   }
   return t;
 }
