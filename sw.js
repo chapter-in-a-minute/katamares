@@ -5,6 +5,7 @@ const FILES = ['./', 'index.html', 'style.css', 'coptic.js', 'seasons.js', 'app.
   'data/days.json', 'data/verses.json', 'data/med.json', 'fonts/naskh.woff', 'fonts/kufi.woff',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 self.addEventListener('install', e => {
+  self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))));
 });
 self.addEventListener('activate', e => {
