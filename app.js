@@ -22,20 +22,23 @@ const iso = g => `${g.y}-${P(g.m)}-${P(g.d)}`;
 const inRange = g => g.y >= MIN && g.y <= MAX;
 const dayIndex = g => C.gToDay(g.y, g.m, g.d) - C.gToDay(MIN, 1, 1);
 
-function parseRef(ref) {                    // "9,10,17,18" / "1-14" -> [numbers]
+function parseRef(ref) {                    // "8:19-9:24" / "9:1-14" / "9:10,17" -> [[chapter, verse], ...] (verse 0..: end of chapter marker 999)
   const out = [];
-  for (const part of String(ref).split(',')) {
-    const m = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-    if (!m) continue;
-    const a = +m[1], b = m[2] ? +m[2] : a;
-    for (let i = a; i <= b; i++) out.push(i);
+  let m = String(ref).match(/^(\d+):(\d+)-(\d+):(\d+)$/);
+  if (m) { const c1 = +m[1], v1 = +m[2], c2 = +m[3], v2 = +m[4];
+    for (let c = c1; c <= c2; c++) out.push([c, c === c1 ? v1 : 1, c === c2 ? v2 : 999]);
+    return out; }
+  m = String(ref).match(/^(\d+):(.+)$/); if (!m) return out;
+  for (const part of m[2].split(',')) {
+    const r = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if (r) out.push([+m[1], +r[1], r[2] ? +r[2] : +r[1]]);
   }
   return out;
 }
 const str = i => (i == null ? '' : D.strings[i]);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-function passageLabel(p) { return `${D.books[p[0]] || ''} ${AR(p[1])}: ${AR(p[2])}`; }
+function passageLabel(p) { return `${D.books[p[0]] || ''} ${AR(p[2])}`.replace(/:/g, ': '); }
 
 function render() {
   const g = cur, c = C.gregorianToCoptic(g.y, g.m, g.d), wd = C.WEEKDAYS[c.wd];
@@ -102,8 +105,17 @@ function fill(card) {
   if (card.dataset.in) h += `<p class="intro">${esc(str(+card.dataset.in))}</p>`;
   for (const p of rs) {
     h += `<div class="ps">${esc(passageLabel(p))}</div>`;
-    const ch = V && V[p[0]] && V[p[0]][p[1]];
-    for (const v of parseRef(p[2])) h += ch && ch[v] ? `<p><sup>${AR(v)}</sup>${esc(ch[v])}</p>` : '';
+    const bk = V && V[p[0]];
+    let last = null; const seen = new Set();
+    for (const [c, a, z] of parseRef(p[2])) {
+      const ch = bk && bk[c]; if (!ch) continue;
+      for (const v of Object.keys(ch).map(Number).sort((x, y) => x - y)) {
+        if (v < a || v > z || seen.has(c + ':' + v)) continue;
+        seen.add(c + ':' + v);
+        if (last !== null && c !== last) h += `<div class="ps">الإصحاح ${AR(c)}</div>`;
+        last = c; h += `<p><sup>${AR(v)}</sup>${esc(ch[v])}</p>`;
+      }
+    }
   }
   if (card.dataset.co) h += `<p class="concl">${esc(str(+card.dataset.co))}</p>`;
   box.innerHTML = h; box.dataset.done = 1;
