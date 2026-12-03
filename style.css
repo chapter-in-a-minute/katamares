@@ -1,7 +1,11 @@
+@font-face{font-family:"BCX Amiri";src:url(fonts/amiri400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"BCX Amiri";src:url(fonts/amiri700.woff2) format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:"BCX Ruqaa";src:url(fonts/ruqaa400.woff2) format("woff2");font-weight:100 600;font-display:swap}
+@font-face{font-family:"BCX Ruqaa";src:url(fonts/ruqaa700.woff2) format("woff2");font-weight:700 900;font-display:swap}
 @font-face{font-family:"BCX Naskh";src:url(fonts/naskh.woff) format("woff");font-weight:400 700;font-display:swap}
 @font-face{font-family:"BCX Kufi";src:url(fonts/kufi.woff) format("woff");font-weight:100 900;font-display:swap}
 :root{--z:1;--bg:#f5efe3;--surface:#fffdf8;--ink:#1c2a2f;--ink2:#5b686c;--line:#e4dbc7;--brand:#0e3440;--brand2:#14566a;--gold:#a97b22;--goldsoft:#f3e6c4;--chip:#ece3cf;--shadow:0 1px 2px rgba(20,40,50,.06),0 8px 22px rgba(20,40,50,.06);--r:18px;--h:200;
---body:"BCX Naskh","Geeza Pro","Noto Naskh Arabic","Segoe UI",Tahoma,serif;--head:"BCX Kufi","Geeza Pro","Segoe UI",Tahoma,sans-serif;--ease:cubic-bezier(.2,.7,.2,1)}
+--body:"BCX Amiri","BCX Naskh","Geeza Pro","Noto Naskh Arabic","Segoe UI",Tahoma,serif;--head:"BCX Amiri","BCX Kufi","Geeza Pro","Segoe UI",Tahoma,sans-serif;--ease:cubic-bezier(.2,.7,.2,1)}
 :root[data-theme=dark]{--bg:#0c171c;--surface:#13242b;--ink:#ece8dc;--ink2:#9fb1b6;--line:#243e48;--brand:#0a2530;--brand2:#7fc1d3;--gold:#e5bd6a;--goldsoft:#2f2a18;--chip:#1d343d;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.25)}
 .tn{--e:hsl(var(--h) 46% 30%);--e2:hsl(var(--h) 48% 40%);--es:hsl(var(--h) 45% 93%);--et:hsl(var(--h) 50% 34%)}
 :root[data-theme=dark] .tn{--e:hsl(var(--h) 40% 24%);--e2:hsl(var(--h) 42% 32%);--es:hsl(var(--h) 28% 17%);--et:hsl(var(--h) 62% 72%)}
@@ -289,3 +293,15 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .sech .chev,.sermbtn .chev{position:absolute;inset-inline-end:16px;top:50%;margin-top:-.6em;line-height:1.2}
 .sech .sc{flex:none;text-align:center}
 .hero .hint{font-size:calc(11.5px*var(--z));padding:2px 11px;min-height:28px;gap:5px;margin-top:12px}
+
+/* تحديث: الزر أعلى اليسار، وعناوين الأقسام بنصف الحجم ولون مختلف عن المربعات */
+.hero .wrap{padding-top:2px}
+.hero .hint{position:absolute;left:0;top:-14px;margin-top:0}
+.sech .sh,.sermbtn .sh{font-size:calc(9.5px*var(--z));color:var(--gold)}
+.sech .sh::before,.sermbtn .sh::before{height:12px;width:5px}
+.sech,.sermbtn{min-height:40px;padding:6px 16px}
+
+.hero .wrap{position:static}
+.hero .hint{left:14px;top:12px}
+.hero .big,.logo{font-family:"BCX Ruqaa","BCX Amiri",serif}
+.sech .sh,.sermbtn .sh{font-size:calc(10.5px*var(--z))}
