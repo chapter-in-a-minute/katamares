@@ -52,6 +52,72 @@ function passageLabel(p) {
   return t;
 }
 
+
+/* ===== بكرات الأرقام: كل رقم في التطبيق يُغيَّر بالبكرة لا بالكتابة ===== */
+const GY_MIN = 1900, GY_MAX = 2199, CY_MIN = 1616, CY_MAX = 1915;
+const range = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; };
+
+function wheelHTML(id, label, values, sel, txt) {
+  const items = values.map(v => `<button type="button" class="whi" role="option" data-v="${v}" aria-selected="${v === sel}" tabindex="-1">${txt(v)}</button>`).join('');
+  return `<div class="whf"><span class="whl">${label}</span><div class="whw"><div class="wh" id="w-${id}" role="listbox" tabindex="0" aria-label="${label}" data-sel="${sel}"><div class="whs"></div>${items}<div class="whs"></div></div><div class="band"></div></div></div>`;
+}
+
+function commitWheel(kind, v) {
+  const act = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('wh') ? document.activeElement.id : null;
+  if (mode === 'g') {
+    let y = cur.y, m = cur.m, d = cur.d;
+    if (kind === 'gy') y = v; else if (kind === 'gm') m = v; else d = v;
+    const nd = new Date(y, m, 0).getDate();
+    if (d > nd) d = nd;
+    if (!C.validG(y, m, d)) return;
+    cur = { y, m, d };
+  } else {
+    const c0 = C.gregorianToCoptic(cur.y, cur.m, cur.d);
+    let y = c0.y, m = c0.m, d = c0.d;
+    if (kind === 'cy') y = v; else if (kind === 'cm') m = v; else d = v;
+    const ml = C.monthLength(y, m);
+    if (d > ml) d = ml;
+    if (!C.validC(y, m, d)) return;
+    const gg = C.copticToGregorian(y, m, d);
+    cur = { y: gg.y, m: gg.m, d: gg.d };
+  }
+  st.set('kat-last', '');
+  render();
+  if (act) { const el = document.getElementById(act); if (el) el.focus({ preventScroll: true }); }
+}
+
+function initWheels() {
+  document.querySelectorAll('.wh').forEach(w => {
+    const items = [...w.querySelectorAll('.whi')];
+    if (!items.length) return;
+    const step = items[0].offsetHeight || 46;
+    let at = Math.max(0, items.findIndex(b => b.getAttribute('aria-selected') === 'true'));
+    const mark = i => { items.forEach((b, k) => b.setAttribute('aria-selected', k === i)); at = i; };
+    const goTo = (i, smooth) => w.scrollTo({ top: i * step, behavior: smooth ? 'smooth' : 'auto' });
+    requestAnimationFrame(() => { goTo(at, false); mark(at); });
+    let t = 0;
+    w.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => {
+      const i = Math.max(0, Math.min(items.length - 1, Math.round(w.scrollTop / step)));
+      if (i !== at) { mark(i); commitWheel(w.id.slice(2), +items[i].dataset.v); }
+    }, 140); }, { passive: true });
+    w.addEventListener('click', e => {
+      const b = e.target.closest('.whi'); if (!b) return;
+      const i = items.indexOf(b); mark(i); goTo(i, true); commitWheel(w.id.slice(2), +b.dataset.v);
+    });
+    w.addEventListener('keydown', e => {
+      const k = e.key; let i = at;
+      if (k === 'ArrowDown') i = Math.min(items.length - 1, at + 1);
+      else if (k === 'ArrowUp') i = Math.max(0, at - 1);
+      else if (k === 'PageDown') i = Math.min(items.length - 1, at + 5);
+      else if (k === 'PageUp') i = Math.max(0, at - 5);
+      else if (k === 'Home') i = 0;
+      else if (k === 'End') i = items.length - 1;
+      else return;
+      e.preventDefault(); mark(i); goTo(i, true); commitWheel(w.id.slice(2), +items[i].dataset.v);
+    });
+  });
+}
+
 function render() {
   const g = cur, c = C.gregorianToCoptic(g.y, g.m, g.d), wd = C.WEEKDAYS[c.wd];
   const seas = S.season(g.y, g.m, g.d);
@@ -73,16 +139,13 @@ function render() {
   <main class="wrap col">
   <div class="picker" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
   if (mode === 'g') {
-    h += `<div class="fields"><label>اليوم<input id="gd" type="number" inputmode="numeric" min="1" max="31" value="${g.d}"></label>
-      <label>الشهر<select id="gm">${GM.map((n, i) => `<option value="${i + 1}"${i + 1 === g.m ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label>السنة<input id="gy" type="number" inputmode="numeric" min="1900" max="2199" value="${g.y}"></label></div>`;
+    const nd = new Date(g.y, g.m, 0).getDate();
+    h += `<div class="fields">${wheelHTML('gd', 'اليوم', range(1, nd), g.d, AR)}${wheelHTML('gm', 'الشهر', range(1, 12), g.m, i => GM[i - 1])}${wheelHTML('gy', 'السنة', range(GY_MIN, GY_MAX), g.y, AR)}</div>`;
   } else {
-    h += `<div class="fields"><label>اليوم<input id="cd" type="number" inputmode="numeric" min="1" max="30" value="${c.d}"></label>
-      <label>الشهر<select id="cm">${C.MONTHS.map((n, i) => `<option value="${i + 1}"${i + 1 === c.m ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label>السنة القبطية<input id="cy" type="number" inputmode="numeric" min="1616" max="1915" value="${c.y}"></label></div>`;
+    const ml = C.monthLength(c.y, c.m);
+    h += `<div class="fields">${wheelHTML('cd', 'اليوم', range(1, ml), c.d, AR)}${wheelHTML('cm', 'الشهر', range(1, 13), c.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}${wheelHTML('cy', 'السنة القبطية', range(CY_MIN, CY_MAX), c.y, AR)}</div>`;
   }
-  h += `<div class="nav"><button id="prev">السابق</button><button class="main" id="tod">اليوم</button><button id="next">التالي</button></div>
-    <p id="err" class="note" style="display:none;margin-bottom:0"></p></div>`;
+  h += `<div class="nav"><button id="prev">السابق</button><button class="main" id="tod">اليوم</button><button id="next">التالي</button></div></div>`;
   if (!has) {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${AR(MIN)} إلى ${AR(MAX)} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
   } else {
@@ -223,7 +286,6 @@ async function loadVerses() {
 }
 
 function setFromG(g) { cur = g; st.set('kat-last', ''); render(); }
-function showErr(t) { const e = $('#err'); e.textContent = t; e.style.display = 'block'; }
 
 function bind() {
   $('#th').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; st.set('kat-theme', t); applyPrefs(); };
@@ -232,19 +294,7 @@ function bind() {
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
   const shift = k => { const n = C.gToDay(cur.y, cur.m, cur.d) + k; const g = C.dayToG(n); setFromG({ y: g.y, m: g.m, d: g.d }); };
   $('#prev').onclick = () => shift(-1); $('#next').onclick = () => shift(1); $('#tod').onclick = () => setFromG(today());
-  const go = () => {
-    if (mode === 'g') {
-      const y = +$('#gy').value, m = +$('#gm').value, d = +$('#gd').value;
-      if (!C.validG(y, m, d)) return showErr('هذا التاريخ الميلادي غير صحيح.');
-      cur = { y, m, d };
-    } else {
-      const y = +$('#cy').value, m = +$('#cm').value, d = +$('#cd').value;
-      if (!C.validC(y, m, d)) return showErr(m === 13 ? `النسيء في السنة ${AR(y)} ${C.isLeap(y) ? '٦' : '٥'} أيام فقط.` : 'هذا التاريخ القبطي غير صحيح.');
-      const g = C.copticToGregorian(y, m, d); cur = { y: g.y, m: g.m, d: g.d };
-    }
-    render();
-  };
-  document.querySelectorAll('.fields input,.fields select').forEach(el => el.onchange = go);
+  initWheels();
   const herot = $('#herot'), pk = $('#pk'), hintt = $('#hintt');
   if (herot && pk) {
     const tg = () => {
