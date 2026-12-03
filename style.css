@@ -127,7 +127,7 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:359px){.logo{font-size:12px}.tbtn{min-width:36px;font-size:14px}.top .row{gap:5px}}
 /* ===== Katamares additions ===== */
-.hero .big{font-family:var(--head);font-weight:800;font-size:calc(40px*var(--z));line-height:1.3;margin:2px 0 4px}
+.hero .big{font-family:var(--head);font-weight:800;font-size:calc(clamp(27px,8.4vw,40px)*var(--z));line-height:1.3;margin:2px 0 4px}
 .hero .sub{color:#d3e3e8;font-size:calc(16px*var(--z));margin:0}
 .hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .picker{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin:-18px 0 0;position:relative}
