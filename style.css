@@ -310,3 +310,13 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .sech .sh::before,.sermbtn .sh::before{height:16px;width:5px}
 .sech,.sermbtn{min-height:34px;padding:3px 14px;margin-bottom:8px}
 .sermbtn{margin-top:8px}
+
+/* عناوين الأقسام: شريط نظيف بخلفية ذهبية هادئة، بلا ظل ضبابي */
+:root{--sech-bg:#f3e6c4;--sech-ink:#7a5410;--sech-line:rgba(169,123,34,.45)}
+:root[data-theme=dark]{--sech-bg:#2a2615;--sech-ink:#ecc875;--sech-line:rgba(229,189,106,.4)}
+.sech,.sermbtn{background:var(--sech-bg);border:1px solid var(--sech-line);box-shadow:none;border-radius:12px;min-height:38px;padding:4px 14px}
+.sech:active,.sermbtn:active{background:var(--sech-bg);filter:brightness(.95);transform:none;box-shadow:none}
+.sech .sh,.sermbtn .sh{color:var(--sech-ink);font-size:calc(18px*var(--z));font-weight:800}
+.sech .sh::before,.sermbtn .sh::before{background:var(--sech-ink);opacity:.8}
+.sech .chev,.sermbtn .chev{color:var(--sech-ink)}
+.sech .sc{color:var(--sech-ink);opacity:.8}

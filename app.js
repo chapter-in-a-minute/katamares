@@ -10,10 +10,19 @@ let D = null, V = null, M = {}, SM = {}, mode = 'g', cur = null;     // cur = {y
 const st = { get(k, f) { try { return localStorage.getItem(k) ?? f; } catch (_) { return f; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
 
 // theme + zoom
+let wheelLock = 0;
 function applyPrefs() {
   const t = st.get('kat-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = t;
   document.documentElement.style.setProperty('--z', st.get('kat-z', '1'));
+  wheelLock = Date.now() + 700;            // the text size changed row heights: browser scroll events in this window are not user choices
+  requestAnimationFrame(realignWheels); setTimeout(realignWheels, 150); setTimeout(realignWheels, 450);
+}
+function realignWheels() {                 // after a text-size change the row height changes: put every wheel back on its selected row
+  document.querySelectorAll('.wh').forEach(w => {
+    const it = [...w.querySelectorAll('.whi')], i = it.findIndex(b => b.getAttribute('aria-selected') === 'true');
+    if (i >= 0) w.scrollTo({ top: i * (it[0].offsetHeight || 46), behavior: 'auto' });
+  });
 }
 applyPrefs();
 
@@ -89,16 +98,24 @@ function initWheels() {
   document.querySelectorAll('.wh').forEach(w => {
     const items = [...w.querySelectorAll('.whi')];
     if (!items.length) return;
-    const step = items[0].offsetHeight || 46;
+    const step = () => items[0].offsetHeight || 46;
     let at = Math.max(0, items.findIndex(b => b.getAttribute('aria-selected') === 'true'));
     const mark = i => { items.forEach((b, k) => b.setAttribute('aria-selected', k === i)); at = i; };
-    const goTo = (i, smooth) => w.scrollTo({ top: i * step, behavior: smooth ? 'smooth' : 'auto' });
+    const goTo = (i, smooth) => w.scrollTo({ top: i * step(), behavior: smooth ? 'smooth' : 'auto' });
     requestAnimationFrame(() => { goTo(at, false); mark(at); });
     let t = 0;
-    w.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => {
-      const i = Math.max(0, Math.min(items.length - 1, Math.round(w.scrollTop / step)));
+    let user = false;                         // only a scroll the person started (touch, trackpad, mouse wheel, drag) may change the date
+    const mark_user = () => { user = true; };
+    ['touchstart', 'wheel', 'pointerdown', 'mousedown'].forEach(ev => w.addEventListener(ev, () => { mark_user(); if (ev === 'touchstart') w.dataset.touch = '1'; }, { passive: true }));
+    const rel = () => { w.dataset.touch = ''; };
+    w.addEventListener('touchend', rel, { passive: true }); w.addEventListener('touchcancel', rel, { passive: true });
+    w.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(function fire() {
+      if (w.dataset.touch === '1') { t = setTimeout(fire, 120); return; }
+      if (!user) return;
+      user = false;
+      const i = Math.max(0, Math.min(items.length - 1, Math.round(w.scrollTop / step())));
       if (i !== at) { mark(i); commitWheel(w.id.slice(2), +items[i].dataset.v); }
-    }, 140); }, { passive: true });
+    }, 160); }, { passive: true });
     w.addEventListener('click', e => {
       const b = e.target.closest('.whi'); if (!b) return;
       const i = items.indexOf(b); mark(i); goTo(i, true); commitWheel(w.id.slice(2), +b.dataset.v);
