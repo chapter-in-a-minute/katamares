@@ -330,3 +330,10 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .homelink{display:inline-flex;align-items:center;justify-content:center;padding:0 12px;height:34px;font-size:calc(13px*var(--z));text-decoration:none;white-space:nowrap}
 .hero .tags{align-items:center}
 .hero .tags .hint{position:static;left:auto;top:auto;margin:0;margin-inline-start:auto;min-height:32px;padding:3px 14px;font-size:calc(13px*var(--z))}
+
+/* touch: instant, forgiving press feedback (date wheel keeps its own scroll gesture) */
+a,button,.card,.chip,.rd>button,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a,button,.homelink,.chip,.card,.rd>button{min-height:44px}
+a:active,button:active,.chip:active,.card:active,.rd>button:active,[role=button]:active{transform:scale(.97);filter:brightness(.94)}
+.wh,.wh .whi{touch-action:auto}
+.wh .whi:active{transform:none;filter:none;min-height:0}
