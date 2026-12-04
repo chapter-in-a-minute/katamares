@@ -18,10 +18,11 @@ function applyPrefs() {
   wheelLock = Date.now() + 700;            // the text size changed row heights: browser scroll events in this window are not user choices
   requestAnimationFrame(realignWheels); setTimeout(realignWheels, 150); setTimeout(realignWheels, 450);
 }
+const rowH = el => el.getBoundingClientRect().height || el.offsetHeight || 46;   // fractional height: offsetHeight rounds, and the rounding error piles up over 300 rows
 function realignWheels() {                 // after a text-size change the row height changes: put every wheel back on its selected row
   document.querySelectorAll('.wh').forEach(w => {
     const it = [...w.querySelectorAll('.whi')], i = it.findIndex(b => b.getAttribute('aria-selected') === 'true');
-    if (i >= 0) w.scrollTo({ top: i * (it[0].offsetHeight || 46), behavior: 'auto' });
+    if (i >= 0) w.scrollTo({ top: i * rowH(it[0]), behavior: 'auto' });
   });
 }
 applyPrefs();
@@ -98,7 +99,7 @@ function initWheels() {
   document.querySelectorAll('.wh').forEach(w => {
     const items = [...w.querySelectorAll('.whi')];
     if (!items.length) return;
-    const step = () => items[0].offsetHeight || 46;
+    const step = () => rowH(items[0]);
     let at = Math.max(0, items.findIndex(b => b.getAttribute('aria-selected') === 'true'));
     const mark = i => { items.forEach((b, k) => b.setAttribute('aria-selected', k === i)); at = i; };
     const goTo = (i, smooth) => w.scrollTo({ top: i * step(), behavior: smooth ? 'smooth' : 'auto' });
@@ -166,8 +167,8 @@ function render() {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${AR(MIN)} إلى ${AR(MAX)} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
   } else {
     h += secHtml(blk, c) + (synHosted ? '' : synSection(c));
-    h += reflBlock(blk);
     h += sermBlock(g);
+    h += reflBlock(blk);
   }
   h += footBlock() + `</main>`;
   $('#app').innerHTML = h;
