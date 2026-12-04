@@ -150,8 +150,7 @@ function render() {
     <p class="kick">${AR(g.d)} ${GM[g.m - 1]} ${AR(g.y)} م · ${wd}</p>
     <div class="big">${AR(c.d)} ${C.MONTHS[c.m - 1]} ${AR(c.y)} ق</div>
     <p class="sub">${c.m === 13 ? 'أيام النسيء' : 'الشهر القبطي ' + C.MONTHS[c.m - 1]}${C.isLeap(c.y) ? ' · سنة قبطية كبيسة' : ''}</p>
-    <div class="tags">${title ? `<span class="pill">${esc(title)}</span>` : ''}${info ? `<span class="pill">${esc(info)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}</div>
-    <div class="hint"><span id="hintt">إخفاء اختيار التاريخ</span><span class="chev">▾</span></div>
+    <div class="tags">${title ? `<span class="pill">${esc(title)}</span>` : ''}${info ? `<span class="pill">${esc(info)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}<div class="hint"><span id="hintt">إخفاء اختيار التاريخ</span><span class="chev">▾</span></div></div>
   </div></section>
   <main class="wrap col">
   <div class="picker" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
