@@ -15,6 +15,7 @@ function applyPrefs() {
   const t = st.get('kat-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = t;
   document.documentElement.style.setProperty('--z', st.get('kat-z', '1'));
+  document.documentElement.style.setProperty('--lh', st.get('kat-lh', '1.9'));
   wheelLock = Date.now() + 700;            // the text size changed row heights: browser scroll events in this window are not user choices
   requestAnimationFrame(realignWheels); setTimeout(realignWheels, 150); setTimeout(realignWheels, 450);
 }
@@ -146,6 +147,7 @@ function render() {
   let h = `<header class="top"><div class="wrap row"><div class="logo">تأملات</div>
     <a class="tbtn homelink" href="https://chapter-in-a-minute.github.io/" aria-label="العودة إلى المدخل">المدخل</a>
     <button class="tbtn" id="zm" aria-label="تصغير الخط">أ−</button><button class="tbtn" id="zp" aria-label="تكبير الخط">أ+</button>
+    <button class="tbtn" id="lm" aria-label="تقليل تباعد الأسطر">ت−</button><button class="tbtn" id="lp" aria-label="زيادة تباعد الأسطر">ت+</button>
     <button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button></div></header>
   <section class="hero"><div class="wrap col" role="button" tabindex="0" id="herot" aria-expanded="true" aria-controls="pk">
     <p class="kick">${AR(g.d)} ${GM[g.m - 1]} ${AR(g.y)} م · ${wd}</p>
@@ -394,6 +396,9 @@ function bind() {
   $('#th').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; st.set('kat-theme', t); applyPrefs(); };
   const zoom = k => { const z = Math.min(1.5, Math.max(.85, +(+st.get('kat-z', '1') + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); };
   $('#zm').onclick = () => zoom(-.1); $('#zp').onclick = () => zoom(.1);
+  const lh = k => { const v = Math.min(2.2, Math.max(1.1, +(+st.get('kat-lh', '1.9') + k).toFixed(2))); st.set('kat-lh', v); applyPrefs(); };
+  if ($('#lm')) $('#lm').onclick = () => lh(-.05);
+  if ($('#lp')) $('#lp').onclick = () => lh(.05);
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
   const shift = k => { const n = C.gToDay(cur.y, cur.m, cur.d) + k; const g = C.dayToG(n); setFromG({ y: g.y, m: g.m, d: g.d }); };
   $('#prev').onclick = () => shift(-1); $('#next').onclick = () => shift(1); $('#tod').onclick = () => setFromG(today());

@@ -4,14 +4,14 @@
 @font-face{font-family:"BCX Ruqaa";src:url(fonts/ruqaa700.woff2) format("woff2");font-weight:700 900;font-display:swap}
 @font-face{font-family:"BCX Naskh";src:url(fonts/naskh.woff) format("woff");font-weight:400 700;font-display:swap}
 @font-face{font-family:"BCX Kufi";src:url(fonts/kufi.woff) format("woff");font-weight:100 900;font-display:swap}
-:root{--z:1;--bg:#f5efe3;--surface:#fffdf8;--ink:#1c2a2f;--ink2:#5b686c;--line:#e4dbc7;--brand:#0e3440;--brand2:#14566a;--gold:#a97b22;--goldsoft:#f3e6c4;--chip:#ece3cf;--shadow:0 1px 2px rgba(20,40,50,.06),0 8px 22px rgba(20,40,50,.06);--r:18px;--h:200;
+:root{--z:1;--lh:1.9;--bg:#f5efe3;--surface:#fffdf8;--ink:#1c2a2f;--ink2:#5b686c;--line:#e4dbc7;--brand:#0e3440;--brand2:#14566a;--gold:#a97b22;--goldsoft:#f3e6c4;--chip:#ece3cf;--shadow:0 1px 2px rgba(20,40,50,.06),0 8px 22px rgba(20,40,50,.06);--r:18px;--h:200;
 --body:"BCX Amiri","BCX Naskh","Geeza Pro","Noto Naskh Arabic","Segoe UI",Tahoma,serif;--head:"BCX Amiri","BCX Kufi","Geeza Pro","Segoe UI",Tahoma,sans-serif;--ease:cubic-bezier(.2,.7,.2,1)}
 :root[data-theme=dark]{--bg:#0c171c;--surface:#13242b;--ink:#ece8dc;--ink2:#9fb1b6;--line:#243e48;--brand:#0a2530;--brand2:#7fc1d3;--gold:#e5bd6a;--goldsoft:#2f2a18;--chip:#1d343d;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.25)}
 .tn{--e:hsl(var(--h) 46% 30%);--e2:hsl(var(--h) 48% 40%);--es:hsl(var(--h) 45% 93%);--et:hsl(var(--h) 50% 34%)}
 :root[data-theme=dark] .tn{--e:hsl(var(--h) 40% 24%);--e2:hsl(var(--h) 42% 32%);--es:hsl(var(--h) 28% 17%);--et:hsl(var(--h) 62% 72%)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:150px}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:calc(18px*var(--z));line-height:1.9;text-rendering:optimizeLegibility;padding-bottom:env(safe-area-inset-bottom)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:calc(18px*var(--z));line-height:var(--lh);text-rendering:optimizeLegibility;padding-bottom:env(safe-area-inset-bottom)}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--brand2)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
@@ -175,7 +175,7 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 /* السنكسار */
 .rd .txt h3.synh{font-family:var(--head);font-size:calc(16.5px*var(--z));color:var(--brand2);margin:18px 0 6px;font-weight:800;line-height:1.6}
 .rd .txt h3.synh:first-of-type{margin-top:14px}
-.rd .txt p.synp{font-size:calc(17px*var(--z));line-height:1.95;margin:0 0 10px}
+.rd .txt p.synp{font-size:calc(17px*var(--z));line-height:var(--lh);margin:0 0 10px}
 .src{color:var(--ink2);font-size:calc(13px*var(--z));line-height:1.7;margin:10px 0 0}
 
 /* ===== أشرطة تفاعلية: رأس اليوم، عناوين الأقسام، سطر المصدر ===== */
@@ -263,7 +263,7 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .sermitem{display:flex;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(20,40,50,.05);padding:10px 12px;border-inline-start:3px solid var(--gold)}
 .sermitem .si{font-family:var(--head);font-size:calc(13px*var(--z));color:var(--gold);font-weight:800;min-width:22px}
 .sermitem .sish{font-family:var(--head);font-size:calc(12px*var(--z));color:var(--ink2);margin:0}
-.sermitem .six{margin:2px 0 0;font-size:calc(17px*var(--z))}
+.sermitem .six{margin:2px 0 0;font-size:calc(17px*var(--z));line-height:var(--lh)}
 .sermnone{color:var(--ink2);font-size:calc(14.5px*var(--z));margin:4px 0 8px}
 .sermnote{color:var(--ink2);font-size:calc(13px*var(--z));margin:8px 0 0}
 .sermgo{width:100%;min-height:48px;border:1.5px solid var(--gold);background:var(--goldsoft);color:var(--ink);border-radius:14px;font-family:var(--head);font-weight:700;font-size:calc(14.5px*var(--z));box-shadow:0 2px 10px rgba(169,123,34,.16)}
@@ -283,7 +283,7 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .rdpanel[hidden]{display:none}
 @media(max-width:420px){.tiles{gap:8px}.tiles .rd .refs{font-size:calc(12.5px*var(--z))}}
 .rdpanel .txt h3.synh{font-family:var(--head);font-size:calc(16.5px*var(--z));color:var(--brand2);margin:18px 0 6px;font-weight:800;line-height:1.6}
-.rdpanel .txt p.synp{font-size:calc(17px*var(--z));line-height:1.95;margin:0 0 10px}
+.rdpanel .txt p.synp{font-size:calc(17px*var(--z));line-height:var(--lh);margin:0 0 10px}
 .srcnote{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
 .srcnote p{font-size:calc(13px*var(--z));color:var(--ink2);line-height:1.8;margin:0 0 4px}
 .srcnote a{color:var(--brand2)}
