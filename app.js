@@ -18,7 +18,7 @@ function applyPrefs() {
   const t = st.get('kat-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = t;
   document.documentElement.style.setProperty('--z', st.get('kat-z', '1'));
-  document.documentElement.style.setProperty('--lh', st.get('kat-lh', '1.9'));
+  document.documentElement.style.setProperty('--lh', st.get('kat-lh', '1.4'));
   wheelLock = Date.now() + 700;            // the text size changed row heights: browser scroll events in this window are not user choices
   requestAnimationFrame(realignWheels); setTimeout(realignWheels, 150); setTimeout(realignWheels, 450);
 }
@@ -404,7 +404,7 @@ function bind() {
   $('#th').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; st.set('kat-theme', t); applyPrefs(); };
   const zoom = k => { const z = Math.min(1.5, Math.max(.85, +(+st.get('kat-z', '1') + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); };
   $('#zm').onclick = () => zoom(-.1); $('#zp').onclick = () => zoom(.1);
-  const lh = k => { const v = Math.min(2.2, Math.max(1.1, +(+st.get('kat-lh', '1.9') + k).toFixed(2))); st.set('kat-lh', v); applyPrefs(); };
+  const lh = k => { const v = Math.min(2.2, Math.max(1.1, +(+st.get('kat-lh', '1.4') + k).toFixed(2))); st.set('kat-lh', v); applyPrefs(); };
   const aab = $('#aa');
   if (aab) aab.onclick = () => {
     let p = document.getElementById('aap');
