@@ -184,7 +184,7 @@ const medOf = rd => { const t = rd[2].map(p => M[medKey(p)]).filter(Boolean); re
 let SYN = null, synP = null;
 function loadSyn() {
   if (SYN) return Promise.resolve(SYN);
-  if (!synP) synP = fetch('data/synaxarium.json').then(r => r.json()).then(j => (SYN = j)).catch(() => { synP = null; return null; });
+  if (!synP) synP = fetch(DB + 'data/synaxarium.json').then(r => r.json()).then(j => (SYN = j)).catch(() => { synP = null; return null; });
   return synP;
 }
 function synSection(c) {
@@ -229,9 +229,14 @@ function rdLabel(sub, rd) {                  // the shared slot name «المز�
 
 /* ===== عظات التأمل: مربع تفاعلي تحت القراءات، يفتح عشرين عظة، وكل عظة تفتح سبعة عناصر ===== */
 const SERM_DAY = '2026-12-04';
+/* lite mode: absent = unchanged behaviour */
+const LITE = (typeof window !== 'undefined' && window.LITE) || null;
+const DB = (LITE && LITE.base) || '';
+const SLIM = (LITE && LITE.maxSermons) || 0;
 const daySerm = g => (SM && SM.days && SM.days[iso(g)]) || null;
 function sermBlock(g) {
-  const d = daySerm(g);
+  const d0 = daySerm(g);
+  const d = d0 ? Object.assign({}, d0, { sermons: SLIM ? d0.sermons.slice(0, SLIM) : d0.sermons }) : null;
   const n = d ? d.sermons.length : 0;
   const line = d
     ? (n === 1 ? 'عظة واحدة لقراءات اليوم' : AR(n) + ' عظة لقراءات اليوم، كل عظة تفتح عناصرها')
@@ -387,7 +392,7 @@ function fill(card) {
 
 async function loadVerses() {
   if (V) return;
-  try { V = await (await fetch('data/verses.json')).json(); } catch (_) { V = {}; }
+  try { V = await (await fetch(DB + 'data/verses.json')).json(); } catch (_) { V = {}; }
 }
 
 function setFromG(g) { cur = g; st.set('kat-last', ''); render(); }
@@ -466,9 +471,9 @@ function bind() {
 
 async function init() {
   $('#app').innerHTML = '<div class="wrap col" style="padding-top:90px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
-  D = await (await fetch('data/days.json')).json();
-  try { M = await (await fetch('data/med.json')).json(); } catch (_) { M = {}; }
-  try { SM = await (await fetch('data/sermons.json')).json(); } catch (_) { SM = {}; }
+  D = await (await fetch(DB + 'data/days.json')).json();
+  try { M = await (await fetch(DB + 'data/med.json')).json(); } catch (_) { M = {}; }
+  try { SM = await (await fetch(DB + 'data/sermons.json')).json(); } catch (_) { SM = {}; }
   const q = new URLSearchParams(location.search).get('d');
   cur = q && /^\d{4}-\d{2}-\d{2}$/.test(q) && C.validG(...q.split('-').map(Number)) ? (([y, m, d]) => ({ y, m, d }))(q.split('-').map(Number)) : today();
   render();
