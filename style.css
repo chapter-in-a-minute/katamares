@@ -365,3 +365,7 @@ a:active,button:active,.chip:active,.card:active,.rd>button:active,[role=button]
 .aap-x:active{transform:scale(.97)}
 .aap-x .xi{font-size:17px;line-height:1}
 @media(min-width:601px){.aap{display:none}}
+
+/* SERM-WINE: text colour of the sermons button (owner request) */
+.sermbtn .sh{color:#7c2233;font-weight:800}
+[data-theme=dark] .sermbtn .sh{color:#e59aab}
