@@ -1,0 +1,481 @@
+(() => {
+'use strict';
+const C = Copt, S = Seasons;
+const $ = (s, r = document) => r.querySelector(s);
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const GM = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const P = n => String(n).padStart(2, '0');
+const MIN = 2026, MAX = 2035;
+let D = null, V = null, M = {}, SM = {}, mode = 'g', cur = null;     // cur = {y,m,d} gregorian
+const st = { get(k, f) { try { return localStorage.getItem(k) ?? f; } catch (_) { return f; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+
+// theme + zoom
+let wheelLock = 0;
+function applyPrefs() {
+  const t = st.get('kat-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = t;
+  document.documentElement.style.setProperty('--z', st.get('kat-z', '1'));
+  document.documentElement.style.setProperty('--lh', st.get('kat-lh', '1.9'));
+  wheelLock = Date.now() + 700;            // the text size changed row heights: browser scroll events in this window are not user choices
+  requestAnimationFrame(realignWheels); setTimeout(realignWheels, 150); setTimeout(realignWheels, 450);
+}
+const rowH = el => el.getBoundingClientRect().height || el.offsetHeight || 46;   // fractional height: offsetHeight rounds, and the rounding error piles up over 300 rows
+function realignWheels() {                 // after a text-size change the row height changes: put every wheel back on its selected row
+  document.querySelectorAll('.wh').forEach(w => {
+    const it = [...w.querySelectorAll('.whi')], i = it.findIndex(b => b.getAttribute('aria-selected') === 'true');
+    if (i >= 0) w.scrollTo({ top: i * rowH(it[0]), behavior: 'auto' });
+  });
+}
+applyPrefs();
+
+const today = () => { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() }; };
+const iso = g => `${g.y}-${P(g.m)}-${P(g.d)}`;
+const inRange = g => g.y >= MIN && g.y <= MAX;
+const dayIndex = g => C.gToDay(g.y, g.m, g.d) - C.gToDay(MIN, 1, 1);
+
+function parseRef(ref) {                    // "8:19-9:24" / "9:1-14" / "9:10,17" -> [[chapter, verse], ...] (verse 0..: end of chapter marker 999)
+  const out = [];
+  let m = String(ref).match(/^(\d+):(\d+)-(\d+):(\d+)$/);
+  if (m) { const c1 = +m[1], v1 = +m[2], c2 = +m[3], v2 = +m[4];
+    for (let c = c1; c <= c2; c++) out.push([c, c === c1 ? v1 : 1, c === c2 ? v2 : 999]);
+    return out; }
+  m = String(ref).match(/^(\d+):(.+)$/); if (!m) return out;
+  for (const part of m[2].split(',')) {
+    const r = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if (r) out.push([+m[1], +r[1], r[2] ? +r[2] : +r[1]]);
+  }
+  return out;
+}
+const str = i => (i == null ? '' : D.strings[i]);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function lxx(n) {                          // Hebrew psalm number -> Greek (LXX) number; null where the mapping is not one-to-one
+  if (n <= 8 || n >= 148) return n;
+  if ((n >= 11 && n <= 113) || (n >= 117 && n <= 146)) return n - 1;
+  return null;                              // 9-10, 114-116, 147: split or merged in the Greek numbering
+}
+function passageLabel(p) {
+  let t = `${D.books[p[0]] || ''} ${AR(p[2])}`.replace(/:/g, ': ');
+  if (p[0] === 19 && /^\d+:/.test(p[2]) && !/-\d+:/.test(p[2])) {
+    
+  }
+  return t;
+}
+
+
+/* ===== بكرات الأرقام: كل رقم في التطبيق يُغيَّر بالبكرة لا بالكتابة ===== */
+const GY_MIN = 1900, GY_MAX = 2199, CY_MIN = 1616, CY_MAX = 1915;
+const range = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; };
+
+function wheelHTML(id, label, values, sel, txt) {
+  const items = values.map(v => `<button type="button" class="whi" role="option" data-v="${v}" aria-selected="${v === sel}" tabindex="-1">${txt(v)}</button>`).join('');
+  return `<div class="whf"><span class="whl">${label}</span><div class="whw"><div class="wh" id="w-${id}" role="listbox" tabindex="0" aria-label="${label}" data-sel="${sel}"><div class="whs"></div>${items}<div class="whs"></div></div><div class="band"></div></div></div>`;
+}
+
+function commitWheel(kind, v) {
+  const act = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('wh') ? document.activeElement.id : null;
+  if (mode === 'g') {
+    let y = cur.y, m = cur.m, d = cur.d;
+    if (kind === 'gy') y = v; else if (kind === 'gm') m = v; else d = v;
+    const nd = new Date(y, m, 0).getDate();
+    if (d > nd) d = nd;
+    if (!C.validG(y, m, d)) return;
+    cur = { y, m, d };
+  } else {
+    const c0 = C.gregorianToCoptic(cur.y, cur.m, cur.d);
+    let y = c0.y, m = c0.m, d = c0.d;
+    if (kind === 'cy') y = v; else if (kind === 'cm') m = v; else d = v;
+    const ml = C.monthLength(y, m);
+    if (d > ml) d = ml;
+    if (!C.validC(y, m, d)) return;
+    const gg = C.copticToGregorian(y, m, d);
+    cur = { y: gg.y, m: gg.m, d: gg.d };
+  }
+  st.set('kat-last', '');
+  render();
+  if (act) { const el = document.getElementById(act); if (el) el.focus({ preventScroll: true }); }
+}
+
+function initWheels() {
+  document.querySelectorAll('.wh').forEach(w => {
+    const items = [...w.querySelectorAll('.whi')];
+    if (!items.length) return;
+    const step = () => rowH(items[0]);
+    let at = Math.max(0, items.findIndex(b => b.getAttribute('aria-selected') === 'true'));
+    const mark = i => { items.forEach((b, k) => b.setAttribute('aria-selected', k === i)); at = i; };
+    const goTo = (i, smooth) => w.scrollTo({ top: i * step(), behavior: smooth ? 'smooth' : 'auto' });
+    requestAnimationFrame(() => { goTo(at, false); mark(at); });
+    let t = 0;
+    let user = false;                         // only a scroll the person started (touch, trackpad, mouse wheel, drag) may change the date
+    const mark_user = () => { user = true; };
+    ['touchstart', 'wheel', 'pointerdown', 'mousedown'].forEach(ev => w.addEventListener(ev, () => { mark_user(); if (ev === 'touchstart') w.dataset.touch = '1'; }, { passive: true }));
+    const rel = () => { w.dataset.touch = ''; };
+    w.addEventListener('touchend', rel, { passive: true }); w.addEventListener('touchcancel', rel, { passive: true });
+    w.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(function fire() {
+      if (w.dataset.touch === '1') { t = setTimeout(fire, 120); return; }
+      if (!user) return;
+      user = false;
+      const i = Math.max(0, Math.min(items.length - 1, Math.round(w.scrollTop / step())));
+      if (i !== at) { mark(i); commitWheel(w.id.slice(2), +items[i].dataset.v); }
+    }, 160); }, { passive: true });
+    w.addEventListener('click', e => {
+      const b = e.target.closest('.whi'); if (!b) return;
+      const i = items.indexOf(b); mark(i); goTo(i, true); commitWheel(w.id.slice(2), +b.dataset.v);
+    });
+    w.addEventListener('keydown', e => {
+      const k = e.key; let i = at;
+      if (k === 'ArrowDown') i = Math.min(items.length - 1, at + 1);
+      else if (k === 'ArrowUp') i = Math.max(0, at - 1);
+      else if (k === 'PageDown') i = Math.min(items.length - 1, at + 5);
+      else if (k === 'PageUp') i = Math.max(0, at - 5);
+      else if (k === 'Home') i = 0;
+      else if (k === 'End') i = items.length - 1;
+      else return;
+      e.preventDefault(); mark(i); goTo(i, true); commitWheel(w.id.slice(2), +items[i].dataset.v);
+    });
+  });
+}
+
+function render() {
+  const g = cur, c = C.gregorianToCoptic(g.y, g.m, g.d), wd = C.WEEKDAYS[c.wd];
+  const seas = S.season(g.y, g.m, g.d);
+  const has = inRange(g);
+  const blk = has ? D.blocks[D.days[dayIndex(g)]] : null;
+  const title = blk && blk[0] != null ? str(blk[0]) : '';
+  const info = blk && blk[1] != null ? str(blk[1]) : '';
+  const monthLen = C.monthLength(c.y, c.m);
+  let h = `<header class="top"><div class="wrap row"><div class="logo">تأملات</div>
+    <a class="tbtn homelink" href="https://chapter-in-a-minute.github.io/" aria-label="العودة إلى المدخل">المدخل</a>
+    <button class="tbtn" id="zm" aria-label="تصغير الخط">أ−</button><button class="tbtn" id="zp" aria-label="تكبير الخط">أ+</button>
+    <button class="tbtn" id="lm" aria-label="تقليل تباعد الأسطر">ت−</button><button class="tbtn" id="lp" aria-label="زيادة تباعد الأسطر">ت+</button>
+    <button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button></div></header>
+  <section class="hero"><div class="wrap col" role="button" tabindex="0" id="herot" aria-expanded="true" aria-controls="pk">
+    <p class="kick">${AR(g.d)} ${GM[g.m - 1]} ${AR(g.y)} م · ${wd}</p>
+    <div class="big">${AR(c.d)} ${C.MONTHS[c.m - 1]} ${AR(c.y)} ق</div>
+    <p class="sub">${c.m === 13 ? 'أيام النسيء' : 'الشهر القبطي ' + C.MONTHS[c.m - 1]}${C.isLeap(c.y) ? ' · سنة قبطية كبيسة' : ''}</p>
+    <div class="tags">${title ? `<span class="pill">${esc(title)}</span>` : ''}${info ? `<span class="pill">${esc(info)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}<div class="hint"><span id="hintt">إخفاء اختيار التاريخ</span><span class="chev">▾</span></div></div>
+  </div></section>
+  <main class="wrap col">
+  <div class="picker" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
+  if (mode === 'g') {
+    const nd = new Date(g.y, g.m, 0).getDate();
+    h += `<div class="fields">${wheelHTML('gd', 'اليوم', range(1, nd), g.d, AR)}${wheelHTML('gm', 'الشهر', range(1, 12), g.m, i => GM[i - 1])}${wheelHTML('gy', 'السنة', range(GY_MIN, GY_MAX), g.y, AR)}</div>`;
+  } else {
+    const ml = C.monthLength(c.y, c.m);
+    h += `<div class="fields">${wheelHTML('cd', 'اليوم', range(1, ml), c.d, AR)}${wheelHTML('cm', 'الشهر', range(1, 13), c.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}${wheelHTML('cy', 'السنة القبطية', range(CY_MIN, CY_MAX), c.y, AR)}</div>`;
+  }
+  h += `<div class="nav"><button id="prev">السابق</button><button class="main" id="tod">اليوم</button><button id="next">التالي</button></div></div>`;
+  if (!has) {
+    h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${AR(MIN)} إلى ${AR(MAX)} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
+  } else {
+    h += secHtml(blk, c) + (synHosted ? '' : synSection(c));
+    h += sermBlock(g);
+    h += reflBlock(blk);
+  }
+  h += footBlock() + `</main>`;
+  $('#app').innerHTML = h;
+  bind();
+}
+
+const medKey = p => p[0] + '|' + p[2];
+const medOf = rd => { const t = rd[2].map(p => M[medKey(p)]).filter(Boolean); return t.length === rd[2].length ? t : null; };
+
+/* السنكسار: يُطلب مرة واحدة عند أول فتح للقسم، ثم يبقى في الذاكرة وفي تخزين عامل الخدمة للعمل بدون إنترنت */
+let SYN = null, synP = null;
+function loadSyn() {
+  if (SYN) return Promise.resolve(SYN);
+  if (!synP) synP = fetch('data/synaxarium.json').then(r => r.json()).then(j => (SYN = j)).catch(() => { synP = null; return null; });
+  return synP;
+}
+function synSection(c) {
+  return `<section class="sec"><button class="sech" aria-expanded="true"><span class="sh">السنكسار</span><span class="sc">سير القديسين</span><span class="chev">▾</span></button><div class="secb">
+    <div class="rd syn" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">سنكسار اليوم</span><span class="refs"><span>سير قديسي اليوم</span></span><span class="chev">▾</span></button><div class="txt"></div></div>
+    <button class="xbtn srcbtn" aria-expanded="false"><span class="srct">المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي.</span><span class="chev">▾</span></button>
+    <div class="srcbox">
+      <p>النص منقول كما هو من الصفحة المنشورة على موقع مركز بوباسطس للتاريخ القبطي، وهي تنسبه إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢. النسبة هنا كما وردت في المصدر، ولم يصل إلينا من جهة كنسية ما يؤكدها.</p>
+      <p>الطبعة المذكورة: اللجنة الطقسية بالمجمع المقدس، ٢٠١٢.</p>
+      <p><a href="https://bubastis.deltamultisys.com/Synaxarium/Edition/4" target="_blank" rel="noopener">فتح صفحة المصدر</a></p>
+    </div></div></section>`;
+}
+const SRC_NOTE = `<div class="srcnote"><p>المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي. النسبة هنا كما وردت في المصدر، ولم يصل إلينا من جهة كنسية ما يؤكدها.</p><p><a href="https://bubastis.deltamultisys.com/Synaxarium/Edition/4" target="_blank" rel="noopener">فتح صفحة المصدر</a></p></div>`;
+async function fillSyn(card) {
+  const box = $('.txt', card);
+  if (box.dataset.done) return;
+  const j = await loadSyn();
+  if (!j) { box.innerHTML = '<p class="intro">تعذّر تحميل السنكسار الآن.</p>'; return; }
+  const d = j.days[card.dataset.cm + '-' + card.dataset.cd];
+  if (!d) { box.innerHTML = '<p class="intro">لا يوجد مدخل لهذا اليوم في السنكسار.</p>'; box.dataset.done = 1; return; }
+  let h = `<p class="intro">${esc(d.t)}</p>`;
+  d.c.forEach((cm, i) => {                      // العنوان ثم فقراته بترتيبها كما نُشرت
+    if (!(i === 0 && cm[0] === d.t)) h += `<h3 class="synh">${esc(cm[0])}</h3>`;   // لا نكرر عنوان اليوم نفسه
+    for (const t of cm[1]) h += `<p class="synp">${esc(t)}</p>`;
+  });
+  box.innerHTML = h; box.dataset.done = 1;
+}
+const rdCount = n => (n === 1 ? 'قراءة واحدة' : n === 2 ? 'قراءتان' : n <= 10 ? AR(n) + ' قراءات' : AR(n) + ' قراءة');
+const PSALM = 19;                            // book index of the Psalms: a reading from it is the psalm, not the gospel
+const ORD_M = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'];      // مذكّر: المزمور الأول، الإنجيل الأول
+const ORD_F = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة'];   // مؤنّث: النبوات الأولى
+const FEM = ['النبوة'];
+function rdLabel(sub, rd) {                  // the shared slot name «المزمور والإنجيل» covers two readings: name each by what it is
+  const nm = str(sub[0]);
+  if (!nm && rd[2].every(p => p[0] !== PSALM)) return 'النبوة';   // the Lenten prophecy readings carry no name in the source
+  if (nm.includes('المزمور') && nm.includes('الإنجيل')) {
+    if (rd[2].every(p => p[0] === PSALM)) return 'المزمور';
+    if (!rd[2].some(p => p[0] === PSALM)) return 'الإنجيل';
+  }
+  return nm;
+}
+
+/* ===== عظات التأمل: مربع تفاعلي تحت القراءات، يفتح عشرين عظة، وكل عظة تفتح سبعة عناصر ===== */
+const SERM_DAY = '2026-12-04';
+const daySerm = g => (SM && SM.days && SM.days[iso(g)]) || null;
+function sermBlock(g) {
+  const d = daySerm(g);
+  const n = d ? d.sermons.length : 0;
+  const line = d
+    ? (n === 1 ? 'عظة واحدة لقراءات اليوم' : AR(n) + ' عظة لقراءات اليوم، كل عظة تفتح عناصرها')
+    : 'لم تُكتب عظات هذا اليوم بعد';
+  let h = `<button class="sermbtn" aria-expanded="false"><span class="sh">عظات</span><span class="chev">▾</span></button>
+    <div class="sermbox">`;
+  if (!d) {
+    h += `<p class="sermnone">العظات تُكتب يومًا بيوم على قراءات اليوم نفسه. المقترح التجريبي جاهز لقراءات الجمعة ${AR(4)} ديسمبر.</p>
+      <button class="sermgo" data-d="${SERM_DAY}">عرض مقترح عظات الجمعة</button>`;
+  } else {
+    h += `<div class="sermgrid">` + d.sermons.map((s, i) =>
+      `<button class="sermcard${s.items ? ' full' : ''}" data-i="${i}"><span class="sn">${AR(i + 1)}</span><span class="st">${esc(s.t)}</span><span class="ss">${esc(s.src)}</span></button>`
+    ).join('') + `</div><div class="sermpanel" hidden></div>`;
+    if (d.note) h += `<p class="sermnote">${esc(d.note)}</p>`;
+  }
+  return h + `</div>`;
+}
+function fillSerm(panel, s) {
+  let h = `<div class="sermhead"><span class="ssrc">${esc(s.src)}</span><button class="sermclose" aria-label="إغلاق">✕</button></div>
+    <h3 class="sermt">${esc(s.t)}</h3><p class="sermm">${esc(s.m)}</p>`;
+  if (s.items && s.items.length) {
+    h += `<div class="sermitems">` + s.items.map((it, i) =>
+      `<div class="sermitem"><span class="si">${AR(i + 1)}</span><div><p class="sish">${esc(it.s)}</p><p class="six">${esc(it.x)}</p></div></div>`
+    ).join('') + `</div>`;
+  } else {
+    h += `<p class="sermnone">عناصر هذه العظة قيد الإعداد، والمقترح التجريبي فيه ثلاث عظات كاملة ليعرف أبونا الشكل.</p>`;
+  }
+  panel.innerHTML = h;
+  panel.hidden = false;
+  $('.sermclose', panel).onclick = () => { panel.hidden = true; panel.innerHTML = ''; };
+  panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function bindSerm() {
+  document.querySelectorAll('.sermbtn').forEach(btn => {
+    const box = btn.nextElementSibling;
+    btn.onclick = () => { const o = btn.getAttribute('aria-expanded') !== 'true'; btn.setAttribute('aria-expanded', o); box.classList.toggle('open', o); };
+  });
+  const d = daySerm(cur), panel = $('.sermpanel');
+  if (d && panel) {
+    document.querySelectorAll('.sermcard').forEach(c => c.onclick = () => fillSerm(panel, d.sermons[+c.dataset.i]));
+  }
+  const go = $('.sermgo');
+  if (go) go.onclick = () => { const p = go.dataset.d.split('-').map(Number); setFromG({ y: p[0], m: p[1], d: p[2] }); };
+}
+
+
+/* ===== تأمل: باب منفصل يجمع نقاط التأمل لقراءات اليوم، والقراءات نفسها للقراءة فقط ===== */
+function reflBlock(blk) {
+  let body = '', n = 0;
+  for (const sec of blk[2]) {
+    let rows = '';
+    for (const sub of sec[1]) for (const rd of sub[1]) {
+      const t = medOf(rd); if (!t) continue;
+      n++;
+      rows += `<div class="refl"><div class="rh"><b>${esc(rdLabel(sub, rd) || 'قراءة')}</b><span>${esc(rd[2].map(passageLabel).join('، '))}</span></div>${t.map(x => `<p>${esc(x)}</p>`).join('')}</div>`;
+    }
+    if (rows) { const nm = secName0(sec); body += `<h4 class="rsec">${esc(nm === 'قداس' ? 'القداس' : nm)}</h4>${rows}`; }
+  }
+  if (!n) return '';
+  return `<button class="sermbtn reflbtn" aria-expanded="false"><span class="sh">تأمل</span><span class="chev">▾</span></button>
+    <div class="sermbox reflbox">${body}</div>`;
+}
+
+function medBlock(blk) {                     // شريط تفاعلي: يفتح قائمة قراءات اليوم وما وصلها من نقاط
+  const rows = [];
+  for (const sec of blk[2]) for (const sub of sec[1]) for (const rd of sub[1]) {
+    rows.push({ lab: rdLabel(sub, rd) || 'قراءة', ref: rd[2].map(passageLabel).join('، '), ok: !!medOf(rd) });
+  }
+  const have = rows.filter(r => r.ok).length;
+  const line = have === rows.length
+    ? 'أُضيفت نقاط التأمل لجميع قراءات اليوم.'
+    : have
+      ? `أُضيفت نقاط التأمل لـ ${AR(have)} من ${AR(rows.length)} قراءات اليوم، والباقي سيُضاف قريبًا.`
+      : 'ستُضاف نقاط التأمل لهذا اليوم قريبًا.';
+  return `<button class="xbtn medbtn" aria-expanded="false"><b>نقاط للتأمل</b><span class="chev">▾</span></button>
+    <div class="medbox">${rows.map(r => `<p class="${r.ok ? 'yes' : 'no'}"><span class="dot">${r.ok ? '✦' : '○'}</span>${esc(r.lab)} · ${esc(r.ref)}</p>`).join('')}</div>`;
+}
+
+function footBlock() {                      // شريط تفاعلي: يفتح مصادر التطبيق وقاعدة التقويم
+  return `<button class="xbtn footbtn" aria-expanded="false"><span class="fl">عن التطبيق ومصادره</span><span class="chev">▾</span></button>
+  <div class="footbox">
+    <p>القراءات من قاعدة بيانات katameros-api مفتوحة المصدر (رخصة MIT)، والنص من ترجمة فاندايك.</p>
+    <p>التقويم القبطي: السنة الكبيسة عندما تساوي (السنة ÷ ٤) باقيًا ٣، ويكون النسيء ٦ أيام بدل ٥.</p>
+  </div>`;
+}
+
+const secName0 = sec => str(sec[0]) || 'القراءات';
+function tileSpans(n) {                      // صفوف من ثلاثة مربعات (أو اثنين)، والباقي يتقاسم الصف الأخير
+  const out = [], per = n === 4 ? 2 : 3;
+  for (let i = 0; i < n; i += per) { const k = Math.min(per, n - i); for (let j = 0; j < k; j++) out.push(6 / k); }
+  return out;
+}
+let synHosted = false;
+function secHtml(blk, c) {
+  synHosted = false;
+  if (!blk[2].length) return '<div class="note">لا توجد قراءات مسجلة لهذا اليوم في المصدر.</div>';
+  let h = '', n = 0;
+  for (const sec of blk[2]) {
+    const items = [];
+    for (const sub of sec[1]) for (const rd of sub[1]) items.push({ sub, rd, label: rdLabel(sub, rd) });
+    const count = new Map();
+    items.forEach(it => { if (it.label) count.set(it.label, (count.get(it.label) || 0) + 1); });
+    const seen = new Map();
+    const secName = secName0(sec);
+    const hostSyn = secName0(sec) === 'قداس' && c;
+    if (hostSyn) { synHosted = true; items.splice(Math.max(items.length - 2, 0), 0, { syn: true }); }
+    const spans = tileSpans(items.length);
+    h += `<section class="sec"><button class="sech" aria-expanded="true"><span class="sh">${esc(secName === 'قداس' ? 'القداس' : secName)}</span><span class="chev">▾</span></button><div class="secb"><div class="tiles">`;
+    let ti = 0;
+    for (const it of items) {
+      if (it.syn) {
+        h += `<div class="rd syn" style="grid-column:span ${spans[ti++]}" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">السنكسار</span><span class="refs"><span>سير قديسي اليوم</span></span></button></div>`;
+        continue;
+      }
+      const id = n++, rd = it.rd;
+      let label = it.label;
+      if (label && count.get(label) > 1) {          // keep every tab name unique inside its section
+        const i = seen.get(label) || 0; seen.set(label, i + 1);
+        const ords = FEM.indexOf(label) > -1 ? ORD_F : ORD_M;
+        label = label + ' ' + (ords[i] || AR(i + 1));
+      }
+      h += `<div class="rd" style="grid-column:span ${spans[ti++]}" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(label)}</span><span class="refs">${rd[2].map(p => `<span>${esc(passageLabel(p))}</span>`).join('')}</span></button></div>`;
+    }
+    h += `</div><div class="rdpanel" hidden><div class="txt"></div></div>`;
+    h += '</div></section>';
+  }
+  return h;
+}
+
+function fill(card) {
+  const box = $('.txt', card);
+  if (box.dataset.done) return;
+  const rs = JSON.parse(card.dataset.r);
+  let h = '';
+  if (card.dataset.in) h += `<p class="intro">${esc(str(+card.dataset.in))}</p>`;
+  for (const p of rs) {
+    h += `<div class="ps">${esc(passageLabel(p))}</div>`;
+    const bk = V && V[p[0]];
+    let last = null; const seen = new Set();
+    for (const [c, a, z] of parseRef(p[2])) {
+      const ch = bk && bk[c]; if (!ch) continue;
+      for (const v of Object.keys(ch).map(Number).sort((x, y) => x - y)) {
+        if (v < a || v > z || seen.has(c + ':' + v)) continue;
+        seen.add(c + ':' + v);
+        if (last !== null && c !== last) h += `<div class="ps">الإصحاح ${AR(c)}</div>`;
+        last = c; h += `<p><sup>${AR(v)}</sup>${esc(ch[v])}</p>`;
+      }
+    }
+  }
+  if (card.dataset.co) h += `<p class="concl">${esc(str(+card.dataset.co))}</p>`;
+  box.innerHTML = h; box.dataset.done = 1;
+}
+
+async function loadVerses() {
+  if (V) return;
+  try { V = await (await fetch('data/verses.json')).json(); } catch (_) { V = {}; }
+}
+
+function setFromG(g) { cur = g; st.set('kat-last', ''); render(); }
+
+function bind() {
+  $('#th').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; st.set('kat-theme', t); applyPrefs(); };
+  const zoom = k => { const z = Math.min(1.5, Math.max(.85, +(+st.get('kat-z', '1') + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); };
+  $('#zm').onclick = () => zoom(-.1); $('#zp').onclick = () => zoom(.1);
+  const lh = k => { const v = Math.min(2.2, Math.max(1.1, +(+st.get('kat-lh', '1.9') + k).toFixed(2))); st.set('kat-lh', v); applyPrefs(); };
+  if ($('#lm')) $('#lm').onclick = () => lh(-.05);
+  if ($('#lp')) $('#lp').onclick = () => lh(.05);
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
+  const shift = k => { const n = C.gToDay(cur.y, cur.m, cur.d) + k; const g = C.dayToG(n); setFromG({ y: g.y, m: g.m, d: g.d }); };
+  $('#prev').onclick = () => shift(-1); $('#next').onclick = () => shift(1); $('#tod').onclick = () => setFromG(today());
+  initWheels();
+  const herot = $('#herot'), pk = $('#pk'), hintt = $('#hintt');
+  if (herot && pk) {
+    const tg = () => {
+      const o = herot.getAttribute('aria-expanded') !== 'true';
+      herot.setAttribute('aria-expanded', o); pk.classList.toggle('closed', !o);
+      if (hintt) hintt.textContent = o ? 'إخفاء اختيار التاريخ' : 'تغيير التاريخ';
+      if (o) pk.scrollIntoView({ block: 'nearest' });
+    };
+    herot.onclick = tg;
+    herot.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } };
+  }
+  document.querySelectorAll('.sech').forEach(b => b.onclick = () => {
+    const sec = b.closest('.sec'), o = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', o); sec.classList.toggle('closed', !o);
+  });
+  document.querySelectorAll('.xbtn').forEach(b => b.onclick = () => {
+    const o = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o);
+  });
+  document.querySelectorAll('.tiles .rd>button').forEach(b => b.onclick = async () => {
+    const tile = b.parentElement, secb = tile.closest('.secb'), panel = $('.rdpanel', secb);
+    const open = !tile.classList.contains('open');
+    secb.querySelectorAll('.rd.open').forEach(t => { t.classList.remove('open'); $('button', t).setAttribute('aria-expanded', 'false'); });
+    if (!open) { panel.hidden = true; return; }
+    const box = $('.txt', panel); delete box.dataset.done; box.innerHTML = '';
+    if (tile.classList.contains('syn')) {
+      Object.assign(panel.dataset, { cm: tile.dataset.cm, cd: tile.dataset.cd });
+      await fillSyn(panel);
+      box.insertAdjacentHTML('beforeend', SRC_NOTE);
+    } else {
+      await loadVerses();
+      Object.assign(panel.dataset, { r: tile.dataset.r, k: tile.dataset.k, in: tile.dataset.in, co: tile.dataset.co });
+      fill(panel);
+    }
+    panel.hidden = false; tile.classList.add('open'); b.setAttribute('aria-expanded', 'true');
+    panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  bindSerm();
+  document.querySelectorAll('.secb>.rd.syn>button').forEach(b => b.onclick = async () => {
+    const card = b.parentElement, open = !card.classList.contains('open');
+    if (open) { await fillSyn(card); }
+    card.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
+  });
+}
+
+async function init() {
+  $('#app').innerHTML = '<div class="wrap col" style="padding-top:90px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
+  D = await (await fetch('data/days.json')).json();
+  try { M = await (await fetch('data/med.json')).json(); } catch (_) { M = {}; }
+  try { SM = await (await fetch('data/sermons.json')).json(); } catch (_) { SM = {}; }
+  const q = new URLSearchParams(location.search).get('d');
+  cur = q && /^\d{4}-\d{2}-\d{2}$/.test(q) && C.validG(...q.split('-').map(Number)) ? (([y, m, d]) => ({ y, m, d }))(q.split('-').map(Number)) : today();
+  render();
+  const sq = new URLSearchParams(location.search).get('serm');       // رابط مباشر لعظة: ?serm=3
+  if (sq !== null) {
+    const b = $('.sermbtn:not(.reflbtn)'); if (b) b.click();
+    const card = document.querySelector('.sermcard[data-i="' + (parseInt(sq, 10) || 0) + '"]');
+    if (card) card.click();
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+init();
+})();
+
+/* زر «أعلى» للصفحات الطويلة — يظهر بعد التمرير ويرجع لأول الصفحة */
+(function () {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'totop'; b.id = 'toTop';
+  b.setAttribute('aria-label', 'العودة إلى أعلى الصفحة');
+  b.innerHTML = '<span class="tarr" aria-hidden="true">\u2191</span><span class="ttl">\u0623\u0639\u0644\u0649</span>';
+  b.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  function upd() { b.classList.toggle('on', (window.scrollY || window.pageYOffset || 0) > 480); }
+  function mount() { if (!document.body.contains(b)) document.body.appendChild(b); upd(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  addEventListener('scroll', upd, { passive: true });
+})();
