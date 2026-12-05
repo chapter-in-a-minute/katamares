@@ -146,7 +146,7 @@ function render() {
   const monthLen = C.monthLength(c.y, c.m);
   let h = `<header class="top"><div class="wrap row"><div class="logo">تأملات</div>
     <a class="tbtn homelink" href="https://chapter-in-a-minute.github.io/" aria-label="العودة إلى المدخل">المدخل</a>
-    <button class="tbtn" id="zm" aria-label="تصغير الخط">أ−</button><button class="tbtn" id="zp" aria-label="تكبير الخط">أ+</button>
+    <button class="tbtn aabtn" id="aa" aria-label="حجم الخط وتباعد الأسطر" aria-expanded="false">Aa</button><button class="tbtn" id="zm" aria-label="تصغير الخط">أ−</button><button class="tbtn" id="zp" aria-label="تكبير الخط">أ+</button>
     <button class="tbtn" id="lm" aria-label="تقليل تباعد الأسطر">ت−</button><button class="tbtn" id="lp" aria-label="زيادة تباعد الأسطر">ت+</button>
     <button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button></div></header>
   <section class="hero"><div class="wrap col" role="button" tabindex="0" id="herot" aria-expanded="true" aria-controls="pk">
@@ -397,6 +397,22 @@ function bind() {
   const zoom = k => { const z = Math.min(1.5, Math.max(.85, +(+st.get('kat-z', '1') + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); };
   $('#zm').onclick = () => zoom(-.1); $('#zp').onclick = () => zoom(.1);
   const lh = k => { const v = Math.min(2.2, Math.max(1.1, +(+st.get('kat-lh', '1.9') + k).toFixed(2))); st.set('kat-lh', v); applyPrefs(); };
+  const aab = $('#aa');
+  if (aab) aab.onclick = () => {
+    let p = document.getElementById('aap');
+    if (!p) {
+      p = document.createElement('div'); p.id = 'aap'; p.className = 'aap'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'حجم الخط وتباعد الأسطر');
+      p.innerHTML = '<div class="aap-in"><p class="aap-h">حجم الخط</p><div class="aap-r"><button data-a="zm" aria-label="تصغير الخط">أ−</button><button data-a="zp" aria-label="تكبير الخط">أ+</button></div><p class="aap-h">تباعد الأسطر</p><div class="aap-r"><button data-a="lm" aria-label="تقليل التباعد">ت−</button><button data-a="lp" aria-label="زيادة التباعد">ت+</button></div><button class="aap-x" data-a="x" aria-label="إغلاق">×</button></div>';
+      document.body.appendChild(p);
+      p.addEventListener('click', e => { if (e.target === p) closeAa(); });
+      p.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+        const k = b.dataset.a; if (k === 'x') return closeAa();
+        if (k === 'zm') zoom(-.1); else if (k === 'zp') zoom(.1); else if (k === 'lm') lh(-.05); else if (k === 'lp') lh(.05);
+      });
+    }
+    const on = !p.classList.contains('on');
+    p.classList.toggle('on', on); aab.setAttribute('aria-expanded', on ? 'true' : 'false');
+  };
   if ($('#lm')) $('#lm').onclick = () => lh(-.05);
   if ($('#lp')) $('#lp').onclick = () => lh(.05);
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
@@ -466,3 +482,18 @@ async function init() {
 }
 init();
 })();
+
+/* زر «أعلى» للصفحات الطويلة — يظهر بعد التمرير ويرجع لأول الصفحة */
+(function () {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'totop'; b.id = 'toTop';
+  b.setAttribute('aria-label', 'العودة إلى أعلى الصفحة');
+  b.innerHTML = '<span class="tarr" aria-hidden="true">\u2191</span><span class="ttl">\u0623\u0639\u0644\u0649</span>';
+  b.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  function upd() { b.classList.toggle('on', (window.scrollY || window.pageYOffset || 0) > 480); }
+  function mount() { if (!document.body.contains(b)) document.body.appendChild(b); upd(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  addEventListener('scroll', upd, { passive: true });
+})();
+
+function closeAa() { const p = document.getElementById('aap'); if (p) p.classList.remove('on'); const a = document.getElementById('aa'); if (a) a.setAttribute('aria-expanded', 'false'); }
