@@ -1,5 +1,8 @@
 (() => {
 'use strict';
+const HOME = /^\/aerf2\//.test(location.pathname) ? '/aerf2/' : '/';
+const HUB = HOME === '/aerf2/' ? 'رجوع' : 'المدخل';
+
 const C = Copt, S = Seasons;
 const $ = (s, r = document) => r.querySelector(s);
 const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -145,7 +148,7 @@ function render() {
   const info = blk && blk[1] != null ? str(blk[1]) : '';
   const monthLen = C.monthLength(c.y, c.m);
   let h = `<header class="top"><div class="wrap row"><div class="logo">تأملات</div>
-    <a class="tbtn homelink" href="https://chapter-in-a-minute.github.io/" aria-label="العودة إلى المدخل">المدخل</a>
+    <a class="tbtn homelink" href="${HOME}" aria-label="${HUB}">${HUB}</a>
     <button class="tbtn aabtn" id="aa" aria-label="حجم الخط وتباعد الأسطر" aria-expanded="false">Aa</button><button class="tbtn" id="zm" aria-label="تصغير الخط">أ−</button><button class="tbtn" id="zp" aria-label="تكبير الخط">أ+</button>
     <button class="tbtn" id="lm" aria-label="تقليل تباعد الأسطر">ت−</button><button class="tbtn" id="lp" aria-label="زيادة تباعد الأسطر">ت+</button>
     <button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button></div></header>
