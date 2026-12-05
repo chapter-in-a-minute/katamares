@@ -367,12 +367,12 @@ a:active,button:active,.chip:active,.card:active,.rd>button:active,[role=button]
 @media(min-width:601px){.aap{display:none}}
 
 /* SERM-WINE: sermons button = gold text on filled wine, no side marker (owner request) */
-.sermbtn{background:#7c2233;border-color:#7c2233}
-.sermbtn:active{background:#7c2233;filter:brightness(.92)}
-.sermbtn .sh{color:#f0d491;font-weight:800}
-.sermbtn .sh::before{display:none}
-.sermbtn .mtxt{color:#f0d491}
-.sermbtn .chev{color:#f0d491}
-[data-theme=dark] .sermbtn{background:#7c2233;border-color:#7c2233}
-[data-theme=dark] .sermbtn .sh{color:#ecc875}
-[data-theme=dark] .sermbtn .mtxt,[data-theme=dark] .sermbtn .chev{color:#ecc875}
+.sermbtn:not(.reflbtn){background:#7c2233;border-color:#7c2233}
+.sermbtn:not(.reflbtn):active{background:#7c2233;filter:brightness(.92)}
+.sermbtn:not(.reflbtn) .sh{color:#f0d491;font-weight:800}
+.sermbtn:not(.reflbtn) .sh::before{display:none}
+.sermbtn:not(.reflbtn) .mtxt{color:#f0d491}
+.sermbtn:not(.reflbtn) .chev{color:#f0d491}
+[data-theme=dark] .sermbtn:not(.reflbtn){background:#7c2233;border-color:#7c2233}
+[data-theme=dark] .sermbtn:not(.reflbtn) .sh{color:#ecc875}
+[data-theme=dark] .sermbtn:not(.reflbtn) .mtxt,[data-theme=dark] .sermbtn:not(.reflbtn) .chev{color:#ecc875}
