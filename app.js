@@ -410,7 +410,7 @@ function bind() {
     let p = document.getElementById('aap');
     if (!p) {
       p = document.createElement('div'); p.id = 'aap'; p.className = 'aap'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'حجم الخط وتباعد الأسطر');
-      p.innerHTML = '<div class="aap-in"><p class="aap-h">حجم الخط</p><div class="aap-r"><button data-a="zm" aria-label="تصغير الخط">أ−</button><button data-a="zp" aria-label="تكبير الخط">أ+</button></div><p class="aap-h">تباعد الأسطر</p><div class="aap-r"><button data-a="lm" aria-label="تقليل التباعد">ت−</button><button data-a="lp" aria-label="زيادة التباعد">ت+</button></div><button class="aap-x" data-a="x" aria-label="إغلاق">×</button></div>';
+      p.innerHTML = '<div class="aap-in"><div class="aap-top"><p class="aap-ttl">حجم الخط وتباعد الأسطر</p><button class="aap-x" data-a="x" aria-label="إغلاق">إغلاق <span class="xi">✕</span></button></div><p class="aap-h">حجم الخط</p><div class="aap-r"><button data-a="zm" aria-label="تصغير الخط">أ−</button><button data-a="zp" aria-label="تكبير الخط">أ+</button></div><p class="aap-h">تباعد الأسطر</p><div class="aap-r"><button data-a="lm" aria-label="تقليل التباعد">ت−</button><button data-a="lp" aria-label="زيادة التباعد">ت+</button></div></div>';
       document.body.appendChild(p);
       p.addEventListener('click', e => { if (e.target === p) closeAa(); });
       p.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
