@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const HOME = /^\/aerf2\//.test(location.pathname) ? '/aerf2/' : '/';
-const HUB = HOME === '/aerf2/' ? 'رجوع' : 'المدخل';
+const HUB = HOME === '/aerf2/' ? 'رجوع' : 'personal';
 
 const C = Copt, S = Seasons;
 const $ = (s, r = document) => r.querySelector(s);
