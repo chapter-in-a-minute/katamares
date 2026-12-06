@@ -487,7 +487,10 @@ async function init() {
     const card = document.querySelector('.sermcard[data-i="' + (parseInt(sq, 10) || 0) + '"]');
     if (card) card.click();
   }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    var swBase = (window.LITE && window.LITE.base) ? window.LITE.base : '';
+    navigator.serviceWorker.register(swBase + 'sw.js').catch(() => {});
+  }
 }
 init();
 })();
