@@ -10,6 +10,7 @@ const GM = ['يناير','فبراير','مارس','أبريل','مايو','يو
 const P = n => String(n).padStart(2, '0');
 const MIN = 2026, MAX = 2035;
 let D = null, V = null, M = {}, SM = {}, mode = 'g', cur = null;     // cur = {y,m,d} gregorian
+let pkOpen = true;                        // date picker open/closed — must survive render()
 const st = { get(k, f) { try { return localStorage.getItem(k) ?? f; } catch (_) { return f; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
 
 // theme + zoom
@@ -152,14 +153,14 @@ function render() {
     <button class="tbtn aabtn" id="aa" aria-label="حجم الخط وتباعد الأسطر" aria-expanded="false">Aa</button><button class="tbtn" id="zm" aria-label="تصغير الخط">أ−</button><button class="tbtn" id="zp" aria-label="تكبير الخط">أ+</button>
     <button class="tbtn" id="lm" aria-label="تقليل تباعد الأسطر">ت−</button><button class="tbtn" id="lp" aria-label="زيادة تباعد الأسطر">ت+</button>
     <button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button></div></header>
-  <section class="hero"><div class="wrap col" role="button" tabindex="0" id="herot" aria-expanded="true" aria-controls="pk">
+  <section class="hero"><div class="wrap col" role="button" tabindex="0" id="herot" aria-expanded="${pkOpen}" aria-controls="pk">
     <p class="kick">${AR(g.d)} ${GM[g.m - 1]} ${AR(g.y)} م · ${wd}</p>
     <div class="big">${AR(c.d)} ${C.MONTHS[c.m - 1]} ${AR(c.y)} ق</div>
     <p class="sub">${c.m === 13 ? 'أيام النسيء' : 'الشهر القبطي ' + C.MONTHS[c.m - 1]}${C.isLeap(c.y) ? ' · سنة قبطية كبيسة' : ''}</p>
-    <div class="tags">${title ? `<span class="pill">${esc(title)}</span>` : ''}${info ? `<span class="pill">${esc(info)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}<div class="hint"><span id="hintt">إخفاء اختيار التاريخ</span><span class="chev">▾</span></div></div>
+    <div class="tags">${title ? `<span class="pill">${esc(title)}</span>` : ''}${info ? `<span class="pill">${esc(info)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}<div class="hint"><span id="hintt">${pkOpen ? 'إخفاء اختيار التاريخ' : 'تغيير التاريخ'}</span><span class="chev">▾</span></div></div>
   </div></section>
   <main class="wrap col">
-  <div class="picker" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
+  <div class="picker${pkOpen ? '' : ' closed'}" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
   if (mode === 'g') {
     const nd = new Date(g.y, g.m, 0).getDate();
     h += `<div class="fields">${wheelHTML('gd', 'اليوم', range(1, nd), g.d, AR)}${wheelHTML('gm', 'الشهر', range(1, 12), g.m, i => GM[i - 1])}${wheelHTML('gy', 'السنة', range(GY_MIN, GY_MAX), g.y, AR)}</div>`;
@@ -430,7 +431,7 @@ function bind() {
   const herot = $('#herot'), pk = $('#pk'), hintt = $('#hintt');
   if (herot && pk) {
     const tg = () => {
-      const o = herot.getAttribute('aria-expanded') !== 'true';
+      const o = !pkOpen; pkOpen = o;
       herot.setAttribute('aria-expanded', o); pk.classList.toggle('closed', !o);
       if (hintt) hintt.textContent = o ? 'إخفاء اختيار التاريخ' : 'تغيير التاريخ';
       if (o) pk.scrollIntoView({ block: 'nearest' });
