@@ -8,9 +8,9 @@ const $ = (s, r = document) => r.querySelector(s);
 const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const GM = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const P = n => String(n).padStart(2, '0');
-const MIN = 2026, MAX = 2035;
+let MIN = 2026, MAX = 2035, CY0 = 1742, CY1 = 1752;   // تُضبط من بيانات days.json نفسها عند التشغيل
 let D = null, V = null, M = {}, SM = {}, mode = 'g', cur = null;     // cur = {y,m,d} gregorian
-let pkOpen = true;                        // date picker open/closed — must survive render()
+let pkOpen = true;                         // date picker open/closed — must survive render()
 const st = { get(k, f) { try { return localStorage.getItem(k) ?? f; } catch (_) { return f; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
 
 // theme + zoom
@@ -24,6 +24,19 @@ function applyPrefs() {
   requestAnimationFrame(realignWheels); setTimeout(realignWheels, 150); setTimeout(realignWheels, 450);
 }
 const rowH = el => el.getBoundingClientRect().height || el.offsetHeight || 46;   // fractional height: offsetHeight rounds, and the rounding error piles up over 300 rows
+/* عرض ثابت لزر اسم اليوم: نقيس أطول اسم ممكن مرة واحدة، فالزر ما يتغيّرش مقاسه ولا مكانه */
+function fitDayBtn() {
+  const b = document.querySelector('.daybtn'); if (!b) return;
+  const fam = getComputedStyle(b).fontFamily;
+  const cv = document.createElement('canvas').getContext('2d');
+  cv.font = '800 17px ' + fam;
+  const wd = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const od = ['الأول','الثاني','الثالث','الرابع','الخامس'];
+  let max = 0;
+  wd.forEach(d => od.forEach(o => { const w = cv.measureText(d + ' ' + o).width; if (w > max) max = w; }));
+  if (max > 0) document.documentElement.style.setProperty('--dayw', Math.ceil(max + 72) + 'px');
+}
+
 function realignWheels() {                 // after a text-size change the row height changes: put every wheel back on its selected row
   document.querySelectorAll('.wh').forEach(w => {
     const it = [...w.querySelectorAll('.whi')], i = it.findIndex(b => b.getAttribute('aria-selected') === 'true');
@@ -33,6 +46,16 @@ function realignWheels() {                 // after a text-size change the row h
 applyPrefs();
 
 const today = () => { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() }; };
+
+/* اسم اليوم: المصدر يكتبه «4 الأحد»، ويُعرض «الأحد الرابع» */
+const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'];
+function dayNameOf(title, info, wd) {
+  const raw = String(info || title || '').trim();
+  if (!raw) return wd;                       // مفيش اسم في المصدر: يظهر اسم اليوم نفسه
+  const m = raw.match(/^(\d+)\s+(\S.*)$/);
+  if (m && C.WEEKDAYS.indexOf(m[2]) > -1) return m[2] + ' ' + (ORD[+m[1] - 1] || AR(+m[1]));
+  return raw;
+}
 const iso = g => `${g.y}-${P(g.m)}-${P(g.d)}`;
 const inRange = g => g.y >= MIN && g.y <= MAX;
 const dayIndex = g => C.gToDay(g.y, g.m, g.d) - C.gToDay(MIN, 1, 1);
@@ -202,29 +225,35 @@ function render() {
   const title = blk && blk[0] != null ? str(blk[0]) : '';
   const info = blk && blk[1] != null ? str(blk[1]) : '';
   const monthLen = C.monthLength(c.y, c.m);
+  const dayName = dayNameOf(title, info, wd);
+  const extraPill = title && info && title !== info ? title : '';
+  const chgLabel = pkOpen ? 'إخفاء التاريخ' : 'تغيير التاريخ';
   let h = `<header class="top"><div class="wrap">
+    <a class="ttl" href="${HOME}" aria-label="${HUB}"><h1>تأملات</h1></a>
     <div class="row nav">
       <a class="tbtn hub" href="${HOME}" aria-label="رجوع"></a>
-      <button class="tbtn home" id="hm" aria-label="اليوم"></button>
-      <button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button>
+      <small class="hsub">القطمارس اليومي</small>
+      <span class="hset"><button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button><button class="tbtn home" id="hm" aria-label="اليوم"></button></span>
     </div>
-    <a class="ttl" href="${HOME}" aria-label="${HUB}"><h1>تأملات</h1><small>القطمارس اليومي</small></a>
+    <div class="daybar"><button class="daybtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk"><span class="dn">${esc(dayName)}</span><span class="dchev" aria-hidden="true">▾</span></button></div>
     <svg class="orn" viewBox="0 0 160 20" aria-hidden="true" focusable="false"><path d="M3 10h54M103 10h54" stroke="currentColor" stroke-width="1"/><path d="M80 1.6 88.4 10 80 18.4 71.6 10z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="80" cy="10" r="2" fill="currentColor"/></svg>
     </div></header>
-  <section class="hero"><div class="wrap col" role="button" tabindex="0" id="herot" aria-expanded="${pkOpen}" aria-controls="pk">
-    <p class="kick">${AR(g.d)} ${GM[g.m - 1]} ${AR(g.y)} م · ${wd}</p>
-    <div class="big">${AR(c.d)} ${C.MONTHS[c.m - 1]} ${AR(c.y)} ق</div>
-    <p class="sub">${c.m === 13 ? 'أيام النسيء' : 'الشهر القبطي ' + C.MONTHS[c.m - 1]}${C.isLeap(c.y) ? ' · سنة قبطية كبيسة' : ''}</p>
-    <div class="tags">${title ? `<span class="pill">${esc(title)}</span>` : ''}${info ? `<span class="pill">${esc(info)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}<div class="hint"><span id="hintt">${pkOpen ? 'إخفاء اختيار التاريخ' : 'تغيير التاريخ'}</span><span class="chev">▾</span></div></div>
+  <section class="hero"><div class="wrap col">
+    <div class="daterow">
+      <div class="cd"><b>${AR(c.d)} ${C.MONTHS[c.m - 1]}</b><span>${AR(c.y)} ق</span></div>
+      <div class="gd"><b>${AR(g.d)} ${GM[g.m - 1]} ${AR(g.y)} م</b></div>
+      <button class="chg" id="chg" type="button" aria-expanded="${pkOpen}" aria-controls="pk">${chgLabel}</button>
+    </div>
+    <div class="tags">${extraPill ? `<span class="pill">${esc(extraPill)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}</div>
   </div></section>
   <main class="wrap col">
   <div class="picker${pkOpen ? '' : ' closed'}" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
   if (mode === 'g') {
     const nd = new Date(g.y, g.m, 0).getDate();
-    h += `<div class="fields">${wheelHTML('gd', 'اليوم', range(1, nd), g.d, AR)}${wheelHTML('gm', 'الشهر', range(1, 12), g.m, i => GM[i - 1])}${wheelHTML('gy', 'السنة', range(GY_MIN, GY_MAX), g.y, AR)}</div>`;
+    h += `<div class="fields">${wheelHTML('gd', 'اليوم', range(1, nd), g.d, AR)}${wheelHTML('gm', 'الشهر', range(1, 12), g.m, i => GM[i - 1])}${wheelHTML('gy', 'السنة', range(MIN, MAX), g.y, AR)}</div>`;
   } else {
     const ml = C.monthLength(c.y, c.m);
-    h += `<div class="fields">${wheelHTML('cd', 'اليوم', range(1, ml), c.d, AR)}${wheelHTML('cm', 'الشهر', range(1, 13), c.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}${wheelHTML('cy', 'السنة القبطية', range(CY_MIN, CY_MAX), c.y, AR)}</div>`;
+    h += `<div class="fields">${wheelHTML('cd', 'اليوم', range(1, ml), c.d, AR)}${wheelHTML('cm', 'الشهر', range(1, 13), c.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}${wheelHTML('cy', 'السنة القبطية', range(CY0, CY1), c.y, AR)}</div>`;
   }
   h += `<div class="nav"><button id="prev">السابق</button><button class="main" id="tod">اليوم</button><button id="next">التالي</button></div></div>`;
   if (!has) {
@@ -306,8 +335,12 @@ function sermBlock(g) {
   let h = `<button class="sermbtn" aria-expanded="false"><span class="sh">عظات</span><span class="chev">▾</span></button>
     <div class="sermbox">`;
   if (!d) {
-    h += `<p class="sermnone">العظات تُكتب يومًا بيوم على قراءات اليوم نفسه. المقترح التجريبي جاهز لقراءات الجمعة ${AR(4)} ديسمبر.</p>
+    if (g.y <= 2027) {          // زر المقترح التجريبي بيودّي لـ٤ ديسمبر ٢٠٢٦: مالوش معنى برّه سنين العظات
+      h += `<p class="sermnone">العظات تُكتب يومًا بيوم على قراءات اليوم نفسه. المقترح التجريبي جاهز لقراءات الجمعة ${AR(4)} ديسمبر.</p>
       <button class="sermgo" data-d="${SERM_DAY}">عرض مقترح عظات الجمعة</button>`;
+    } else {
+      h += `<p class="sermnone">لم تُكتب عظات هذا اليوم بعد.</p>`;
+    }
   } else {
     h += `<div class="sermgrid">` + d.sermons.map((s, i) =>
       `<button class="sermcard${s.items ? ' full' : ''}" data-i="${i}"><span class="sn">${AR(i + 1)}</span><span class="st">${esc(s.t)}</span><span class="ss">${esc(s.src)}</span></button>`
@@ -380,6 +413,7 @@ function medBlock(blk) {                     // شريط تفاعلي: يفتح 
 function footBlock() {                      // شريط تفاعلي: يفتح مصادر التطبيق وقاعدة التقويم
   return `<button class="xbtn footbtn" aria-expanded="false"><span class="fl">عن التطبيق ومصادره</span><span class="chev">▾</span></button>
   <div class="footbox">
+    <p>تم تصميم وتطوير هذا التطبيق تحت إشراف القس تاوضروس ربيع ويصا وهدفه مساعدة الكاهن والخادم في خدمتهم</p>
     <p>القراءات من قاعدة بيانات katameros-api مفتوحة المصدر (رخصة MIT)، والنص من ترجمة فاندايك.</p>
     <p>التقويم القبطي: السنة الكبيسة عندما تساوي (السنة ÷ ٤) باقيًا ٣، ويكون النسيء ٦ أيام بدل ٥.</p>
   </div>`;
@@ -406,7 +440,7 @@ function secHtml(blk, c) {
     const hostSyn = secName0(sec) === 'قداس' && c;
     if (hostSyn) { synHosted = true; items.splice(Math.max(items.length - 2, 0), 0, { syn: true }); }
     const spans = tileSpans(items.length);
-    h += `<section class="sec"><button class="sech" aria-expanded="true"><span class="sh">${esc(secName === 'قداس' ? 'القداس' : secName)}</span><span class="chev">▾</span></button><div class="secb"><div class="tiles">`;
+    h += `<section class="sec reading"><button class="sech" aria-expanded="true"><span class="sh">${esc(secName === 'قداس' ? 'القداس' : secName)}</span><span class="chev">▾</span></button><div class="secb"><div class="tiles">`;
     let ti = 0;
     for (const it of items) {
       if (it.syn) {
@@ -468,16 +502,21 @@ function bind() {
   const shift = k => { const n = C.gToDay(cur.y, cur.m, cur.d) + k; const g = C.dayToG(n); setFromG({ y: g.y, m: g.m, d: g.d }); };
   $('#prev').onclick = () => shift(-1); $('#next').onclick = () => shift(1); $('#tod').onclick = () => setFromG(today());
   initWheels();
-  const herot = $('#herot'), pk = $('#pk'), hintt = $('#hintt');
-  if (herot && pk) {
+  if (pkOpen) { requestAnimationFrame(realignWheels); setTimeout(realignWheels, 120); setTimeout(realignWheels, 320); }
+  const chg = $('#chg'), dayb = $('#daybtn'), pk = $('#pk');
+  if (pk && (chg || dayb)) {
     const tg = () => {
-      const o = !pkOpen; pkOpen = o;
-      herot.setAttribute('aria-expanded', o); pk.classList.toggle('closed', !o);
-      if (hintt) hintt.textContent = o ? 'إخفاء اختيار التاريخ' : 'تغيير التاريخ';
-      if (o) pk.scrollIntoView({ block: 'nearest' });
+      pkOpen = !pkOpen;
+      pk.classList.toggle('closed', !pkOpen);
+      [chg, dayb].forEach(b => { if (b) b.setAttribute('aria-expanded', String(pkOpen)); });
+      if (chg) chg.textContent = pkOpen ? 'إخفاء التاريخ' : 'تغيير التاريخ';
+      if (pkOpen) {                      // البكرات كانت مخفية وقت التهيئة: نعيد ضبط موضعها على التاريخ المختار
+        pk.scrollIntoView({ block: 'nearest' });
+        requestAnimationFrame(realignWheels); setTimeout(realignWheels, 80); setTimeout(realignWheels, 300);
+      }
     };
-    herot.onclick = tg;
-    herot.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } };
+    if (chg) chg.onclick = tg;
+    if (dayb) dayb.onclick = tg;
   }
   document.querySelectorAll('.sech').forEach(b => b.onclick = () => {
     const sec = b.closest('.sec'), o = b.getAttribute('aria-expanded') !== 'true';
@@ -516,11 +555,16 @@ function bind() {
 async function init() {
   $('#app').innerHTML = '<div class="wrap col" style="padding-top:90px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
   D = await (await fetch(DB + 'data/days.json')).json();
+  MIN = +String(D.start).slice(0, 4); MAX = +String(D.end).slice(0, 4);   // السنوات اللي فيها قراءات فعلاً، من البيانات نفسها
+  { const c0 = C.gregorianToCoptic(MIN, 1, 1), c1 = C.gregorianToCoptic(MAX, 12, 31);
+    if (c0) CY0 = c0.y; if (c1) CY1 = c1.y; }
   try { M = await (await fetch(DB + 'data/med.json')).json(); } catch (_) { M = {}; }
   try { SM = await (await fetch(DB + 'data/sermons.json')).json(); } catch (_) { SM = {}; }
   const q = new URLSearchParams(location.search).get('d');
   cur = q && /^\d{4}-\d{2}-\d{2}$/.test(q) && C.validG(...q.split('-').map(Number)) ? (([y, m, d]) => ({ y, m, d }))(q.split('-').map(Number)) : today();
   render();
+  fitDayBtn();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDayBtn);
   const sq = new URLSearchParams(location.search).get('serm');       // رابط مباشر لعظة: ?serm=3
   if (sq !== null) {
     const b = $('.sermbtn:not(.reflbtn)'); if (b) b.click();
