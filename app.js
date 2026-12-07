@@ -229,15 +229,16 @@ function render() {
   const extraPill = title && info && title !== info ? title : '';
   const chgLabel = pkOpen ? 'إخفاء التاريخ' : 'تغيير التاريخ';
   let h = `<header class="top"><div class="wrap">
-    <a class="ttl" href="${HOME}" aria-label="${HUB}"><h1>تأملات</h1></a>
-    <div class="row nav">
-      <a class="tbtn hub" href="${HOME}" aria-label="رجوع"></a>
-      <small class="hsub">القطمارس اليومي</small>
-      <span class="hset"><button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button><button class="tbtn home" id="hm" aria-label="اليوم"></button></span>
+    <div class="tplhead">
+      <button class="tbtn thm" id="th" aria-label="الوضع الليلي">◐</button>
+      <a class="bk" href="${HOME}" aria-label="رجوع"><img src="/katamares/icons/icon-192.png" alt="" width="84" height="84"><span class="bl">رجوع</span></a>
+      <h1>تأملات</h1>
+      <p class="sub">القطمارس اليومي</p>
     </div>
+  </div></header>
+  <div class="wrap hbar">
     <div class="daybar"><button class="daybtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk"><span class="dn">${esc(dayName)}</span><span class="dchev" aria-hidden="true">▾</span></button></div>
-    <svg class="orn" viewBox="0 0 160 20" aria-hidden="true" focusable="false"><path d="M3 10h54M103 10h54" stroke="currentColor" stroke-width="1"/><path d="M80 1.6 88.4 10 80 18.4 71.6 10z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="80" cy="10" r="2" fill="currentColor"/></svg>
-    </div></header>
+  </div>
   <section class="hero"><div class="wrap col">
     <div class="daterow">
       <div class="cd"><b>${AR(c.d)} ${C.MONTHS[c.m - 1]}</b><span>${AR(c.y)} ق</span></div>
