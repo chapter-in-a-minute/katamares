@@ -580,3 +580,32 @@ html[data-theme=dark] .sermbtn:not(.reflbtn) .sh,html.dark .sermbtn:not(.reflbtn
 /* (٣) زر اسم اليوم: مقاس ثابت مهما طال الاسم، ومكانه ما يتغيّرش */
 .daybtn{width:min(calc(var(--dayw,250px)*var(--z)),calc(100vw - 40px))!important;justify-content:center!important}
 .daybtn .dn{flex:0 1 auto;min-width:0}
+
+/* ===== ٧ ديسمبر (٣): زر اسم اليوم جوه الستارة العلوية، ومربع التاريخ مضغوط ===== */
+header.top .wrap .daybar{display:flex!important;justify-content:center!important;margin:12px 0 0!important;width:100%!important}
+header.top .wrap .daybar + .orn{margin-top:10px!important}
+.hero{margin:10px 14px 0!important;padding:7px 12px!important}
+.hero .wrap.col{gap:4px!important}
+.hero .daterow{gap:4px!important;max-width:520px!important}
+.hero .daterow .chg{min-height:30px!important;padding:1px 10px!important;font-size:calc(11.5px*var(--z))!important;line-height:1.15!important}
+.hero .daterow .cd b{font-size:calc(13px*var(--z))!important;line-height:1.2!important}
+.hero .daterow .cd span{font-size:calc(11px*var(--z))!important;line-height:1.15!important}
+.hero .daterow .gd b{font-size:calc(16.5px*var(--z))!important;line-height:1.2!important}
+.hero .tags{margin:0!important;min-height:0!important}
+.hero .tags .hint{min-height:26px!important;padding:1px 12px!important;margin:0!important;font-size:calc(12px*var(--z))!important;line-height:1.3!important}
+.daybar + .hero{margin-top:8px!important}
+header.top .wrap .daybar{order:3!important}
+header.top .wrap::after{order:4!important;margin:12px 0 0!important}
+
+/* ===== ٧ ديسمبر (٤): الستارة العلوية على الموبايل بنص الارتفاع ===== */
+@media(max-width:699px){
+header.top .wrap{padding:3px 12px 0!important}
+header.top .ttl::before{width:28px!important;height:28px!important;border-radius:9px!important;margin:0!important;border-width:1.5px!important;box-shadow:0 0 0 2px rgba(176,141,63,.35),0 4px 10px rgba(90,60,30,.2)!important}
+header.top .ttl{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:9px!important}header.top .ttl h1{font-size:20px!important;line-height:1.1!important}
+header.top .row.nav{margin-top:4px!important}
+header.top .row.nav .tbtn{height:30px!important;min-height:30px!important;min-width:30px!important;padding:0 10px!important;font-size:12.5px!important}
+header.top .row.nav .hsub{font-size:12.5px!important}
+header.top .wrap .daybar{margin:3px 0 0!important}
+header.top .wrap .daybar .daybtn{min-height:28px!important;padding:2px 14px!important;font-size:calc(14px*var(--z))!important;box-shadow:0 2px 6px rgba(90,60,30,.1)!important}
+header.top .wrap::after{margin:3px 0 0!important}
+}
