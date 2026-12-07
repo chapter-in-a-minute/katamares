@@ -204,7 +204,7 @@ function render() {
   const monthLen = C.monthLength(c.y, c.m);
   let h = `<header class="top"><div class="wrap">
     <div class="row nav">
-      <a class="tbtn hub" href="${HOME}" aria-label="${HUB}">${HUB}</a>
+      <a class="tbtn hub" href="${HOME}" aria-label="رجوع"></a>
       <button class="tbtn home" id="hm" aria-label="اليوم"></button>
       <button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button>
     </div>
