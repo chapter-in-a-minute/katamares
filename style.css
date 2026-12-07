@@ -448,7 +448,7 @@ body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
 :root{--brand:#7c2233;--brand2:#8f2b3d;--gold:#b08d3f;--goldsoft:#f7ecd6;--chip:#f7ecd6;--bg:#f7f4ee;--surface:#fffdf7;--line:#e0d3b8;--ink2:#6b5d4d}
 body{background:#f7f4ee!important}
 /* الهيدر */
-header.top{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:#7c2233!important}
+header.top{background:var(--bg)!important;border:0!important;box-shadow:none!important;padding:0!important;color:#7c2233!important}
 header.top .wrap{display:flex!important;flex-direction:column!important;align-items:center!important;position:relative!important;padding:10px 14px 0!important;max-width:820px!important;margin:0 auto!important}
 header.top .row.nav{order:2!important;position:static!important;display:flex!important;gap:8px!important;z-index:5!important;justify-content:center!important;width:100%!important;margin-top:10px!important;flex-wrap:wrap!important}
 header.top .ttl{order:1!important}
