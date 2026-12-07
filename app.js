@@ -235,9 +235,9 @@ function render() {
       <small class="hsub">القطمارس اليومي</small>
       <span class="hset"><button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button><button class="tbtn home" id="hm" aria-label="اليوم"></button></span>
     </div>
+    <div class="daybar"><button class="daybtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk"><span class="dn">${esc(dayName)}</span><span class="dchev" aria-hidden="true">▾</span></button></div>
     <svg class="orn" viewBox="0 0 160 20" aria-hidden="true" focusable="false"><path d="M3 10h54M103 10h54" stroke="currentColor" stroke-width="1"/><path d="M80 1.6 88.4 10 80 18.4 71.6 10z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="80" cy="10" r="2" fill="currentColor"/></svg>
     </div></header>
-  <div class="daybar"><button class="daybtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk"><span class="dn">${esc(dayName)}</span><span class="dchev" aria-hidden="true">▾</span></button></div>
   <section class="hero"><div class="wrap col">
     <div class="daterow">
       <div class="cd"><b>${AR(c.d)} ${C.MONTHS[c.m - 1]}</b><span>${AR(c.y)} ق</span></div>
