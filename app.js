@@ -140,6 +140,60 @@ function initWheels() {
   });
 }
 
+/* زرار واحد لضبط الكتابة + لوحته */
+const zoomPct = () => AR(Math.round((+st.get('kat-z', '1')) * 100)) + '٪';
+function syncZval() { const v = document.getElementById('zval'); if (v) v.textContent = zoomPct(); }
+function closeAap() { const p = document.getElementById('aap'); if (p) p.classList.remove('on'); document.documentElement.style.overflow = ''; }
+function openAap() {
+  let p = document.getElementById('aap');
+  if (!p) {
+    p = document.createElement('div'); p.id = 'aap'; p.className = 'zpan';
+    p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', 'ضبط الكتابة');
+    p.innerHTML = '<div class="zpan-bd" data-a="x"></div><div class="zpan-pn">'
+      + '<div class="zpan-gr"></div>'
+      + '<p class="zpan-t">حجم الخط</p>'
+      + '<div class="zpan-r"><button class="zbtn" type="button" data-a="zm" aria-label="تصغير الخط">أ−</button><button class="zbtn zval" type="button" data-a="zr" aria-label="إعادة الحجم الأصلي" id="zval">' + zoomPct() + '</button><button class="zbtn" type="button" data-a="zp" aria-label="تكبير الخط">أ+</button></div>'
+      + '<p class="zpan-t">تباعد الأسطر</p>'
+      + '<div class="zpan-r"><button class="zbtn lhb" type="button" data-a="lc" aria-label="تباعد الأسطر"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5h12M9 12h12M9 18.5h12"/><path d="M4 7v10"/><path d="M1.8 9 4 6.8 6.2 9"/><path d="M1.8 15 4 17.2 6.2 15"/></svg><span>تباعد الأسطر</span></button></div>'
+      + '<button class="zbtn zdone" type="button" data-a="x">تم</button></div>';
+    document.body.appendChild(p);
+    const zoom = k => { const z = Math.min(1.5, Math.max(.85, +(+st.get('kat-z', '1') + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); syncZval(); };
+    p.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      const k = b.dataset.a;
+      if (k === 'x') return closeAap();
+      if (k === 'zm') return zoom(-.1);
+      if (k === 'zp') return zoom(.1);
+      if (k === 'zr') { st.set('kat-z', '1'); applyPrefs(); return syncZval(); }
+      if (k === 'lc') { const v = +st.get('kat-lh', '1.4'); const nv = v >= 2.15 ? 1.1 : +(v + 0.15).toFixed(2); st.set('kat-lh', nv); applyPrefs(); }
+    });
+  }
+  p.classList.add('on'); document.documentElement.style.overflow = 'hidden';
+}
+function mountZfab() {
+    if (!window.__zfabScroll) {
+    window.__zfabScroll = 1;
+    let ly = window.scrollY || 0;
+    setInterval(function () {
+      const el = document.getElementById('zfab');
+      if (!el) return;
+      // الزرار بيظهر بس لما يكون فيه تأمل مفتوح، ومش في الصفحة الرئيسية
+      const reading = !!document.querySelector('.reflbtn[aria-expanded="true"]');
+      el.style.display = reading ? '' : 'none';
+      if (!reading) return;
+      const y = window.scrollY || 0, d = y - ly;
+      if (Math.abs(d) < 6) return;
+      if (d > 0 && y > 80) el.classList.add('hide'); else el.classList.remove('hide');
+      ly = y;
+    }, 200);
+  }
+  if (document.getElementById('zfab')) return;
+  const b = document.createElement('button');
+  b.id = 'zfab'; b.type = 'button'; b.className = 'zfab'; b.setAttribute('aria-label', 'ضبط الكتابة');
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5h10v2M9 5v14M6.5 19h5"/><path d="M16 13h6M19 13v6"/></svg><span>ضبط الكتابة</span>';
+  b.onclick = openAap;
+  document.body.appendChild(b);
+}
+
 function render() {
   const g = cur, c = C.gregorianToCoptic(g.y, g.m, g.d), wd = C.WEEKDAYS[c.wd];
   const seas = S.season(g.y, g.m, g.d);
@@ -148,11 +202,15 @@ function render() {
   const title = blk && blk[0] != null ? str(blk[0]) : '';
   const info = blk && blk[1] != null ? str(blk[1]) : '';
   const monthLen = C.monthLength(c.y, c.m);
-  let h = `<header class="top"><div class="wrap row"><div class="logo">تأملات</div>
-    <a class="tbtn homelink" href="${HOME}" aria-label="${HUB}">${HUB}</a>
-    <button class="tbtn aabtn" id="aa" aria-label="حجم الخط وتباعد الأسطر" aria-expanded="false">Aa</button><button class="tbtn" id="zm" aria-label="تصغير الخط">أ−</button><button class="tbtn" id="zp" aria-label="تكبير الخط">أ+</button>
-    <button class="tbtn" id="lm" aria-label="تقليل تباعد الأسطر">ت−</button><button class="tbtn" id="lp" aria-label="زيادة تباعد الأسطر">ت+</button>
-    <button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button></div></header>
+  let h = `<header class="top"><div class="wrap">
+    <div class="row nav">
+      <a class="tbtn hub" href="${HOME}" aria-label="${HUB}">${HUB}</a>
+      <button class="tbtn home" id="hm" aria-label="اليوم"></button>
+      <button class="tbtn" id="th" aria-label="الوضع الليلي">◐</button>
+    </div>
+    <a class="ttl" href="${HOME}" aria-label="${HUB}"><h1>تأملات</h1><small>القطمارس اليومي</small></a>
+    <svg class="orn" viewBox="0 0 160 20" aria-hidden="true" focusable="false"><path d="M3 10h54M103 10h54" stroke="currentColor" stroke-width="1"/><path d="M80 1.6 88.4 10 80 18.4 71.6 10z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="80" cy="10" r="2" fill="currentColor"/></svg>
+    </div></header>
   <section class="hero"><div class="wrap col" role="button" tabindex="0" id="herot" aria-expanded="${pkOpen}" aria-controls="pk">
     <p class="kick">${AR(g.d)} ${GM[g.m - 1]} ${AR(g.y)} م · ${wd}</p>
     <div class="big">${AR(c.d)} ${C.MONTHS[c.m - 1]} ${AR(c.y)} ق</div>
@@ -403,27 +461,9 @@ function setFromG(g) { cur = g; st.set('kat-last', ''); render(); }
 
 function bind() {
   $('#th').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; st.set('kat-theme', t); applyPrefs(); };
-  const zoom = k => { const z = Math.min(1.5, Math.max(.85, +(+st.get('kat-z', '1') + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); };
-  $('#zm').onclick = () => zoom(-.1); $('#zp').onclick = () => zoom(.1);
+  const zoom = k => { const z = Math.min(1.5, Math.max(.85, +(+st.get('kat-z', '1') + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); syncZval(); };
   const lh = k => { const v = Math.min(2.2, Math.max(1.1, +(+st.get('kat-lh', '1.4') + k).toFixed(2))); st.set('kat-lh', v); applyPrefs(); };
-  const aab = $('#aa');
-  if (aab) aab.onclick = () => {
-    let p = document.getElementById('aap');
-    if (!p) {
-      p = document.createElement('div'); p.id = 'aap'; p.className = 'aap'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'حجم الخط وتباعد الأسطر');
-      p.innerHTML = '<div class="aap-in"><div class="aap-top"><p class="aap-ttl">حجم الخط وتباعد الأسطر</p><button class="aap-x" data-a="x" aria-label="إغلاق">إغلاق <span class="xi">✕</span></button></div><p class="aap-h">حجم الخط</p><div class="aap-r"><button data-a="zm" aria-label="تصغير الخط">أ−</button><button data-a="zp" aria-label="تكبير الخط">أ+</button></div><p class="aap-h">تباعد الأسطر</p><div class="aap-r"><button data-a="lm" aria-label="تقليل التباعد">ت−</button><button data-a="lp" aria-label="زيادة التباعد">ت+</button></div></div>';
-      document.body.appendChild(p);
-      p.addEventListener('click', e => { if (e.target === p) closeAa(); });
-      p.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
-        const k = b.dataset.a; if (k === 'x') return closeAa();
-        if (k === 'zm') zoom(-.1); else if (k === 'zp') zoom(.1); else if (k === 'lm') lh(-.05); else if (k === 'lp') lh(.05);
-      });
-    }
-    const on = !p.classList.contains('on');
-    p.classList.toggle('on', on); aab.setAttribute('aria-expanded', on ? 'true' : 'false');
-  };
-  if ($('#lm')) $('#lm').onclick = () => lh(-.05);
-  if ($('#lp')) $('#lp').onclick = () => lh(.05);
+  const hm = $('#hm'); if (hm) hm.onclick = () => setFromG(today());
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
   const shift = k => { const n = C.gToDay(cur.y, cur.m, cur.d) + k; const g = C.dayToG(n); setFromG({ y: g.y, m: g.m, d: g.d }); };
   $('#prev').onclick = () => shift(-1); $('#next').onclick = () => shift(1); $('#tod').onclick = () => setFromG(today());
@@ -487,7 +527,8 @@ async function init() {
     const card = document.querySelector('.sermcard[data-i="' + (parseInt(sq, 10) || 0) + '"]');
     if (card) card.click();
   }
-  if ('serviceWorker' in navigator) {
+  mountZfab();
+if ('serviceWorker' in navigator) {
     var swBase = (window.LITE && window.LITE.base) ? window.LITE.base : '';
     navigator.serviceWorker.register(swBase + 'sw.js').catch(() => {});
   }
