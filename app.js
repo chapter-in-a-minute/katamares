@@ -551,17 +551,36 @@ function bind() {
   });
 }
 
+/* التأملات (٣٤٦ كيلو مضغوط) والعظات (٤ ميجا مضغوط) كانوا بينزلوا قبل أول رسم:
+   الصفحة كانت تقعد سكيليتون دقايق على نت ضعيف. بقوا ينزلوا بعد الرسم، وكل واحد يوصل
+   بنعيد الرسم في مكانه ونرجّع مكان التمرير زي ما كان. */
+let extrasStarted = false;
+function loadExtras() {
+  if (extrasStarted) return;
+  extrasStarted = true;
+  const cn = navigator.connection || {};
+  const slow = cn.saveData || /(^|-)2g$/.test(cn.effectiveType || '');
+  const repaint = () => {
+    if (!cur || !D) return;
+    const y = window.scrollY || 0;
+    render();
+    requestAnimationFrame(() => { window.scrollTo(0, y); });
+  };
+  const get = u => fetch(DB + u).then(r => r.json()).catch(() => null);
+  get('data/med.json').then(j => { if (j) { M = j; repaint(); } });
+  if (!slow) get('data/sermons.json').then(j => { if (j) { SM = j; repaint(); } });
+}
+
 async function init() {
   $('#app').innerHTML = '<div class="wrap col" style="padding-top:90px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
   D = await (await fetch(DB + 'data/days.json')).json();
   MIN = +String(D.start).slice(0, 4); MAX = +String(D.end).slice(0, 4);   // السنوات اللي فيها قراءات فعلاً، من البيانات نفسها
   { const c0 = C.gregorianToCoptic(MIN, 1, 1), c1 = C.gregorianToCoptic(MAX, 12, 31);
     if (c0) CY0 = c0.y; if (c1) CY1 = c1.y; }
-  try { M = await (await fetch(DB + 'data/med.json')).json(); } catch (_) { M = {}; }
-  try { SM = await (await fetch(DB + 'data/sermons.json')).json(); } catch (_) { SM = {}; }
   const q = new URLSearchParams(location.search).get('d');
   cur = q && /^\d{4}-\d{2}-\d{2}$/.test(q) && C.validG(...q.split('-').map(Number)) ? (([y, m, d]) => ({ y, m, d }))(q.split('-').map(Number)) : today();
   render();
+  loadExtras();                            /* التأملات والعظات بعد أول رسم، مش قبله */
   fitDayBtn();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDayBtn);
   const sq = new URLSearchParams(location.search).get('serm');       // رابط مباشر لعظة: ?serm=3
