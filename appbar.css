@@ -1,0 +1,68 @@
+/* appbar v1 — سلوك وشكل موحّد للستارة العلوية في كل التطبيقات
+   نفس الشيء في personal و«اعرف» وكل تطبيق يُفتح منهما: خلفية معتمة (مش شفافة)،
+   لاصقة فوق، نفس الحشو ونفس الخط الذهبي ونفس الظل، وبتختفي مع النزول وترجع مع الطلوع.
+   أي شريط أدوات لاصق تحتها بيتحرك معاها بدل ما يفضل معلّق فوق النص. */
+
+:root{
+  --appbar-h:0px;
+  --appbar-bg:var(--bg, var(--page, var(--paper, #f5efe3)));
+  --appbar-line:var(--gold, #b08d3f);
+  --appbar-shadow:0 10px 22px -16px rgba(60,35,10,.55);
+}
+
+header[data-appbar],
+#app header[data-appbar],
+#app .wrap header[data-appbar],
+#root header[data-appbar],
+#root .wrap header[data-appbar]{
+  position:sticky!important;
+  top:0!important;
+  z-index:60!important;
+  background:var(--appbar-bg)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border:0!important;
+  border-bottom:1.5px solid var(--appbar-line)!important;
+  border-radius:0!important;
+  box-shadow:0 1px 0 rgba(176,141,63,.18)!important;
+  padding-top:calc(env(safe-area-inset-top) + 8px)!important;
+  padding-bottom:8px!important;
+  transform:translateY(0)!important;
+  transition:transform .24s cubic-bezier(.2,.7,.3,1), box-shadow .24s ease!important;
+  will-change:transform;
+}
+header[data-appbar].appbar-scrolled,
+#app header[data-appbar].appbar-scrolled,
+#app .wrap header[data-appbar].appbar-scrolled,
+#root header[data-appbar].appbar-scrolled,
+#root .wrap header[data-appbar].appbar-scrolled{
+  box-shadow:var(--appbar-shadow)!important;
+}
+
+html.appbar-hidden header[data-appbar],
+html.appbar-hidden #app header[data-appbar],
+html.appbar-hidden #app .wrap header[data-appbar],
+html.appbar-hidden #root header[data-appbar],
+html.appbar-hidden #root .wrap header[data-appbar]{
+  transform:translateY(-100%)!important;
+}
+
+/* الأشرطة اللاصقة تحت الستارة (تبويبات / حروف / شريط تقدم) تلتصق تحتها بالظبط
+   وتختفي معاها */
+[data-subbar],
+#app [data-subbar],
+#root [data-subbar]{
+  position:sticky!important;
+  top:var(--appbar-h)!important;
+  transition:transform .24s cubic-bezier(.2,.7,.3,1)!important;
+  will-change:transform;
+}
+html.appbar-hidden [data-subbar],
+html.appbar-hidden #app [data-subbar],
+html.appbar-hidden #root [data-subbar]{
+  transform:translateY(calc(-1 * (var(--appbar-h) + 100%)))!important;
+}
+
+@media (prefers-reduced-motion: reduce){
+  header[data-appbar],[data-subbar]{transition:none!important}
+}
