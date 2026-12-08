@@ -232,7 +232,7 @@ function render() {
   let h = `<header class="top"><div class="wrap">
     <div class="tplhead">
       <button class="tbtn thm" id="th" aria-label="الوضع الليلي">◐</button>
-      ${AT_ROOT ? `<a class="bk" aria-disabled="true" aria-label="رجوع" hidden style="display:none!important"><img src="/katamares/icons/icon-192.png" alt="" width="84" height="84"><span class="bl">رجوع</span></a>` : `<a class="bk" href="${HOME}" aria-label="رجوع"><img src="/katamares/icons/icon-192.png" alt="" width="84" height="84"><span class="bl">رجوع</span></a>`}
+      ${AT_ROOT ? `<span class="bk" aria-hidden="true" style="pointer-events:none"><img src="/katamares/icons/icon-192.png" alt="" width="84" height="84"></span>` : `<a class="bk" href="${HOME}" aria-label="رجوع"><img src="/katamares/icons/icon-192.png" alt="" width="84" height="84"><span class="bl">رجوع</span></a>`}
     </div>
   </div></header>
   <div class="wrap hbar">
