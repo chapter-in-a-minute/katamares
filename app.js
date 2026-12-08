@@ -232,8 +232,6 @@ function render() {
     <div class="tplhead">
       <button class="tbtn thm" id="th" aria-label="الوضع الليلي">◐</button>
       <a class="bk" href="${HOME}" aria-label="رجوع"><img src="/katamares/icons/icon-192.png" alt="" width="84" height="84"><span class="bl">رجوع</span></a>
-      <h1>تأملات</h1>
-      <p class="sub">القطمارس اليومي</p>
     </div>
   </div></header>
   <div class="wrap hbar">

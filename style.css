@@ -658,3 +658,12 @@ header.top .wrap{padding:0 14px!important;display:block!important;width:100%!imp
 :root[data-theme=dark] .tplhead .thm{background:#241d17!important;border-color:rgba(229,189,106,.7)!important;color:#e5bd6a!important}
 :root[data-theme=dark] .tplhead .bk .bl{background:#241d17!important;color:#f2e8d4!important;border-color:rgba(229,189,106,.7)!important}
 :root[data-theme=dark] .tplhead::after{background:#d9b36a!important}
+
+/* ===== ٨ ديسمبر: إلغاء حدود الإطار الكبير + كروت قراءة أقصر بنفس النص ===== */
+/* (١) الإطار الكبير اللي بيحوط الصفحة: الخطين الذهبيين يتشالوا، المحتوى والمسافات زي ما هي */
+body::before,body::after{border:0!important}
+/* (٢) كروت القراءة (البولس، الكاثوليكون، الابركسيس، الإنجيل، المزامير، مزمور القداس، السنكسار): كارت أقصر وأحكم والنص زي ما هو */
+.tiles .rd>button{min-height:calc(58px*var(--z))!important;padding:7px 6px 6px!important;gap:2px!important}
+.tiles .rd .k{font-size:calc(16px*var(--z))!important;line-height:calc(var(--lh)*.9)!important}
+.tiles .rd .refs{font-size:calc(13px*var(--z))!important;line-height:1.3!important}
+@media(max-width:420px){.tiles .rd .refs{font-size:calc(12px*var(--z))!important}}
