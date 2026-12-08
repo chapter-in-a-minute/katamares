@@ -147,9 +147,9 @@
 
 /* ===== كود التطبيق الأصلي كما هو ===== */
 // Service worker: القشرة بتتثبت كاملة، والملفات الكبيرة بتتنزّل في الخلفية بعد الفتح.
-const BUILD = '4bd0e816f9';
+const BUILD = 'e9cc8ce4cd';
 const CACHE = 'kat-' + BUILD;
-const PREV = ['kat-fa12135d19', 'kat-68f77aef59', 'kat-1062e05b16']; /* نسختين لورا: الصفحات المفتوحة تلاقي ملفاتها */
+const PREV = ['kat-4bd0e816f9', 'kat-fa12135d19', 'kat-68f77aef59', 'kat-1062e05b16']; /* نسختين لورا: الصفحات المفتوحة تلاقي ملفاتها */
 const FILES = ['./', 'index.html', 'style.css', 'coptic.js', 'seasons.js', 'app.js', 'appbar.css', 'appbar.js', 'manifest.webmanifest',
   'data/days.json', 'fonts/amiri400.woff2', 'fonts/amiri700.woff2', 'fonts/ruqaa400.woff2', 'fonts/ruqaa700.woff2', 'fonts/naskh.woff', 'fonts/kufi.woff',
   'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', '/boot-guard.js', '/update-pill.js'];
