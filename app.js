@@ -1,7 +1,8 @@
 (() => {
 'use strict';
-const HOME = /^\/aerf2\//.test(location.pathname) ? '/aerf2/' : '/';
+const HOME = /^\/aerf2\//.test(location.pathname) ? '/aerf2/' : ('/' + (location.pathname.split('/')[1] || '') + '/');
 const HUB = HOME === '/aerf2/' ? 'رجوع' : 'personal';
+const AT_ROOT = HOME === location.pathname;
 
 const C = Copt, S = Seasons;
 const $ = (s, r = document) => r.querySelector(s);
@@ -231,7 +232,7 @@ function render() {
   let h = `<header class="top"><div class="wrap">
     <div class="tplhead">
       <button class="tbtn thm" id="th" aria-label="الوضع الليلي">◐</button>
-      <a class="bk" href="${HOME}" aria-label="رجوع"><img src="/katamares/icons/icon-192.png" alt="" width="84" height="84"><span class="bl">رجوع</span></a>
+      ${AT_ROOT ? `<a class="bk" aria-disabled="true" aria-label="رجوع"><img src="/katamares/icons/icon-192.png" alt="" width="84" height="84"><span class="bl" style="visibility:hidden">رجوع</span></a>` : `<a class="bk" href="${HOME}" aria-label="رجوع"><img src="/katamares/icons/icon-192.png" alt="" width="84" height="84"><span class="bl">رجوع</span></a>`}
     </div>
   </div></header>
   <div class="wrap hbar">
