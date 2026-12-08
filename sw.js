@@ -67,6 +67,8 @@
       var ct = (res.headers.get('Content-Type') || '');
       if (ct.indexOf('text/html') === -1) return res;
       var h = new Headers(res.headers);
+      /* الجسم هنا مفكوك بالفعل، فلازم نشيل هيدرز الضغط/الطول وإلا المتصفح يحاول يفكّه تاني */
+      h.delete('Content-Encoding'); h.delete('Content-Length'); h.delete('Transfer-Encoding');
       for (var k in SEC) h.set(k, SEC[k]);
       return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
     } catch (e) { return res; }
