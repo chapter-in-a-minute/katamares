@@ -1,11 +1,13 @@
-/* appbar v1 — نفس سلوك الستارة العلوية في كل التطبيقات.
+/* appbar v2 — نفس سلوك الستارة العلوية في كل التطبيقات.
    لاصقة فوق، معتمة، بتختفي مع النزول وبترجع مع الطلوع، وأي شريط أدوات لاصق
-   تحتها بيتحرك معاها. مفيش أي اعتماد على مكتبات. */
+   تحتها بيتحرك معاها. ولما الستارة تختفي بيظهر شريط رفيع فيه زر «رجوع» ثابت
+   واسم الشاشة، فزر الرجوع ما يغيبش أبدًا ولو الصفحة طويلة. مفيش أي اعتماد على مكتبات. */
 (function () {
   'use strict';
   var root = document.documentElement;
   var H = null, subs = [], lastY = 0, hidden = false, ticking = false, deb = null;
   var HDRS = ['header.aerf-hdr', 'header.appbar', '.appbar', 'header.top', 'header'];
+  var BACKSEL = 'a.bk[href],a.tbk[href],a[data-back][href],a.back[href],a[aria-label="رجوع"][href]';
 
   function findHdr() {
     for (var i = 0; i < HDRS.length; i++) {
@@ -35,6 +37,46 @@
     }
     collectSubs();
     measure();
+    ensureChip();
+  }
+  var chip = null, chipBack = null, chipTitle = null;
+  function headerBack() {
+    if (!H) return null;
+    try { return H.querySelector(BACKSEL); } catch (e) { return null; }
+  }
+  /* الشريط الرفيع: زر رجوع ثابت + اسم الشاشة. بياخد نفس هدف زر الرجوع
+     اللي في الستارة، ولو الشاشة مفيهاش رجوع بيفضل شريط الاسم بس. */
+  function ensureChip() {
+    if (!H) return;
+    var t = H.querySelector('h1');
+    var txt = t ? (t.textContent || '').trim() : '';
+    var back = headerBack();
+    if (!txt && !back) return;
+    if (!chip || !document.body.contains(chip)) {
+      chip = document.createElement('div');
+      chip.className = 'appbar-chip';
+      chipBack = document.createElement('a');
+      chipBack.className = 'appbar-back';
+      chipBack.setAttribute('aria-label', 'رجوع');
+      chipBack.appendChild(document.createTextNode('رجوع'));
+      chipBack.addEventListener('click', function () { show(); });
+      chipTitle = document.createElement('span');
+      chipTitle.className = 'appbar-chip-t';
+      chip.appendChild(chipBack);
+      chip.appendChild(chipTitle);
+      document.body.appendChild(chip);
+    }
+    if (chipTitle) chipTitle.textContent = txt;
+    var href = back ? (back.getAttribute('href') || '') : '';
+    if (href) {
+      chipBack.setAttribute('href', href);
+      chip.classList.add('has-back');
+      chip.removeAttribute('aria-hidden');
+    } else {
+      chipBack.removeAttribute('href');
+      chip.classList.remove('has-back');
+      chip.setAttribute('aria-hidden', 'true');
+    }
   }
   function show() {
     if (!hidden) return;

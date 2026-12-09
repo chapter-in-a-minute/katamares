@@ -66,3 +66,37 @@ html.appbar-hidden #root [data-subbar]{
 @media (prefers-reduced-motion: reduce){
   header[data-appbar],[data-subbar]{transition:none!important}
 }
+
+
+/* ===== شريط رفيع وقت اختفاء الستارة: زر «رجوع» ثابت + اسم الشاشة =====
+   بيظهر بس لما الستارة الكبيرة تختفي مع النزول، وبيفضل ثابت فوق فوق المحتوى،
+   فالرجوع ما يغيبش أبدًا ولو الصفحة طويلة. نفس ألوان الستارة ونفس الخط. */
+html .appbar-chip{
+  position:fixed!important;top:0!important;inset-inline:0!important;z-index:70!important;
+  height:auto!important;min-height:calc(env(safe-area-inset-top) + 46px)!important;
+  padding:env(safe-area-inset-top) 10px 0!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;
+  background:var(--appbar-bg)!important;
+  border-bottom:1.5px solid var(--appbar-line)!important;
+  box-shadow:var(--appbar-shadow)!important;
+  transform:translateY(-110%);transition:transform .24s cubic-bezier(.2,.7,.3,1)!important;
+  pointer-events:none;white-space:nowrap;overflow:hidden;
+}
+html.appbar-hidden .appbar-chip{transform:none!important;pointer-events:auto}
+html .appbar-chip .appbar-chip-t{
+  flex:1 1 auto;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-weight:700;font-size:15px;color:var(--acc,var(--gold,#7c2233));
+}
+html .appbar-chip .appbar-back{
+  display:none;align-items:center;justify-content:center;gap:4px;
+  min-height:44px;min-width:44px;padding:0 14px 0 12px;
+  border:1.5px solid var(--appbar-line);border-radius:999px;
+  background:var(--card,var(--surface,#fffdf8));color:var(--acc,#7c2233);
+  font-family:inherit;font-weight:700;font-size:14px;line-height:1;text-decoration:none;
+  box-shadow:0 2px 8px -4px rgba(60,35,10,.4);
+  -webkit-tap-highlight-color:transparent;cursor:pointer;
+}
+html .appbar-chip .appbar-back::before{content:"\2039";font-size:17px;line-height:1;color:var(--appbar-line)}
+html .appbar-chip.has-back .appbar-back{display:inline-flex}
+html .appbar-chip .appbar-back:active{transform:scale(.97)}
+@media (prefers-reduced-motion: reduce){html .appbar-chip{transition:none!important}}
