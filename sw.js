@@ -147,9 +147,9 @@
 
 /* ===== كود التطبيق الأصلي كما هو ===== */
 // Service worker: القشرة بتتثبت كاملة، والملفات الكبيرة بتتنزّل في الخلفية بعد الفتح.
-const BUILD = 'kat-26af4775a2';
+const BUILD = 'kat-7bec5c57e2';
 const CACHE = 'kat-' + BUILD;
-const PREV = ['kat-629e3b951f', 'kat-b214418802', 'kat-ec53b4f3f2', 'kat-d705c17a7d', 'kat-460e497394', 'kat-065f433a61', 'kat-c92b19a17f', 'kat-b9cf96c527', 'kat-4b151581c8', 'kat-801c42e31a', 'kat-a45307bea5', 'kat-42ea38bc53', 'kat-e9cc8ce4cd', 'kat-4bd0e816f9', 'kat-fa12135d19', 'kat-68f77aef59', 'kat-1062e05b16']; /* نسختين لورا: الصفحات المفتوحة تلاقي ملفاتها */
+const PREV = ['kat-26af4775a2', 'kat-629e3b951f', 'kat-b214418802', 'kat-ec53b4f3f2', 'kat-d705c17a7d', 'kat-460e497394', 'kat-065f433a61', 'kat-c92b19a17f', 'kat-b9cf96c527', 'kat-4b151581c8', 'kat-801c42e31a', 'kat-a45307bea5', 'kat-42ea38bc53', 'kat-e9cc8ce4cd', 'kat-4bd0e816f9', 'kat-fa12135d19', 'kat-68f77aef59', 'kat-1062e05b16']; /* نسختين لورا: الصفحات المفتوحة تلاقي ملفاتها */
 const FILES = ['./', 'index.html', 'style.css', 'coptic.js', 'seasons.js', 'app.js', 'appbar.css', 'appbar.js', 'lite.css', 'lite.js', 'manifest.webmanifest',
   'data/days.json', 'data/med.json', 'fonts/amiri400.woff2', 'fonts/amiri700.woff2', 'fonts/ruqaa400.woff2', 'fonts/ruqaa700.woff2', 'fonts/naskh.woff', 'fonts/kufi.woff',
   'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', '/boot-guard.js', '/update-pill.js'];
@@ -222,9 +222,11 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   if (r.mode === 'navigate') { healShell(); e.respondWith(navigation(r)); return; }
   e.respondWith((async () => {
-    /* ملفات العظات اليومية: الشبكة الأول. اليوم محفوظ كمان في IndexedDB وبيتظبط بمراجعة،
-       فلو الكاش رجّع نسخة قديمة التصحيح ما يوصلش أبدًا. أوفلاين: الكاش زي ما هو. */
-    if (new URL(r.url).pathname.indexOf('/data/sermons/') !== -1) {
+    /* كل ملفات البيانات (data/): الشبكة الأول دايمًا، والكاش احتياطي أوفلاين.
+       كانت العظات بس هي اللي كده، وباقي ملفات data/ كانت الكاش الأول، فأي تحديث
+       في verses.json أو days.json كان ممكن ما يوصلش لجهاز عنده كاش قديم.
+       العظات محفوظة كمان في IndexedDB بمراجعة، فمفيش تعارض. */
+    if (new URL(r.url).pathname.indexOf('/data/') !== -1) {
       try {
         const res = await fetch(r, { cache: 'no-cache' });
         if (res && res.ok && res.type === 'basic') { caches.open(CACHE).then(c => c.put(r, res.clone())).catch(() => { }); return res; }
