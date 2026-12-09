@@ -712,3 +712,8 @@ body::before,body::after{border:0!important}
 
 /* ===== خانة اسم اليوم (الأربعاء): ٧٠٪ بالحرف من عرضها القديم، والنص في النص ===== */
 .hbar .daybtn{width:min(calc(var(--dayw,250px)*var(--z)*0.7),calc((100vw - 40px)*0.7))!important;padding:7px 16px!important;gap:7px!important}
+
+/* ===== تكبير كتابة خانات التاريخ وخانة اسم اليوم ٢٠٪ (والصف والنافذة ٢٠٪ معاها عشان مفيش قطع) ===== */
+.picker .whi{font-size:calc(21.6px*var(--z))!important}
+.hbar .daybtn{font-size:calc(20.4px*var(--z))!important}
+.picker{--whr:24px;--whh:60px}
