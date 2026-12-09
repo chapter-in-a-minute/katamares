@@ -703,3 +703,12 @@ body::before,body::after{border:0!important}
 :root[data-theme=dark] .picker .wh{background:#241d17!important;border-color:#3a2f24!important}
 :root[data-theme=dark] .picker .whi{color:#efe7da!important}
 :root[data-theme=dark] .picker .whi[aria-selected="true"]{color:#e6bf5e!important}
+
+/* ===== عرض خانات التاريخ بنسب صياغة: رقم اليوم ٢٩ · الشهر ٢٩ · السنة ٤٠ (من ٩٨) ===== */
+.picker .fields .whf:nth-child(1){flex:29 1 0%}
+.picker .fields .whf:nth-child(2){flex:29 1 0%}
+.picker .fields .whf:nth-child(3){flex:40 1 0%}
+.picker .whi{padding:0 2px!important}
+
+/* ===== خانة اسم اليوم (الأربعاء): ٧٠٪ بالحرف من عرضها القديم، والنص في النص ===== */
+.hbar .daybtn{width:min(calc(var(--dayw,250px)*var(--z)*0.7),calc((100vw - 40px)*0.7))!important;padding:7px 16px!important;gap:7px!important}
