@@ -1,0 +1,74 @@
+/* ===== اعرف — ستارة موحّدة لصفحاته الداخلية (يومية / مناسبات / الشخصيات) =====
+   نفس الستارة المستخدمة في personal و«اعرف» وإصحاح: ارتفاع ١٩٥، عمود متوسّط،
+   الأيقونة فوق، تحتها «رجوع»، تحتها الاسم، وتحته الوصف، وزرار الوضع ٤٤ في الطرف. */
+.lite{--lite-card:#fffdf7;--lite-wine:#7c2233;--lite-mut:#6b5d4d;--lite-gold:#b08d3f;--lite-ring:rgba(176,141,63,.4)}
+html[data-theme="dark"].lite,html[data-theme="dark"] .lite{--lite-card:#241d17;--lite-wine:#d08a97;--lite-mut:#b3a69b;--lite-gold:#d9b36a;--lite-ring:rgba(217,179,106,.45)}
+
+.lite header.top[data-appbar]{
+  height:auto!important;min-height:195px!important;max-height:none!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:6px!important;padding:0 12px!important;box-sizing:border-box!important;position:sticky!important;top:0!important;
+  width:100%!important;max-width:100%!important;margin:0!important;overflow:hidden!important;text-align:center!important}
+
+.lite header.top[data-appbar] .wrap{display:block!important;width:100%!important;max-width:560px!important;height:auto!important;
+  margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+
+/* الحاويات الداخلية بتتحوّل لحاوية شفافة عشان الترتيب يبقى واحد في كل التطبيقات */
+.lite header.top[data-appbar] .tplhead,
+.lite header.top[data-appbar] .bar{display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:6px!important;width:100%!important;height:auto!important;max-height:none!important;
+  margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;
+  position:static!important;order:1!important}
+.lite header.top[data-appbar] .hd{display:block!important;order:2!important;width:100%!important;margin:0!important;
+  padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+
+/* الأيقونة + حبّة «رجوع» */
+.lite header.top[data-appbar] a.bk,
+.lite header.top[data-appbar] a.tbk{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;
+  order:1!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;
+  text-decoration:none!important;-webkit-tap-highlight-color:transparent}
+.lite header.top[data-appbar] a.bk img,
+.lite header.top[data-appbar] a.tbk img{display:block!important;width:64px!important;height:64px!important;border-radius:18px!important;
+  object-fit:cover!important;border:2px solid var(--lite-gold)!important;
+  box-shadow:0 0 0 4px var(--lite-ring),0 8px 20px rgba(90,60,30,.28)!important}
+.lite header.top[data-appbar] a.bk .bl,
+.lite header.top[data-appbar] a.tbk .bl{visibility:visible!important;display:inline-flex!important;align-items:center!important;gap:4px!important;
+  height:auto!important;min-height:0!important;margin:0!important;padding:3px 12px 3px 10px!important;
+  font-size:12.5px!important;font-weight:700!important;line-height:1.5!important;
+  color:var(--lite-wine)!important;background:var(--lite-card)!important;border:1.5px solid var(--lite-gold)!important;
+  border-radius:999px!important;box-shadow:0 2px 10px rgba(90,60,30,.1)!important}
+.lite header.top[data-appbar] a.bk .bl::before,
+.lite header.top[data-appbar] a.tbk .bl::before{content:"\2039";font-size:13px;line-height:1;color:var(--lite-gold)}
+
+/* الاسم والوصف */
+.lite header.top[data-appbar] h1{order:2!important;margin:0!important;padding:0!important;text-align:center!important;
+  font-size:24px!important;line-height:1.3!important;font-weight:700!important;color:var(--lite-wine)!important;
+  white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.lite header.top[data-appbar] h1 small{display:block!important;margin-top:2px!important;font-size:13.5px!important;
+  font-weight:400!important;line-height:1.4!important;color:var(--lite-mut)!important}
+.lite header.top[data-appbar] p.sub{order:3!important;display:block!important;margin:0!important;text-align:center!important;
+  font-size:13.5px!important;line-height:1.4!important;color:var(--lite-mut)!important;
+  white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+
+/* زرار الوضع: ٤٤ في الطرف، بره مسار العمود */
+.lite header.top[data-appbar] .tbtn,
+.lite header.top[data-appbar] .moon,
+.lite header.top[data-appbar] button[data-theme-toggle]{position:absolute!important;top:10px!important;inset-inline-start:12px!important;
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;z-index:2!important;
+  font-size:18px!important;line-height:1!important;border-radius:999px!important;
+  color:var(--lite-wine)!important;background:var(--lite-card)!important;border:1px solid var(--lite-gold)!important}
+.lite header.top[data-appbar]::after{display:none!important;content:none!important}
+
+/* أدوات القراءة في صفحة الشخصيات: كانت أبيض على أبيض (مش مقروءة) */
+.lite .row.tools .tbtn,
+.lite .row.tools .moon{color:var(--lite-wine)!important;background:var(--lite-card)!important;border:1.5px solid var(--lite-gold)!important;
+  box-shadow:0 2px 8px rgba(90,60,30,.12)!important}
+.lite .row.tools .tbtn svg{stroke:currentColor!important;color:inherit!important}
+.lite .row.tools .tbtn.on{background:var(--lite-wine)!important;color:var(--lite-card)!important}
+
+@media (min-width:700px){
+  .lite header.top[data-appbar] a.bk img,
+  .lite header.top[data-appbar] a.tbk img{width:72px!important;height:72px!important;border-radius:20px!important}
+  .lite header.top[data-appbar] h1{font-size:26px!important}
+}
