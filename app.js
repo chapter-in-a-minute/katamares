@@ -340,12 +340,16 @@ const smFromKey = k => ({ y: +k.slice(0, 4), m: +k.slice(5, 7), d: +k.slice(8, 1
 const smShift = (g, n) => { const t = new Date(g.y, g.m - 1, g.d + n); return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() }; };
 const smPending = g => !!(g && smP.has(iso(g)));
 const smNoDay = new Set();        // أيام مش موجودة في المصدر (مفيش عظات عليها)
-let smIdx = null;                 // فهرس التواريخ
+let smIdx = null;                 // فهرس التواريخ → مراجعة اليوم (null = الفهرس مش بيبعت مراجعات)
 function smIndex() {
   if (smIdx) return Promise.resolve(smIdx);
   return fetch(DB + 'data/sermons/index.json').then(r => (r && r.ok ? r.json() : null))
-    .then(j => { smIdx = new Set((j && j.days ? j.days : []).map(d => d[0])); return smIdx; })
-    .catch(() => new Set());
+    .then(j => {
+      const m = new Map();
+      ((j && j.days) || []).forEach(d => { if (d && d[0]) m.set(String(d[0]), d.length > 2 ? String(d[2]) : null); });
+      smIdx = m; return smIdx;
+    })
+    .catch(() => null);           /* فشل شبكة: ما نخزّنش فهرس فاضي عشان نحاول تاني */
 }
 /* مخزن الأيام في IndexedDB: أوفلاين مضمون حتى قبل ما الـSW يسيطر على الصفحة */
 function smDB() {
@@ -376,6 +380,46 @@ async function smIdbPut(k, v) {
     });
   } catch (e) { }
 }
+/* المخزن بقى فيه مراجعة لكل يوم: {__rev, data}. اليوم المحفوظ قبل التحديث ده
+   لسه بيتقرا عادي (بنعتبره من غير مراجعة، فيتعمل له فحص حداثة أول مرة). */
+const smData = r => (r && typeof r === 'object' && r.__rev !== undefined) ? r.data : r;
+const smRev = r => (r && typeof r === 'object' && r.__rev !== undefined) ? r.__rev : undefined;
+async function smFetchDay(k) {
+  try {
+    const r = await Promise.race([
+      fetch(DB + 'data/sermons/' + k + '.json', { cache: 'no-store' }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000))
+    ]);
+    if (!r || !r.ok) return null;
+    return await r.json();
+  } catch (e) { return null; }
+}
+async function smSaveDay(k, rev, j, keep) {
+  await smIdbPut(k, { __rev: (rev === undefined ? null : rev), data: j });
+  if (keep) { SM.days = SM.days || {}; SM.days[k] = j; }
+  smFail.delete(k);
+}
+/* لو اليوم اللي على الشاشة هو اللي اتحدّث، نعيد رسمه ونرجّع العظة المفتوحة زي ما هي */
+function smRepaintDay(k) {
+  if (!cur || iso(cur) !== k) return;
+  const panel = document.querySelector('.sermbox.open .sermpanel');
+  const idx = panel && panel.dataset.i;
+  softRepaint();
+  if (idx !== undefined && idx !== null && idx !== '') {
+    const c = document.querySelector('.sermcard[data-i="' + idx + '"]');
+    if (c) c.click();
+  }
+}
+async function smRevalidate(k, want, saved, keep) {
+  const j = await smFetchDay(k);
+  if (j === null) return;
+  const data = smData(saved), have = smRev(saved);
+  if (want !== null && want !== undefined && have !== undefined && String(have) === String(want)) return;
+  if ((want === null || want === undefined) && data && JSON.stringify(data) === JSON.stringify(j)) return;
+  await smSaveDay(k, (want === undefined ? null : want), j, keep);
+  if (keep) smRepaintDay(k);
+}
+const smChecked = new Set();      // أيام اتفحصت في الجلسة دي
 async function smLoad(g, keep) {
   if (!g) return null;
   const k = iso(g);
@@ -385,20 +429,25 @@ async function smLoad(g, keep) {
   const p = (async () => {
     const idx = await smIndex();
     if (idx && idx.size && !idx.has(k)) { smNoDay.add(k); return null; }
+    const want = idx && idx.has(k) ? idx.get(k) : null;   // null = الفهرس مش بيبعت مراجعة
     const saved = await smIdbGet(k);
-    if (saved) { if (keep) { SM.days = SM.days || {}; SM.days[k] = saved; } return saved; }
-    try {
-      const r = await Promise.race([
-        fetch(DB + 'data/sermons/' + k + '.json'),
-        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000))
-      ]);
-      if (!r || !r.ok) { smFail.add(k); return null; }
-      const j = await r.json();
-      if (keep) { SM.days = SM.days || {}; SM.days[k] = j; }
-      smFail.delete(k);
-      smIdbPut(k, j);
-      return j;
-    } catch (e) { smFail.add(k); return null; }
+    const data = smData(saved);
+    if (data) {
+      if (keep) { SM.days = SM.days || {}; SM.days[k] = data; }
+      /* أوفلاين: بنرجّع المحفوظ على طول، ومفيش أي محاولة شبكة — نفس السلوك القديم */
+      const known = want && smRev(saved) !== undefined && String(smRev(saved)) === String(want);
+      if (navigator.onLine !== false && !known && !smChecked.has(k)) {
+        smChecked.add(k);
+        await Promise.race([smRevalidate(k, want, saved, keep), new Promise(res => setTimeout(res, 900))]);
+        if (keep && SM.days && SM.days[k]) return SM.days[k];
+      }
+      return data;
+    }
+    const j = await smFetchDay(k);
+    if (j === null) { smFail.add(k); return null; }
+    if (keep) { SM.days = SM.days || {}; SM.days[k] = j; }
+    smSaveDay(k, want, j, keep);
+    return j;
   })();
   smP.set(k, p);
   p.then(() => smP.delete(k), () => smP.delete(k));
@@ -524,6 +573,13 @@ function fillSerm(panel, s) {
   $('.sermclose', panel).onclick = () => { panel.hidden = true; panel.innerHTML = ''; };
   panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
+/* بنفتكر آخر كارت عظة اتفتح عشان لما اليوم يتحدّث نرجّع نفس العظة معروضة */
+document.addEventListener('click', function (e) {
+  const c = e.target && e.target.closest ? e.target.closest('.sermcard') : null;
+  if (!c) return;
+  const box = c.closest('.sermbox'), panel = box && box.querySelector('.sermpanel');
+  if (panel) panel.dataset.i = c.dataset.i;
+}, true);
 function bindSerm() {
   document.querySelectorAll('.sermbtn').forEach(btn => {
     const box = btn.nextElementSibling;
