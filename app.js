@@ -179,6 +179,9 @@ function openAap() {
       + '<div class="zpan-r"><button class="zbtn" type="button" data-a="zm" aria-label="تصغير الخط">أ−</button><button class="zbtn zval" type="button" data-a="zr" aria-label="إعادة الحجم الأصلي" id="zval">' + zoomPct() + '</button><button class="zbtn" type="button" data-a="zp" aria-label="تكبير الخط">أ+</button></div>'
       + '<p class="zpan-t">تباعد الأسطر</p>'
       + '<div class="zpan-r"><button class="zbtn lhb" type="button" data-a="lc" aria-label="تباعد الأسطر"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5h12M9 12h12M9 18.5h12"/><path d="M4 7v10"/><path d="M1.8 9 4 6.8 6.2 9"/><path d="M1.8 15 4 17.2 6.2 15"/></svg><span>تباعد الأسطر</span></button></div>'
+      + '<p class="zpan-t">العظات أوفلاين</p>'
+      + '<div class="zpan-r"><button class="zbtn" type="button" data-a="dl" id="dlSerm">نزّل كل العظات للأوفلاين</button></div>'
+      + '<p class="sermnone" style="margin:6px 0 0">بعد التنزيل، كل العظات تفتح بدون إنترنت.</p>'
       + '<button class="zbtn zdone" type="button" data-a="x">تم</button></div>';
     document.body.appendChild(p);
     const zoom = k => { const z = Math.min(1.5, Math.max(.7, +(+st.get('kat-z', '1') + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); syncZval(); };
@@ -188,10 +191,12 @@ function openAap() {
       if (k === 'zm') return zoom(-.05);
       if (k === 'zp') return zoom(.05);
       if (k === 'zr') { st.set('kat-z', '1'); applyPrefs(); return syncZval(); }
+      if (k === 'dl') return smDownloadAll();
       if (k === 'lc') { const v = +st.get('kat-lh', '1.4'); const nv = v >= 2.15 ? 1.1 : +(v + 0.15).toFixed(2); st.set('kat-lh', nv); applyPrefs(); }
     });
   }
   p.classList.add('on'); document.documentElement.style.overflow = 'hidden';
+  syncDl();
 }
 function mountZfab() {
     if (!window.__zfabScroll) {
@@ -325,6 +330,153 @@ const LITE = (typeof window !== 'undefined' && window.LITE) || null;
 const DB = (LITE && LITE.base) || '';
 const SLIM = (LITE && LITE.maxSermons) || 0;
 const daySerm = g => (SM && SM.days && SM.days[iso(g)]) || null;
+/* العظات بقت ملف لكل يوم: بدل ما ينزل ٤ ميجا (١٧ ميجا JSON) عشان يوم واحد،
+   التطبيق بيطلب يوم الشاشة بس (~١١ كيلو مضغوط) والـSW بيكاشه تلقائيًا. */
+const smP = new Map();            // طلبات جارية
+const smFail = new Set();         // أيام فشل طلبها (غالبًا أوفلاين)
+const smFromKey = k => ({ y: +k.slice(0, 4), m: +k.slice(5, 7), d: +k.slice(8, 10) });
+const smShift = (g, n) => { const t = new Date(g.y, g.m - 1, g.d + n); return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() }; };
+const smPending = g => !!(g && smP.has(iso(g)));
+const smNoDay = new Set();        // أيام مش موجودة في المصدر (مفيش عظات عليها)
+let smIdx = null;                 // فهرس التواريخ
+function smIndex() {
+  if (smIdx) return Promise.resolve(smIdx);
+  return fetch(DB + 'data/sermons/index.json').then(r => (r && r.ok ? r.json() : null))
+    .then(j => { smIdx = new Set((j && j.days ? j.days : []).map(d => d[0])); return smIdx; })
+    .catch(() => new Set());
+}
+/* مخزن الأيام في IndexedDB: أوفلاين مضمون حتى قبل ما الـSW يسيطر على الصفحة */
+function smDB() {
+  return new Promise((res, rej) => {
+    let r;
+    try { r = indexedDB.open('kat-sermons', 1); } catch (e) { return rej(e); }
+    r.onupgradeneeded = () => { try { r.result.createObjectStore('days'); } catch (e) { } };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function smIdbGet(k) {
+  try {
+    const db = await smDB();
+    return await new Promise(res => {
+      const q = db.transaction('days').objectStore('days').get(k);
+      q.onsuccess = () => res(q.result || null);
+      q.onerror = () => res(null);
+    });
+  } catch (e) { return null; }
+}
+async function smIdbPut(k, v) {
+  try {
+    const db = await smDB();
+    await new Promise(res => {
+      const q = db.transaction('days', 'readwrite').objectStore('days').put(v, k);
+      q.onsuccess = () => res(1); q.onerror = () => res(0);
+    });
+  } catch (e) { }
+}
+async function smLoad(g, keep) {
+  if (!g) return null;
+  const k = iso(g);
+  if (keep === undefined) keep = true;
+  if (SM.days && SM.days[k]) return SM.days[k];
+  if (smP.has(k)) return smP.get(k);
+  const p = (async () => {
+    const idx = await smIndex();
+    if (idx && idx.size && !idx.has(k)) { smNoDay.add(k); return null; }
+    const saved = await smIdbGet(k);
+    if (saved) { if (keep) { SM.days = SM.days || {}; SM.days[k] = saved; } return saved; }
+    try {
+      const r = await Promise.race([
+        fetch(DB + 'data/sermons/' + k + '.json'),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000))
+      ]);
+      if (!r || !r.ok) { smFail.add(k); return null; }
+      const j = await r.json();
+      if (keep) { SM.days = SM.days || {}; SM.days[k] = j; }
+      smFail.delete(k);
+      smIdbPut(k, j);
+      return j;
+    } catch (e) { smFail.add(k); return null; }
+  })();
+  smP.set(k, p);
+  p.then(() => smP.delete(k), () => smP.delete(k));
+  return p;
+}
+function smPre(g) {
+  if (!g || navigator.onLine === false) return;
+  [smShift(g, -1), smShift(g, 1)].forEach(x => { if (!smNoDay.has(iso(x))) smLoad(x); });
+}
+function softRepaint() {
+  if (!cur || !D) return;
+  if (document.querySelector('.sermbox.open')) return;      // ما نعيدش الرسم وعظة مفتوحة
+  const y = window.scrollY || 0;
+  render();
+  requestAnimationFrame(() => { window.scrollTo(0, y); });
+}
+function applySermParam() {
+  const sq = new URLSearchParams(location.search).get('serm');
+  if (sq === null) return;
+  const b = $('.sermbtn:not(.reflbtn)');
+  if (b && b.getAttribute('aria-expanded') !== 'true') b.click();
+  const card = document.querySelector('.sermcard[data-i="' + (parseInt(sq, 10) || 0) + '"]');
+  if (card) card.click();
+}
+
+/* تحميل كل العظات للأوفلاين: أوتوماتيك على شبكة سريعة بعد ما التطبيق يفتح، أو بالزرار
+   من «ضبط الكتابة». يوم ورا يوم، ٢ في نفس الوقت، وبيكمّل من حيث وقف. */
+const SM_DL = 'kat-sermons-dl.v1';
+function smDlState() { try { return JSON.parse(st.get(SM_DL, '')) || { i: 0, total: 0 }; } catch (_) { return { i: 0, total: 0 }; } }
+function smDlSave(v) { st.set(SM_DL, JSON.stringify(v)); syncDl(); }
+function syncDl() {
+  const el = document.getElementById('dlSerm');
+  if (!el) return;
+  const v = smDlState();
+  el.textContent = (v.total && v.i >= v.total) ? 'كل العظات متاحة أوفلاين ✓'
+    : v.total ? 'نزّل كل العظات (' + AR(v.i) + ' / ' + AR(v.total) + ')'
+      : 'نزّل كل العظات للأوفلاين';
+}
+function smDates() {
+  return fetch(DB + 'data/sermons/index.json').then(r => (r && r.ok ? r.json() : null))
+    .then(j => (j && j.days ? j.days.map(d => d[0]) : [])).catch(() => []);
+}
+async function smDlCount() {
+  const days = await smDates();
+  let have = 0;
+  for (const k of days) { if ((SM.days && SM.days[k]) || await smIdbGet(k)) have++; }
+  return { have, total: days.length };
+}
+let dlRun = false;
+async function smDownloadAll() {
+  if (dlRun) return;
+  dlRun = true;
+  try {
+    const all = await smDates();
+    if (!all.length) return;
+    const v = smDlState();
+    v.total = all.length;
+    if (!v.i || v.i > all.length) v.i = 0;
+    smDlSave(v);
+    const queue = all.slice(v.i), start = v.i;
+    let idx = 0, done = 0;
+    const worker = async () => {
+      while (idx < queue.length) {
+        const k = queue[idx++];
+        await smLoad(smFromKey(k), false);   // التنزيل الخلفي يكتب في المخزن بس، من غير ما يحمّل ٣٦٥ يوم في الميموري
+        done++; v.i = start + done; smDlSave(v);
+      }
+    };
+    await Promise.all([worker(), worker()]);
+  } finally { dlRun = false; }
+}
+function katAutoSerm() {
+  const cn = navigator.connection || {};
+  const v = smDlState();
+  if (v.total && v.i >= v.total) return;            // خلص قبل كده
+  if (cn.saveData || st.get('kat-serm-auto', '1') === '0') return;
+  /* المتصفح مش بيقول wifi ولا لأ؛ بنقرّب: شبكة سريعة (4g وdownlink عالي) = غالبًا wifi */
+  if (!(/^4g$/.test(cn.effectiveType || '') && (+cn.downlink || 0) >= 10)) return;
+  setTimeout(() => smDownloadAll(), 4000);
+}
 function sermBlock(g) {
   const d0 = daySerm(g);
   const d = d0 ? Object.assign({}, d0, { sermons: SLIM ? d0.sermons.slice(0, SLIM) : d0.sermons }) : null;
@@ -335,7 +487,13 @@ function sermBlock(g) {
   let h = `<button class="sermbtn" aria-expanded="false"><span class="sh">عظات</span><span class="chev">▾</span></button>
     <div class="sermbox">`;
   if (!d) {
-    if (g.y <= 2027) {          // زر المقترح التجريبي بيودّي لـ٤ ديسمبر ٢٠٢٦: مالوش معنى برّه سنين العظات
+    if (smPending(g)) {
+      h += `<p class="sermnone">بيحمّل عظات هذا اليوم…</p>`;
+    } else if (smNoDay.has(iso(g))) {
+      h += `<p class="sermnone">لم تُكتب عظات هذا اليوم بعد.</p>`;
+    } else if (smFail.has(iso(g))) {
+      h += `<p class="sermnone">عظات هذا اليوم مش متاحة أوفلاين. اتصل بالإنترنت مرة واحدة وهتنزل وتفضل محفوظة.</p>`;
+    } else if (g.y <= 2027) {   // زر المقترح التجريبي بيودّي لـ٤ ديسمبر ٢٠٢٦: مالوش معنى برّه سنين العظات
       h += `<p class="sermnone">العظات تُكتب يومًا بيوم على قراءات اليوم نفسه. المقترح التجريبي جاهز لقراءات الجمعة ${AR(4)} ديسمبر.</p>
       <button class="sermgo" data-d="${SERM_DAY}">عرض مقترح عظات الجمعة</button>`;
     } else {
@@ -375,7 +533,39 @@ function bindSerm() {
   }
   const go = $('.sermgo');
   if (go) go.onclick = () => { const p = go.dataset.d.split('-').map(Number); setFromG({ y: p[0], m: p[1], d: p[2] }); };
+  const g0 = cur;
+  if (g0 && !daySerm(g0) && !smPending(g0) && !smNoDay.has(iso(g0)) && !smFail.has(iso(g0))) {
+    smLoad(g0).then(j => { smPaintSerm(g0); if (j) { applySermParam(); smPre(g0); } });
+  }
 }
+/* تحديث صندوق العظات في مكانه بعد ما اليوم يوصل (أو يفشل) — من غير إعادة رسم الصفحة */
+function smPaintSerm(g) {
+  if (!cur || iso(cur) !== iso(g)) return;
+  const b = $('.sermbtn:not(.reflbtn)');
+  if (!b || !b.nextElementSibling) return;
+  const oldBox = b.nextElementSibling;
+  const wasOpen = b.getAttribute('aria-expanded') === 'true';
+  const tmp = document.createElement('div');
+  tmp.innerHTML = sermBlock(g);
+  const frag = document.createDocumentFragment();
+  while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+  if (!frag.firstElementChild) return;
+  b.replaceWith(frag);
+  oldBox.remove();
+  const nb = $('.sermbtn:not(.reflbtn)');
+  const nbox = nb && nb.nextElementSibling;
+  if (!nb || !nbox) return;
+  nb.onclick = () => { const o = nb.getAttribute('aria-expanded') !== 'true'; nb.setAttribute('aria-expanded', o); if (nbox) nbox.classList.toggle('open', o); };
+  if (wasOpen) { nb.setAttribute('aria-expanded', 'true'); if (nbox) nbox.classList.add('open'); }
+  const d = daySerm(g);
+  if (d && nbox) {
+    const panel = nbox.querySelector('.sermpanel');
+    nbox.querySelectorAll('.sermcard').forEach(c => c.onclick = () => fillSerm(panel, d.sermons[+c.dataset.i]));
+  }
+  const go = nbox && nbox.querySelector('.sermgo');
+  if (go) go.onclick = () => { const p2 = go.dataset.d.split('-').map(Number); setFromG({ y: p2[0], m: p2[1], d: p2[2] }); };
+}
+addEventListener('online', () => { smFail.clear(); softRepaint(); });
 
 
 /* ===== تأمل: باب منفصل يجمع نقاط التأمل لقراءات اليوم، والقراءات نفسها للقراءة فقط ===== */
@@ -569,7 +759,8 @@ function loadExtras() {
   };
   const get = u => fetch(DB + u).then(r => r.json()).catch(() => null);
   get('data/med.json').then(j => { if (j) { M = j; repaint(); } });
-  if (!slow) get('data/sermons.json').then(j => { if (j) { SM = j; repaint(); } });
+  const g0 = cur || today();
+  smLoad(g0).then(j => { if (j) repaint(); else smPaintSerm(g0); }).then(() => { smPre(g0); katAutoSerm(); });
 }
 
 async function init() {
@@ -585,11 +776,7 @@ async function init() {
   fitDayBtn();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDayBtn);
   const sq = new URLSearchParams(location.search).get('serm');       // رابط مباشر لعظة: ?serm=3
-  if (sq !== null) {
-    const b = $('.sermbtn:not(.reflbtn)'); if (b) b.click();
-    const card = document.querySelector('.sermcard[data-i="' + (parseInt(sq, 10) || 0) + '"]');
-    if (card) card.click();
-  }
+  applySermParam();
   mountZfab();
 if ('serviceWorker' in navigator) {
     var swBase = (window.LITE && window.LITE.base) ? window.LITE.base : '';
