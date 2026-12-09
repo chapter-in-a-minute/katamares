@@ -49,7 +49,17 @@
   function ensureChip() {
     if (!H) return;
     var t = H.querySelector('h1');
-    var txt = t ? (t.textContent || '').trim() : '';
+    /* عنوان الشريط الرفيع = نص h1 نفسه بس. العنوان جوه التطبيقات ممكن يكون
+       <h1>تأملات<small>وصف</small></h1>، وtextContent بيلمّ الاتنين ورا بعض
+       فيطلع سطر ملزوق. بناخد أول عقدة نصية وبس، ولو مفيش نرجع للنص الكامل. */
+    var txt = '';
+    if (t) {
+      for (var i = 0; i < t.childNodes.length; i++) {
+        var n = t.childNodes[i];
+        if (n.nodeType === 3) { txt = (n.textContent || '').trim(); if (txt) break; }
+      }
+      if (!txt) txt = (t.textContent || '').trim();
+    }
     var back = headerBack();
     if (!txt && !back) return;
     if (!chip || !document.body.contains(chip)) {
