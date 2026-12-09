@@ -245,8 +245,8 @@ function render() {
   </div>
   <section class="hero"><div class="wrap col">
     <div class="daterow">
-      <div class="cd"><b>${AR(c.d)} ${C.MONTHS[c.m - 1]}</b><span>${AR(c.y)} ق</span></div>
-      <div class="gd"><b>${AR(g.d)} ${GM[g.m - 1]} ${AR(g.y)} م</b></div>
+      <div class="cd"><b>${String(c.d)} ${C.MONTHS[c.m - 1]}</b><span>${String(c.y)} ق</span></div>
+      <div class="gd"><b>${String(g.d)} ${GM[g.m - 1]} ${String(g.y)} م</b></div>
       <button class="chg" id="chg" type="button" aria-expanded="${pkOpen}" aria-controls="pk">${chgLabel}</button>
     </div>
     <div class="tags">${extraPill ? `<span class="pill">${esc(extraPill)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}</div>
@@ -255,10 +255,10 @@ function render() {
   <div class="picker${pkOpen ? '' : ' closed'}" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
   if (mode === 'g') {
     const nd = new Date(g.y, g.m, 0).getDate();
-    h += `<div class="fields">${wheelHTML('gd', 'اليوم', range(1, nd), g.d, AR)}${wheelHTML('gm', 'الشهر', range(1, 12), g.m, i => GM[i - 1])}${wheelHTML('gy', 'السنة', range(MIN, MAX), g.y, AR)}</div>`;
+    h += `<div class="fields">${wheelHTML('gd', 'اليوم', range(1, nd), g.d, String)}${wheelHTML('gm', 'الشهر', range(1, 12), g.m, i => GM[i - 1])}${wheelHTML('gy', 'السنة', range(MIN, MAX), g.y, String)}</div>`;
   } else {
     const ml = C.monthLength(c.y, c.m);
-    h += `<div class="fields">${wheelHTML('cd', 'اليوم', range(1, ml), c.d, AR)}${wheelHTML('cm', 'الشهر', range(1, 13), c.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}${wheelHTML('cy', 'السنة القبطية', range(CY0, CY1), c.y, AR)}</div>`;
+    h += `<div class="fields">${wheelHTML('cd', 'اليوم', range(1, ml), c.d, String)}${wheelHTML('cm', 'الشهر', range(1, 13), c.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}${wheelHTML('cy', 'السنة القبطية', range(CY0, CY1), c.y, String)}</div>`;
   }
   h += `<div class="nav"><button id="prev">السابق</button><button class="main" id="tod">اليوم</button><button id="next">التالي</button></div></div>`;
   if (!has) {
