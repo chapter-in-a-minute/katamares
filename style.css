@@ -688,3 +688,8 @@ body::before,body::after{border:0!important}
   .daterow .cd b{font-size:calc(12.5px*var(--z))}
   .daterow .chg{max-width:90px;font-size:calc(11.5px*var(--z))}
 }
+
+/* ===== زرار «أعلى»: يتحرك بعيد عن نص الكروت ويصغر (٩ ديسمبر) ===== */
+.totop{inset-inline-start:auto!important;inset-inline-end:10px!important;width:36px!important;min-width:36px!important;height:44px!important;padding:0!important;border-radius:14px!important}
+.totop .ttl{display:none!important}
+@media(min-width:700px){.totop{inset-inline-end:12px!important}}
