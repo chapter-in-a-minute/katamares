@@ -143,6 +143,7 @@ html.lite body header.top .bk{pointer-events:none}
 <body>
 <div id="app" aria-live="polite"></div>
 <noscript>يحتاج التطبيق إلى تفعيل جافاسكريبت.</noscript>
+<script>window.LITE = { base: '/katamares/', maxSermons: 3 };</script>
 <script src="coptic.js"></script>
 <script src="seasons.js"></script>
 <script src="app.js" defer></script>
@@ -159,5 +160,25 @@ var w=th.querySelector(':scope>.hdl');if(!w){w=document.createElement('div');w.c
 if(d&&d.parentNode!==w)w.appendChild(d);if(c&&c.parentNode!==w)w.appendChild(c);}
 new MutationObserver(place).observe(app,{childList:true});place();})();
 </script>
+<style id="back-pill">/* حبة «رجوع» موحّدة 78×34 تحت زر الوضع الداكن على اليمين */
+#backPill{position:absolute;width:78px!important;min-width:78px!important;height:34px!important;min-height:34px!important;max-height:34px!important;box-sizing:border-box;border-radius:999px;border:1px solid #a97b22;background:#fffdf8;color:#7c2233;display:inline-flex;align-items:center;justify-content:center;gap:4px;font:800 14px/1 "Almarai",system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;z-index:60}
+#backPill::before{content:"\2039";font-size:17px;line-height:1;color:#a97b22}
+html[data-theme=dark] #backPill{background:#241d17;border-color:rgba(217,179,106,.75);color:#d08a97}
+html[data-theme=dark] #backPill::before{color:#d9b36a}
+html body a.ib .bl,html body a.tbk .bl,html body a.bk .bl{display:none!important}
+</style>
+<a id="backPill" class="bkhub" href="/" aria-label="رجوع" data-back>رجوع</a>
+<script>/* مكان الحبة: تحت زر الوضع الداكن على اليمين، ولو مفيش زر وضع تبقى يمين فوق */
+(function(){var p=document.getElementById('backPill');if(!p)return;
+function place(){var t=document.querySelector('.tbtn.thm,[data-theme-toggle],#thm,.thm');
+ var W=document.documentElement.clientWidth||390;
+ if(t){var r=t.getBoundingClientRect();if(r.width>0){p.style.setProperty('top',Math.round(r.bottom+10+(window.pageYOffset||0))+'px','important');p.style.setProperty('right',Math.round(W-r.right)+'px','important');return}}
+ p.style.setProperty('top','8px','important');p.style.setProperty('right','14px','important');}
+function hideLbl(){var lbs=document.querySelectorAll('a.ib .bl,a.tbk .bl,a.bk .bl,a.ib .lbl,a.tbk .lbl');for(var i=0;i<lbs.length;i++)lbs[i].style.setProperty('display','none','important')}
+function all(){place();hideLbl()}
+all();setTimeout(all,250);setTimeout(all,900);setTimeout(all,1800);setTimeout(all,3000);
+try{new MutationObserver(hideLbl).observe(document.body,{childList:true,subtree:true})}catch(e){}
+addEventListener('resize',place,{passive:true});})();</script>
+
 </body>
 </html>
