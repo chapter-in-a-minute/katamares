@@ -237,7 +237,7 @@ function render() {
   let h = `<header class="top"><div class="wrap">
     <div class="tplhead">
       <button class="tbtn thm" id="th" aria-label="الوضع الليلي">◐</button>
-      ${AT_ROOT ? `<span class="bk" aria-hidden="true" style="pointer-events:none"><img src="/katamares/icons/icon-192.png" alt="" width="84" height="84"></span>` : `<a class="bk" href="${HOME}" aria-label="رجوع"><img src="/katamares/icons/icon-192.png" alt="" width="84" height="84"><span class="bl">رجوع</span></a>`}
+      ${AT_ROOT ? `<span class="bk" aria-hidden="true" style="pointer-events:none"><img src="${ICON}" alt="" width="84" height="84"></span>` : `<a class="bk" href="${HOME}" aria-label="رجوع"><img src="${ICON}" alt="" width="84" height="84"><span class="bl">رجوع</span></a>`}
     </div>
   </div></header>
   <div class="wrap hbar">
@@ -327,6 +327,8 @@ function rdLabel(sub, rd) {                  // the shared slot name «المز�
 const SERM_DAY = '2026-12-04';
 /* lite mode: absent = unchanged behaviour */
 const LITE = (typeof window !== 'undefined' && window.LITE) || null;
+/* أيقونة الستارة: التطبيق المستقل بياخد أيقونته، وأي صفحة تانية (زي يومية) بتحدد أيقونتها في window.LITE.icon */
+const ICON = (LITE && LITE.icon) || '/katamares/icons/icon-192.png';
 const DB = (LITE && LITE.base) || '';
 const SLIM = (LITE && LITE.maxSermons) || 0;
 const daySerm = g => (SM && SM.days && SM.days[iso(g)]) || null;
