@@ -147,13 +147,12 @@
 
 /* ===== كود التطبيق الأصلي كما هو ===== */
 // Service worker: القشرة بتتثبت كاملة، والملفات الكبيرة بتتنزّل في الخلفية بعد الفتح.
-const BUILD = 'e9cc8ce4cd';
+const BUILD = 'kat-42ea38bc53';
 const CACHE = 'kat-' + BUILD;
-const PREV = ['kat-4bd0e816f9', 'kat-fa12135d19', 'kat-68f77aef59', 'kat-1062e05b16']; /* نسختين لورا: الصفحات المفتوحة تلاقي ملفاتها */
+const PREV = ['kat-e9cc8ce4cd', 'kat-4bd0e816f9', 'kat-fa12135d19', 'kat-68f77aef59', 'kat-1062e05b16']; /* نسختين لورا: الصفحات المفتوحة تلاقي ملفاتها */
 const FILES = ['./', 'index.html', 'style.css', 'coptic.js', 'seasons.js', 'app.js', 'appbar.css', 'appbar.js', 'manifest.webmanifest',
-  'data/days.json', 'fonts/amiri400.woff2', 'fonts/amiri700.woff2', 'fonts/ruqaa400.woff2', 'fonts/ruqaa700.woff2', 'fonts/naskh.woff', 'fonts/kufi.woff',
+  'data/days.json', 'data/med.json', 'fonts/amiri400.woff2', 'fonts/amiri700.woff2', 'fonts/ruqaa400.woff2', 'fonts/ruqaa700.woff2', 'fonts/naskh.woff', 'fonts/kufi.woff',
   'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', '/boot-guard.js', '/update-pill.js'];
-const LAZY = ['data/med.json', 'data/verses.json', 'data/sermons.json'];
 
 const OFFLINE_HTML = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>التطبيق ما فتحش</title><body style="margin:0;background:#f5efe3;color:#2b2118;font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:24px"><div style="max-width:420px;text-align:center;background:#fff;border:1px solid #e2d6c3;border-radius:16px;padding:22px 18px"><div style="font-size:1.05rem;font-weight:700;margin-bottom:8px">التطبيق ما فتحش صح</div><p style="margin:0 0 16px;font-size:.9rem;line-height:1.7;color:#6b5d4d">دوس «حدّث» وهيتنضّف الكاش ويتحمّل من جديد.</p><button onclick="fix()" style="font:inherit;font-weight:700;padding:12px 28px;border:0;border-radius:12px;background:#0e3440;color:#fff">حدّث</button></div><script>function fix(){var j=[],B="/katamares/",P=["kat-"];try{j.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.filter(function(r){try{return new URL(r.scope).pathname===B}catch(e){return false}}).map(function(r){return r.unregister()}))}))}catch(e){}try{j.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return P.some(function(p){return k.indexOf(p)===0})}).map(function(k){return caches.delete(k)}))}))}catch(e){}Promise.all(j).then(function(){location.reload()},function(){location.reload()})}</script>';
 const offline = () => new Response(OFFLINE_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
@@ -166,16 +165,6 @@ async function fromCaches(req) {
     try { const c = await caches.open(name); const h = await c.match(req, { ignoreSearch: true }); if (h) return h; } catch (e) { }
   }
   return null;
-}
-async function fillLazy() {
-  const c = await caches.open(CACHE);
-  for (const f of LAZY) {
-    try {
-      if (await c.match(f, { ignoreSearch: true })) continue;
-      const r = await fetch(new Request(f));
-      if (r && r.ok) await c.put(f, r.clone());
-    } catch (e) { }
-  }
 }
 async function navigation(req) {
   const c = await caches.open(CACHE);
@@ -201,8 +190,6 @@ self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k.startsWith('kat-') && k !== CACHE && PREV.indexOf(k) < 0) await caches.delete(k);
     await self.clients.claim();
-    await new Promise(r => setTimeout(r, 8000));
-    await fillLazy();
   })());
 });
 
