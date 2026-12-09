@@ -717,3 +717,13 @@ body::before,body::after{border:0!important}
 .picker .whi{font-size:calc(21.6px*var(--z))!important}
 .hbar .daybtn{font-size:calc(20.4px*var(--z))!important}
 .picker{--whr:24px;--whh:60px}
+
+/* ===== مراجعة الواجهة (٩ ديسمبر ٢٠٢٦): مقاسات اللمس + رجوع للفهرس ===== */
+header.top .tbtn.thm{width:44px!important;min-width:44px!important;height:44px!important}
+.hero .daterow .chg{min-height:44px!important;height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+.picker .seg button,.picker .nav button{min-height:44px!important;height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+.totop{width:44px!important;min-width:44px!important}
+.kindex{display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;min-height:46px;margin:18px auto 6px;padding:0 22px;border-radius:999px;border:1.5px solid #b08d3f;background:#fffdf7;color:#7c2233;font-family:var(--head);font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 2px 6px rgba(90,60,30,.08)}
+.kindex:active{transform:translateY(1px)}
+html[data-theme=dark] .kindex,html.dark .kindex{background:#241d17;border-color:#d9b36a;color:#efe7da}
+.nonote{color:var(--ink2);font-size:calc(13.5px*var(--z));font-style:normal;opacity:.85;margin:6px 0 2px}

@@ -2,6 +2,7 @@
 'use strict';
 const HOME = /^\/aerf2\//.test(location.pathname) ? '/aerf2/' : ('/' + (location.pathname.split('/')[1] || '') + '/');
 const HUB = HOME === '/aerf2/' ? 'رجوع' : 'personal';
+const INDEX = /^\/aerf2\//.test(location.pathname) ? '/aerf2/' : '/';   // فهرس التطبيقات
 const AT_ROOT = HOME === location.pathname;
 
 const C = Copt, S = Seasons;
@@ -268,7 +269,7 @@ function render() {
     h += sermBlock(g);
     h += reflBlock(blk);
   }
-  h += footBlock() + `</main>`;
+  h += footBlock() + indexPill() + `</main>`;
   $('#app').innerHTML = h;
   bind();
 }
@@ -658,10 +659,13 @@ function medBlock(blk) {                     // شريط تفاعلي: يفتح 
     <div class="medbox">${rows.map(r => `<p class="${r.ok ? 'yes' : 'no'}"><span class="dot">${r.ok ? '✦' : '○'}</span>${esc(r.lab)} · ${esc(r.ref)}</p>`).join('')}</div>`;
 }
 
+function indexPill() {                      // رجوع للفهرس في آخر اليوم
+  return `<a class="kindex" href="${INDEX}"><span aria-hidden="true">→</span><span>رجوع للفهرس</span></a>`;
+}
+
 function footBlock() {                      // شريط تفاعلي: يفتح مصادر التطبيق وقاعدة التقويم
   return `<button class="xbtn footbtn" aria-expanded="false"><span class="fl">عن التطبيق ومصادره</span><span class="chev">▾</span></button>
   <div class="footbox">
-    <p>تم تصميم وتطوير هذا التطبيق تحت إشراف القس تاوضروس ربيع ويصا وهدفه مساعدة الكاهن والخادم في خدمتهم</p>
     <p>القراءات من قاعدة بيانات katameros-api مفتوحة المصدر (رخصة MIT)، والنص من ترجمة فاندايك.</p>
     <p>التقويم القبطي: السنة الكبيسة عندما تساوي (السنة ÷ ٤) باقيًا ٣، ويكون النسيء ٦ أيام بدل ٥.</p>
   </div>`;
@@ -731,6 +735,7 @@ function fill(card) {
     }
   }
   if (card.dataset.co) h += `<p class="concl">${esc(str(+card.dataset.co))}</p>`;
+  if (!/<p><sup>/.test(h)) h += `<p class="nonote">النص غير متوفر حاليًا لهذه القراءة.</p>`;
   box.innerHTML = h; box.dataset.done = 1;
 }
 
