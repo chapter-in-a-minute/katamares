@@ -711,11 +711,7 @@ html #app .tplhead>.hdl>.chg{height:44px!important;min-height:44px!important;wid
 .daterow .cd span,.daterow .gd span{font-family:var(--head)!important;font-weight:500!important;font-size:calc(11px*var(--z))!important;line-height:1.3!important;margin-top:1px!important;color:#7d6c53!important;letter-spacing:.2px}
 html[data-theme=dark] .daterow .cd span,html.dark .daterow .cd span{color:#e0bd78!important}
 html[data-theme=dark] .daterow .gd span,html.dark .daterow .gd span{color:#d3c7b8!important}
-/* ورقة العجلة: «اليوم» بس، مفيش صف تنقل تحت الكارت */
-.pkfoot{display:flex;justify-content:center;margin-top:8px}
-.pktoday{min-height:36px;padding:2px 18px;border-radius:999px;border:1.5px solid #b08d3f;background:#fffdf7;color:#7c2233;font-family:var(--head);font-weight:700;font-size:calc(12.5px*var(--z));cursor:pointer}
-.pktoday:hover{background:#f7ecd6}
-html[data-theme=dark] .pktoday,html.dark .pktoday{background:#241d17;border-color:#d9b36a;color:#efe7da}
+/* ورقة العجلة: مفيش صف تنقل تحت الكارت، وزر «اليوم» اتشال (طلب أبونا ١١ ديسمبر) */
 html[data-theme=dark] header.top .tplhead h1 small,html.dark header.top .tplhead h1 small{color:#e5bd6a!important}
 /* الفاصل بين التاريخين يفضل في نص السطر بينهم (مش يطير فوق) */
 .daterow .gd{position:relative}
