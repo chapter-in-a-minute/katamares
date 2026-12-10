@@ -196,6 +196,17 @@ html[data-theme=dark] #backPill{background:#241d17;border-color:rgba(217,179,106
 html[data-theme=dark] #backPill::before{color:#d9b36a}
 html body a.ib .bl,html body a.tbk .bl,html body a.bk .bl{display:none!important}
 </style>
+<style id="hdr-uniform">
+/* رأس يومية (١١ ديسمبر): مقاسات موحّدة لأزرار الرأس — كل حبة ٤٤px ارتفاع ولمسة مريحة،
+   والعمودين (يمين: الوضع + رجوع، شمال: اليوم + إخفاء التاريخ) بنفس العرض ١٢٤px */
+#app .tplhead>#th{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+#app .tplhead>#th svg{width:21px!important;height:21px!important;display:block!important}
+#app .tplhead>.hdl{width:124px!important;gap:10px!important;top:14px!important}
+#app .tplhead>.hdl>.daybar{width:124px!important;height:44px!important}
+#app .tplhead>.hdl>.daybar .daybtn{height:44px!important;min-height:44px!important;padding:0 12px!important;font-size:calc(17px*var(--z,1))!important}
+#app .tplhead>.hdl>.chg{height:44px!important;min-height:44px!important;padding:0 10px!important}
+#backPill{width:124px!important;min-width:124px!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0!important;font-size:calc(15px*var(--z,1))!important;border-radius:22px!important}
+</style>
 <a id="backPill" class="bkhub" href="/" aria-label="رجوع" data-back>رجوع</a>
 <script>/* مكان الحبة: تحت زر الوضع الداكن على اليمين، ولو مفيش زر وضع تبقى يمين فوق */
 (function(){var p=document.getElementById('backPill');if(!p)return;
