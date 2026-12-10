@@ -173,16 +173,15 @@ function openAap() {
   let p = document.getElementById('aap');
   if (!p) {
     p = document.createElement('div'); p.id = 'aap'; p.className = 'zpan';
-    p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', 'ضبط الكتابة');
+    p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', 'المزيد');
     p.innerHTML = '<div class="zpan-bd" data-a="x"></div><div class="zpan-pn">'
       + '<div class="zpan-gr"></div>'
-      + '<p class="zpan-t">حجم الخط</p>'
-      + '<div class="zpan-r"><button class="zbtn" type="button" data-a="zm" aria-label="تصغير الخط">أ−</button><button class="zbtn zval" type="button" data-a="zr" aria-label="إعادة الحجم الأصلي" id="zval">' + zoomPct() + '</button><button class="zbtn" type="button" data-a="zp" aria-label="تكبير الخط">أ+</button></div>'
       + '<p class="zpan-t">تباعد الأسطر</p>'
       + '<div class="zpan-r"><button class="zbtn lhb" type="button" data-a="lc" aria-label="تباعد الأسطر"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5h12M9 12h12M9 18.5h12"/><path d="M4 7v10"/><path d="M1.8 9 4 6.8 6.2 9"/><path d="M1.8 15 4 17.2 6.2 15"/></svg><span>تباعد الأسطر</span></button></div>'
       + '<p class="zpan-t">العظات أوفلاين</p>'
       + '<div class="zpan-r"><button class="zbtn" type="button" data-a="dl" id="dlSerm">نزّل كل العظات للأوفلاين</button></div>'
       + '<p class="sermnone" style="margin:6px 0 0">بعد التنزيل، كل العظات تفتح بدون إنترنت.</p>'
+      + '<div class="zpan-r"><a class="zbtn" href="' + INDEX + '">رجوع للفهرس</a></div>'
       + '<button class="zbtn zdone" type="button" data-a="x">تم</button></div>';
     document.body.appendChild(p);
     const zoom = k => { const z = Math.min(1.5, Math.max(.7, +(+st.get('kat-z', '1') + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); syncZval(); };
@@ -199,35 +198,10 @@ function openAap() {
   p.classList.add('on'); document.documentElement.style.overflow = 'hidden';
   syncDl();
 }
-function mountZfab() {
-    if (!window.__zfabScroll) {
-    window.__zfabScroll = 1;
-    let ly = window.scrollY || 0;
-    setInterval(function () {
-      const el = document.getElementById('zfab');
-      if (!el) return;
-      // الزرار بيظهر بس لما يكون فيه تأمل مفتوح، ومش في الصفحة الرئيسية
-      const reading = !!document.querySelector('.reflbtn[aria-expanded="true"]');
-      el.style.display = reading ? '' : 'none';
-      if (!reading) return;
-      const y = window.scrollY || 0, d = y - ly;
-      if (Math.abs(d) < 6) return;
-      if (d > 0 && y > 80) el.classList.add('hide'); else el.classList.remove('hide');
-      ly = y;
-    }, 200);
-  }
-  if (document.getElementById('zfab')) return;
-  const b = document.createElement('button');
-  b.id = 'zfab'; b.type = 'button'; b.className = 'zfab'; b.setAttribute('aria-label', 'ضبط الكتابة');
-  b.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5h10v2M9 5v14M6.5 19h5"/><path d="M16 13h6M19 13v6"/></svg><span>ضبط الكتابة</span>';
-  b.onclick = openAap;
-  document.body.appendChild(b);
-}
-
 /* صف الأدوات (زي اعرف): ٤ حبات ٤٤×٤٤ و«١٠٠٪» ٥٢ — الفهرس، تصغير، الحجم الأصلي، تكبير، الوضع */
 function toolStrip() {
   return `<div class="ktools">`
-    + `<a class="kbtn" href="${INDEX}" aria-label="رجوع للفهرس"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></a>`
+    + `<button class="kbtn" type="button" data-more aria-label="المزيد"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>`
     + `<button class="kbtn" type="button" data-z="-5" aria-label="تصغير الخط">أ−</button>`
     + `<button class="kbtn kz" type="button" id="zp2" data-z="0" aria-label="إعادة الحجم الأصلي">${zoomPct()}</button>`
     + `<button class="kbtn" type="button" data-z="5" aria-label="تكبير الخط">أ+</button>`
@@ -765,6 +739,7 @@ function bind() {
     if (k === '0') { st.set('kat-z', '1'); applyPrefs(); return syncZval(); }
     zoom(+k / 100);
   });
+  const kmore = document.querySelector('.ktools [data-more]'); if (kmore) kmore.onclick = () => openAap();
   const kth = document.querySelector('.ktools [data-th]'); if (kth) kth.onclick = () => { const t = $('#th'); if (t) t.click(); };
   const lh = k => { const v = Math.min(2.2, Math.max(1.1, +(+st.get('kat-lh', '1.4') + k).toFixed(2))); st.set('kat-lh', v); applyPrefs(); };
   const hm = $('#hm'); if (hm) hm.onclick = () => setFromG(today());
@@ -857,7 +832,6 @@ async function init() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDayBtn);
   const sq = new URLSearchParams(location.search).get('serm');       // رابط مباشر لعظة: ?serm=3
   applySermParam();
-  mountZfab();
 if ('serviceWorker' in navigator) {
     var swBase = (window.LITE && window.LITE.base) ? window.LITE.base : '';
     navigator.serviceWorker.register(swBase + 'sw.js').catch(() => {});
