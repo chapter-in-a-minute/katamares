@@ -203,7 +203,7 @@ function render() {
     const ml = C.monthLength(c.y, c.m);
     h += `<div class="fields dw">${wheelHTML('cd', 'اليوم', range(1, ml), c.d, String)}${wheelHTML('cm', 'الشهر', range(1, 13), c.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}${wheelHTML('cy', 'السنة القبطية', range(CY0, CY1), c.y, String)}</div>`;
   }
-  h += `<div class="pkfoot"><button class="pktoday" id="tod" type="button">اليوم</button></div></div>`;
+  h += `</div>`;   /* ١١ ديسمبر (طلب أبونا): زر «اليوم» اللي تحت البكرات اتشال نهائيًا */
   if (!has) {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${AR(MIN)} إلى ${AR(MAX)} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
   } else {
@@ -705,10 +705,9 @@ function bind() {
   const hm = $('#hm'); if (hm) hm.onclick = () => setFromG(today());
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
   const shift = k => { const n = C.gToDay(cur.y, cur.m, cur.d) + k; const g = C.dayToG(n); setFromG({ y: g.y, m: g.m, d: g.d }); };
-  const bPrev = $('#prev'), bNext = $('#next'), bTod = $('#tod');
+  const bPrev = $('#prev'), bNext = $('#next');
   if (bPrev) bPrev.onclick = () => shift(-1);
   if (bNext) bNext.onclick = () => shift(1);
-  if (bTod) bTod.onclick = () => setFromG(today());
   initWheels();
   if (pkOpen) { requestAnimationFrame(realignWheels); setTimeout(realignWheels, 120); setTimeout(realignWheels, 320); }
   const chg = $('#chg'), dayb = $('#daybtn'), pk = $('#pk');
