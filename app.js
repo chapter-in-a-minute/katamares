@@ -206,7 +206,7 @@ function render() {
   }
   h += `</div>`;   /* ١١ ديسمبر (طلب أبونا): زر «اليوم» اللي تحت البكرات اتشال نهائيًا */
   if (!has) {
-    h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${AR(MIN)} إلى ${AR(MAX)} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
+    h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${MIN} إلى ${MAX} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
   } else {
     h += secHtml(blk, c) + (synHosted ? '' : synSection(c));
     h += `<div class="sermrow">` + sermBlock(g) + reflBlock(blk) + `</div>`;
@@ -251,7 +251,7 @@ async function fillSyn(card) {
   });
   box.innerHTML = h; box.dataset.done = 1;
 }
-const rdCount = n => (n === 1 ? 'قراءة واحدة' : n === 2 ? 'قراءتان' : n <= 10 ? AR(n) + ' قراءات' : AR(n) + ' قراءة');
+const rdCount = n => (n === 1 ? 'قراءة واحدة' : n === 2 ? 'قراءتان' : n <= 10 ? n + ' قراءات' : n + ' قراءة');
 const PSALM = 19;                            // book index of the Psalms: a reading from it is the psalm, not the gospel
 const ORD_M = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'];      // مذكّر: المزمور الأول، الإنجيل الأول
 const ORD_F = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة'];   // مؤنّث: النبوات الأولى
@@ -426,7 +426,7 @@ function syncDl() {
   if (!el) return;
   const v = smDlState();
   el.textContent = (v.total && v.i >= v.total) ? 'كل العظات متاحة أوفلاين ✓'
-    : v.total ? 'نزّل كل العظات (' + AR(v.i) + ' / ' + AR(v.total) + ')'
+    : v.total ? 'نزّل كل العظات (' + v.i + ' / ' + v.total + ')'
       : 'نزّل كل العظات للأوفلاين';
 }
 function smDates() {
@@ -480,7 +480,7 @@ function sermBlock(g) {
   const d = d0 ? Object.assign({}, d0, { sermons: SLIM ? d0.sermons.slice(0, SLIM) : d0.sermons }) : null;
   const n = d ? d.sermons.length : 0;
   const line = d
-    ? (n === 1 ? 'عظة واحدة لقراءات اليوم' : AR(n) + ' عظة لقراءات اليوم، كل عظة تفتح عناصرها')
+    ? (n === 1 ? 'عظة واحدة لقراءات اليوم' : n + ' عظة لقراءات اليوم، كل عظة تفتح عناصرها')
     : 'لم تُكتب عظات هذا اليوم بعد';
   let h = `<button class="sermbtn" aria-expanded="false"><span class="sh">عظات</span><span class="chev">▾</span></button>
     <div class="sermbox">`;
@@ -499,7 +499,7 @@ function sermBlock(g) {
     }
   } else {
     h += `<div class="sermgrid">` + d.sermons.map((s, i) =>
-      `<button class="sermcard${s.items ? ' full' : ''}" data-i="${i}"><span class="sn">${AR(i + 1)}</span><span class="st">${esc(s.t)}</span>${sermSource(s, 'ss')}</button>`
+      `<button class="sermcard${s.items ? ' full' : ''}" data-i="${i}"><span class="sn">${i + 1}</span><span class="st">${esc(s.t)}</span>${sermSource(s, 'ss')}</button>`
     ).join('') + `</div><div class="sermpanel" hidden></div>`;
     if (d.note) h += `<p class="sermnote">${esc(d.note)}</p>`;
   }
@@ -510,7 +510,7 @@ function fillSerm(panel, s) {
     <h3 class="sermt">${esc(s.t)}</h3><p class="sermm">${esc(s.m)}</p>`;
   if (s.items && s.items.length) {
     h += `<div class="sermitems">` + s.items.map((it, i) =>
-      `<div class="sermitem"><span class="si">${AR(i + 1)}</span><div><p class="sish">${esc(it.s)}</p><p class="six">${esc(it.x)}</p></div></div>`
+      `<div class="sermitem"><span class="si">${i + 1}</span><div><p class="sish">${esc(it.s)}</p><p class="six">${esc(it.x)}</p></div></div>`
     ).join('') + `</div>`;
   } else {
     h += `<p class="sermnone">عناصر هذه العظة قيد الإعداد، والمقترح التجريبي فيه ثلاث عظات كاملة ليعرف أبونا الشكل.</p>`;
@@ -599,7 +599,7 @@ function medBlock(blk) {                     // شريط تفاعلي: يفتح 
   const line = have === rows.length
     ? 'أُضيفت نقاط التأمل لجميع قراءات اليوم.'
     : have
-      ? `أُضيفت نقاط التأمل لـ ${AR(have)} من ${AR(rows.length)} قراءات اليوم، والباقي سيُضاف قريبًا.`
+      ? `أُضيفت نقاط التأمل لـ ${have} من ${rows.length} قراءات اليوم، والباقي سيُضاف قريبًا.`
       : 'ستُضاف نقاط التأمل لهذا اليوم قريبًا.';
   return `<button class="xbtn medbtn" aria-expanded="false"><b>نقاط للتأمل</b><span class="chev">▾</span></button>
     <div class="medbox">${rows.map(r => `<p class="${r.ok ? 'yes' : 'no'}"><span class="dot">${r.ok ? '✦' : '○'}</span>${esc(r.lab)} · ${esc(r.ref)}</p>`).join('')}</div>`;

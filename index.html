@@ -230,5 +230,44 @@ all();setTimeout(all,250);setTimeout(all,900);setTimeout(all,1800);setTimeout(al
 try{new MutationObserver(hideLbl).observe(document.body,{childList:true,subtree:true})}catch(e){}
 addEventListener('resize',place,{passive:true});})();</script>
 
+
+<style id="read-width-and-pill">
+/* عمود النص محصور ٦٥–٧٠ حرف ومتمركز: السنكسار والعظات والتأمل */
+#app .rdpanel .txt,#app .rd .txt,#app .sermpanel .txt{max-width:66ch!important;margin-inline:auto!important}
+#app .rdpanel .txt p,#app .sermpanel .txt p{max-width:66ch!important;margin-inline:auto!important}
+/* شريط «نسخة جديدة»: ما يغطّيش آخر المحتوى، وبيختفي لوحده بعد ٦ ثواني */
+body:has(#up-pill.on) #app{padding-bottom:112px!important}
+/* كروت العظات: مساحة تحت السطر الأخير عشان حروف «كله» ما تتقطعش عند حد الكارت */
+#app .sermcard{padding-bottom:16px!important}
+#app .sermcard .ss{line-height:1.7!important;margin-bottom:0!important}
+
+</style>
+<script>
+(function(){
+  var timer=null;
+  function arm(){
+    if(timer) return;
+    timer=setTimeout(function(){
+      var p=document.getElementById('up-pill');
+      if(p) p.classList.remove('on');
+      timer=null;
+    },6000);
+  }
+  function attach(p){
+    if(p.__autoHide) return;
+    p.__autoHide=true;
+    new MutationObserver(function(){
+      if(p.classList.contains('on')){ if(timer){clearTimeout(timer);timer=null;} arm(); }
+    }).observe(p,{attributes:true,attributeFilter:['class']});
+    if(p.classList.contains('on')) arm();
+  }
+  var tries=0;
+  var iv=setInterval(function(){
+    var p=document.getElementById('up-pill');
+    if(p){ attach(p); clearInterval(iv); return; }
+    if(++tries>240) clearInterval(iv);
+  },250);
+})();
+</script>
 </body>
 </html>
