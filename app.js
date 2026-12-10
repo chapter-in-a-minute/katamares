@@ -20,6 +20,8 @@ let wheelLock = 0;
 function applyPrefs() {
   const t = st.get('kat-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = t;
+  const tb = document.getElementById('th');
+  if (tb) { const dk = t === 'dark'; tb.setAttribute('aria-pressed', dk ? 'true' : 'false'); tb.setAttribute('aria-label', dk ? 'الوضع النهاري' : 'الوضع الليلي'); }
   document.documentElement.style.setProperty('--z', st.get('kat-z', '1'));
   document.documentElement.style.setProperty('--lh', st.get('kat-lh', '1.4'));
   wheelLock = Date.now() + 700;            // the text size changed row heights: browser scroll events in this window are not user choices
@@ -177,7 +179,7 @@ function render() {
   const chgLabel = pkOpen ? 'إخفاء التاريخ' : 'تغيير التاريخ';
   let h = `<header class="top"><div class="wrap">
     <div class="tplhead">
-      <button class="tbtn thm" id="th" type="button" aria-label="الوضع الليلي" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.8 6.8 0 0 0 9.7 9.7Z"/></svg></button>
+      <button class="tbtn thm" id="th" type="button" aria-label="الوضع الليلي" aria-pressed="false"><svg class="i-sun" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.8 6.8 0 0 0 9.7 9.7Z"/></svg></button>
       ${AT_ROOT ? `<span class="bk" aria-hidden="true" style="pointer-events:none"><img src="${ICON}" alt="" width="84" height="84"></span>` : `<a class="bk" href="${HOME}" aria-label="رجوع"><img src="${ICON}" alt="" width="84" height="84"><span class="bl">رجوع</span></a>`}
     </div>
   </div></header>
