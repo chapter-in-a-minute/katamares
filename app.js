@@ -167,7 +167,7 @@ function initWheels() {
 
 /* زرار واحد لضبط الكتابة + لوحته */
 const zoomPct = () => AR(Math.round((+st.get('kat-z', '1')) * 100)) + '٪';
-function syncZval() { const v = document.getElementById('zval'); if (v) v.textContent = zoomPct(); }
+function syncZval() { const v = document.getElementById('zval'); if (v) v.textContent = zoomPct(); const w = document.getElementById('zp2'); if (w) w.textContent = zoomPct(); }
 function closeAap() { const p = document.getElementById('aap'); if (p) p.classList.remove('on'); document.documentElement.style.overflow = ''; }
 function openAap() {
   let p = document.getElementById('aap');
@@ -224,6 +224,17 @@ function mountZfab() {
   document.body.appendChild(b);
 }
 
+/* صف الأدوات (زي اعرف): ٤ حبات ٤٤×٤٤ و«١٠٠٪» ٥٢ — الفهرس، تصغير، الحجم الأصلي، تكبير، الوضع */
+function toolStrip() {
+  return `<div class="ktools">`
+    + `<a class="kbtn" href="${INDEX}" aria-label="رجوع للفهرس"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></a>`
+    + `<button class="kbtn" type="button" data-z="-5" aria-label="تصغير الخط">أ−</button>`
+    + `<button class="kbtn kz" type="button" id="zp2" data-z="0" aria-label="إعادة الحجم الأصلي">${zoomPct()}</button>`
+    + `<button class="kbtn" type="button" data-z="5" aria-label="تكبير الخط">أ+</button>`
+    + `<button class="kbtn" type="button" data-th aria-label="الوضع الليلي">◐</button>`
+    + `</div>`;
+}
+
 function render() {
   const g = cur, c = C.gregorianToCoptic(g.y, g.m, g.d), wd = C.WEEKDAYS[c.wd];
   const seas = S.season(g.y, g.m, g.d);
@@ -253,6 +264,7 @@ function render() {
     <div class="tags">${extraPill ? `<span class="pill">${esc(extraPill)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}</div>
   </div></section>
   <main class="wrap col">
+  ${toolStrip()}
   <div class="picker${pkOpen ? '' : ' closed'}" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
   if (mode === 'g') {
     const nd = new Date(g.y, g.m, 0).getDate();
@@ -748,6 +760,12 @@ function setFromG(g) { cur = g; st.set('kat-last', ''); render(); }
 function bind() {
   $('#th').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; st.set('kat-theme', t); applyPrefs(); };
   const zoom = k => { const z = Math.min(1.5, Math.max(.7, +(+st.get('kat-z', '1') + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); syncZval(); };
+  document.querySelectorAll('.ktools [data-z]').forEach(b => b.onclick = () => {
+    const k = b.dataset.z;
+    if (k === '0') { st.set('kat-z', '1'); applyPrefs(); return syncZval(); }
+    zoom(+k / 100);
+  });
+  const kth = document.querySelector('.ktools [data-th]'); if (kth) kth.onclick = () => { const t = $('#th'); if (t) t.click(); };
   const lh = k => { const v = Math.min(2.2, Math.max(1.1, +(+st.get('kat-lh', '1.4') + k).toFixed(2))); st.set('kat-lh', v); applyPrefs(); };
   const hm = $('#hm'); if (hm) hm.onclick = () => setFromG(today());
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });

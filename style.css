@@ -728,3 +728,17 @@ header.top .tbtn.thm{width:44px!important;min-width:44px!important;height:44px!i
 .kindex:active{transform:translateY(1px)}
 html[data-theme=dark] .kindex,html.dark .kindex{background:#241d17;border-color:#d9b36a;color:#efe7da}
 .nonote{color:var(--ink2);font-size:calc(13.5px*var(--z));font-style:normal;opacity:.85;margin:6px 0 2px}
+
+/* ===== صف الأدوات (زي اعرف): ٤ حبات ٤٤×٤٤ و«١٠٠٪» ٥٢ ===== */
+.ktools{display:flex;justify-content:center;align-items:center;gap:9px;margin:10px 0 6px}
+.kbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;border-radius:999px;
+  border:1.5px solid var(--gold);background:var(--surface);color:var(--ink);font-family:var(--head);font-size:15px;font-weight:700;
+  line-height:1;text-decoration:none;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(90,60,30,.10)}
+.kbtn svg{color:var(--gold)}
+.kbtn.kz{width:52px;height:52px;min-width:52px;font-size:14px}
+:root[data-theme=dark] .kbtn{box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.kbtn:active{transform:translateY(1px)}
+
+/* ===== عجلة التاريخ: الصف ٤٤ ويتكبّر مع حجم الخط ===== */
+.picker{--whr:44px;--whh:132px}
+.picker .whi{font-size:calc(17px*var(--z))!important}
