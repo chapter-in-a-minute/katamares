@@ -136,6 +136,20 @@ html[data-theme="dark"] #app .tplhead>.bk .bl,html.dark #app .tplhead>.bk .bl{bo
 html[data-theme="dark"] #app .sech,html[data-theme="dark"] #app .sermbtn,html[data-theme="dark"] #app .footbtn,html.dark #app .sech,html.dark #app .sermbtn,html.dark #app .footbtn{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 58%)!important;box-shadow:0 4px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)!important}
 html[data-theme="dark"] #app .tiles .rd>button,html[data-theme="dark"] #app .sermcard,html.dark #app .tiles .rd>button,html.dark #app .sermcard{background-image:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 62%),linear-gradient(0deg,rgba(229,189,106,.06),rgba(229,189,106,0) 45%)!important;box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)!important}
 </style>
+<style id="hdr-tight">
+/* رأس يومية (١٠ ديسمبر): الستارة تقفل على المحتوى — مفيش فراغ في الهيدر.
+   الأيقونة فوق، والاسم والوصف تحتها مباشرة بين عمود الأدوات (شمال) وحبة «رجوع» (يمين)،
+   والارتفاع بقى على قد المحتوى بدل الـ١٩٥ الثابتة. نفس العناصر ونفس الترتيب، مفيش حاجة جديدة. */
+#app>header.top{min-height:0!important;height:auto!important;justify-content:flex-start!important}
+#app .tplhead{gap:0!important}
+#app .tplhead>.bk{min-height:84px!important}
+#app .tplhead h1{align-self:stretch!important;margin:0!important;margin-inline-start:90px!important;margin-inline-end:136px!important}
+#app .tplhead h1 small{display:block!important;width:max-content!important;max-width:100vw!important;margin-inline:auto!important}
+/* على الشاشات الأضيق من ٣٥٢px مفيش مساحة بين الأدوات و«رجوع»، فالاسم يرجع تحتهم زي الأول */
+@media(max-width:352px){
+  #app .tplhead h1{margin-inline-start:0!important;margin-inline-end:0!important;margin-top:24px!important}
+}
+</style>
 <style id="home-noback">/* الرئيسية من غير رجوع زي يومية */
 html.lite body #app .tplhead>.bk .bl,html.lite body header.top .bk .bl{display:none!important}
 html.lite body header.top .bk{pointer-events:none}
