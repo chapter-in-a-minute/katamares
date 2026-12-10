@@ -440,7 +440,7 @@ body:has(.zpan.on) .zfab{display:none!important}
 body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
 body:has(.bar) .zfab{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
 body:has(.bar) .totop{bottom:calc(142px + env(safe-area-inset-bottom,0px))!important}
-body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
+body{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
 .zfab.hide{transform:translateY(calc(100% + 24px))!important;opacity:0!important;pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){.zfab{transition:none!important}}
 
