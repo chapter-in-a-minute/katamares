@@ -244,7 +244,7 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .sermbtn .mtxt{flex:1;font-size:calc(13.5px*var(--z));color:var(--ink2);line-height:1.4}
 .sermbtn .chev{color:var(--ink2);transition:transform .25s;flex:none}
 .sermbtn[aria-expanded=true] .chev{transform:rotate(180deg)}
-.sermbox{display:none;margin:10px 0 0}
+.sermbox{display:none;margin:8px 0 0}
 .sermbox.open{display:block}
 .sermgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:0 0 12px}
 .sermcard{display:flex;flex-direction:column;gap:3px;text-align:start;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 13px;min-height:96px;box-shadow:0 1px 3px rgba(20,40,50,.07),0 6px 16px rgba(20,40,50,.06);transition:transform .18s var(--ease),box-shadow .18s}
@@ -367,13 +367,13 @@ a:active,button:active,.chip:active,.card:active,.rd>button:active,[role=button]
 @media(min-width:601px){.aap{display:none}}
 
 /* SERM-SECHTONE (١٠ ديسمبر): زرار «عظات» بنفس لون أزرار الأقسام (القداس/باكر/العشية) وبدرجة أغمق بسيطة فقط */
-.sermbtn:not(.reflbtn){background:#ebdcc0;border-color:#b08d3f}
-.sermbtn:not(.reflbtn):active{background:#e2d0ae;filter:none}
+.sermbtn:not(.reflbtn){background:#d3bc94;border-color:#b08d3f}
+.sermbtn:not(.reflbtn):active{background:#c9b189;filter:none}
 .sermbtn:not(.reflbtn) .sh{color:#7c2233;font-weight:800}
 .sermbtn:not(.reflbtn) .sh::before{display:none}
 .sermbtn:not(.reflbtn) .mtxt{color:#7c2233}
 .sermbtn:not(.reflbtn) .chev{color:#7c2233}
-[data-theme=dark] .sermbtn:not(.reflbtn){background:#282017;border-color:#d9b36a}
+[data-theme=dark] .sermbtn:not(.reflbtn){background:#1a150e;border-color:#d9b36a}
 [data-theme=dark] .sermbtn:not(.reflbtn) .sh{color:#efe7da}
 [data-theme=dark] .sermbtn:not(.reflbtn) .mtxt,[data-theme=dark] .sermbtn:not(.reflbtn) .chev{color:#d9b36a}
 
@@ -440,7 +440,7 @@ body:has(.zpan.on) .zfab{display:none!important}
 body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
 body:has(.bar) .zfab{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
 body:has(.bar) .totop{bottom:calc(142px + env(safe-area-inset-bottom,0px))!important}
-body{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+body{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
 .zfab.hide{transform:translateY(calc(100% + 24px))!important;opacity:0!important;pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){.zfab{transition:none!important}}
 
@@ -552,18 +552,18 @@ html[data-theme=dark] header.top .row.nav .hsub,html.dark header.top .row.nav .h
 .sech .chev,.sermbtn .chev,.footbtn .chev{color:#7c2233!important;opacity:.75!important;font-size:11px!important;transition:transform .25s}
 .sech .sc{color:#8a6a1f!important;font-size:calc(12.5px*var(--z))!important}
 /* عظات: نفس الشكل والحدود والحجم والخط بتاع أزرار الأقسام، وبدرجة أغمق بسيطة في الخلفية بس */
-.sermbtn:not(.reflbtn){background:#ebdcc0!important;border-color:#b08d3f!important}
+.sermbtn:not(.reflbtn){background:#d3bc94!important;border-color:#b08d3f!important}
 .sermbtn:not(.reflbtn) .sh,.sermbtn:not(.reflbtn) .chev{color:#7c2233!important}
-.sermbtn:not(.reflbtn):active{background:#e2d0ae!important;filter:none!important}
+.sermbtn:not(.reflbtn):active{background:#c9b189!important;filter:none!important}
 /* عن التطبيق ومصادره: كبسولة في الوسط بدل الإطار المتقطع */
-.footbtn{display:flex!important;width:fit-content!important;margin:26px auto 34px!important}
+.footbtn{display:flex!important;width:fit-content!important;margin:12px auto 6px!important}
 .footbtn .fl{flex:0 0 auto!important;text-align:center!important}
 /* الوضع الليلي */
 html[data-theme=dark] .sech,html.dark .sech,html[data-theme=dark] .sermbtn,html.dark .sermbtn,html[data-theme=dark] .footbtn,html.dark .footbtn{background:#2f261d!important;border-color:#d9b36a!important}
 html[data-theme=dark] .sech .sh,html.dark .sech .sh,html[data-theme=dark] .sermbtn .sh,html.dark .sermbtn .sh,html[data-theme=dark] .footbtn .fl,html.dark .footbtn .fl{color:#efe7da!important}
 html[data-theme=dark] .sech .chev,html.dark .sech .chev,html[data-theme=dark] .sermbtn .chev,html.dark .sermbtn .chev,html[data-theme=dark] .footbtn .chev,html.dark .footbtn .chev{color:#d9b36a!important}
 html[data-theme=dark] .sech .sc,html.dark .sech .sc{color:#d9b36a!important}
-html[data-theme=dark] .sermbtn:not(.reflbtn),html.dark .sermbtn:not(.reflbtn){background:#282017!important;border-color:#d9b36a!important}
+html[data-theme=dark] .sermbtn:not(.reflbtn),html.dark .sermbtn:not(.reflbtn){background:#1a150e!important;border-color:#d9b36a!important}
 html[data-theme=dark] .sermbtn:not(.reflbtn) .sh,html.dark .sermbtn:not(.reflbtn) .sh{color:#efe7da!important}
 html[data-theme=dark] .sermbtn:not(.reflbtn) .chev,html.dark .sermbtn:not(.reflbtn) .chev{color:#d9b36a!important}
 
@@ -724,7 +724,7 @@ header.top .tbtn.thm{width:44px!important;min-width:44px!important;height:44px!i
 .hero .daterow .chg{min-height:44px!important;height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
 .picker .seg button,.picker .nav button{min-height:44px!important;height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
 .totop{width:44px!important;min-width:44px!important}
-.kindex{display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;min-height:46px;margin:18px auto 6px;padding:0 22px;border-radius:999px;border:1.5px solid #b08d3f;background:#fffdf7;color:#7c2233;font-family:var(--head);font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 2px 6px rgba(90,60,30,.08)}
+.kindex{display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;min-height:46px;margin:10px auto 2px;padding:0 22px;border-radius:999px;border:1.5px solid #b08d3f;background:#fffdf7;color:#7c2233;font-family:var(--head);font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 2px 6px rgba(90,60,30,.08)}
 .kindex:active{transform:translateY(1px)}
 html[data-theme=dark] .kindex,html.dark .kindex{background:#241d17;border-color:#d9b36a;color:#efe7da}
 .nonote{color:var(--ink2);font-size:calc(13.5px*var(--z));font-style:normal;opacity:.85;margin:6px 0 2px}

@@ -266,8 +266,7 @@ function render() {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${AR(MIN)} إلى ${AR(MAX)} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
   } else {
     h += secHtml(blk, c) + (synHosted ? '' : synSection(c));
-    h += sermBlock(g);
-    h += reflBlock(blk);
+    h += `<div class="sermrow">` + sermBlock(g) + reflBlock(blk) + `</div>`;
   }
   h += footBlock() + indexPill() + `</main>`;
   $('#app').innerHTML = h;
