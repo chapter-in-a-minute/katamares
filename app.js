@@ -39,12 +39,7 @@ function fitDayBtn() {
   if (max > 0) document.documentElement.style.setProperty('--dayw', Math.ceil(max + 72) + 'px');
 }
 
-function realignWheels() {                 // after a text-size change the row height changes: put every wheel back on its selected row
-  document.querySelectorAll('.wh').forEach(w => {
-    const it = [...w.querySelectorAll('.whi')], i = it.findIndex(b => b.getAttribute('aria-selected') === 'true');
-    if (i >= 0) w.scrollTo({ top: i * rowH(it[0]), behavior: 'auto' });
-  });
-}
+function realignWheels() { DateWheel.realign(); }   /* عجلة التاريخ المشتركة: /shared/datewheel.js */
 applyPrefs();
 
 const today = () => { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() }; };
@@ -97,8 +92,7 @@ const GY_MIN = 1900, GY_MAX = 2199, CY_MIN = 1616, CY_MAX = 1915;
 const range = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; };
 
 function wheelHTML(id, label, values, sel, txt) {
-  const items = values.map(v => `<button type="button" class="whi" role="option" data-v="${v}" aria-selected="${v === sel}" tabindex="-1">${txt(v)}</button>`).join('');
-  return `<div class="whf"><span class="whl">${label}</span><div class="whw"><div class="wh" id="w-${id}" role="listbox" tabindex="0" aria-label="${label}" data-sel="${sel}"><div class="whs"></div>${items}<div class="whs"></div></div><div class="band"></div></div></div>`;
+  return DateWheel.markup({ id: id, label: label, values: values, sel: sel, text: txt });
 }
 
 function commitWheel(kind, v) {
@@ -125,45 +119,7 @@ function commitWheel(kind, v) {
   if (act) { const el = document.getElementById(act); if (el) el.focus({ preventScroll: true }); }
 }
 
-function initWheels() {
-  document.querySelectorAll('.wh').forEach(w => {
-    const items = [...w.querySelectorAll('.whi')];
-    if (!items.length) return;
-    const step = () => rowH(items[0]);
-    let at = Math.max(0, items.findIndex(b => b.getAttribute('aria-selected') === 'true'));
-    const mark = i => { items.forEach((b, k) => b.setAttribute('aria-selected', k === i)); at = i; };
-    const goTo = (i, smooth) => w.scrollTo({ top: i * step(), behavior: smooth ? 'smooth' : 'auto' });
-    requestAnimationFrame(() => { goTo(at, false); mark(at); });
-    let t = 0;
-    let user = false;                         // only a scroll the person started (touch, trackpad, mouse wheel, drag) may change the date
-    const mark_user = () => { user = true; };
-    ['touchstart', 'wheel', 'pointerdown', 'mousedown'].forEach(ev => w.addEventListener(ev, () => { mark_user(); if (ev === 'touchstart') w.dataset.touch = '1'; }, { passive: true }));
-    const rel = () => { w.dataset.touch = ''; };
-    w.addEventListener('touchend', rel, { passive: true }); w.addEventListener('touchcancel', rel, { passive: true });
-    w.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(function fire() {
-      if (w.dataset.touch === '1') { t = setTimeout(fire, 120); return; }
-      if (!user) return;
-      user = false;
-      const i = Math.max(0, Math.min(items.length - 1, Math.round(w.scrollTop / step())));
-      if (i !== at) { mark(i); commitWheel(w.id.slice(2), +items[i].dataset.v); }
-    }, 160); }, { passive: true });
-    w.addEventListener('click', e => {
-      const b = e.target.closest('.whi'); if (!b) return;
-      const i = items.indexOf(b); mark(i); goTo(i, true); commitWheel(w.id.slice(2), +b.dataset.v);
-    });
-    w.addEventListener('keydown', e => {
-      const k = e.key; let i = at;
-      if (k === 'ArrowDown') i = Math.min(items.length - 1, at + 1);
-      else if (k === 'ArrowUp') i = Math.max(0, at - 1);
-      else if (k === 'PageDown') i = Math.min(items.length - 1, at + 5);
-      else if (k === 'PageUp') i = Math.max(0, at - 5);
-      else if (k === 'Home') i = 0;
-      else if (k === 'End') i = items.length - 1;
-      else return;
-      e.preventDefault(); mark(i); goTo(i, true); commitWheel(w.id.slice(2), +items[i].dataset.v);
-    });
-  });
-}
+function initWheels() { DateWheel.mount(document, commitWheel); }   /* السلوك من المكوّن المشترك */
 
 /* زرار واحد لضبط الكتابة + لوحته */
 const zoomPct = () => AR(Math.round((+st.get('kat-z', '1')) * 100)) + '٪';

@@ -222,19 +222,6 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .footbox p{margin:0 0 8px}
 .footbox p:last-child{margin:0}
 
-/* ===== بكرات التاريخ: كل رقم يُغيَّر بالسحب لا بالكتابة ===== */
-.fields{display:flex;gap:8px;align-items:flex-start}
-.whf{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-.whl{font-family:var(--head);font-size:calc(12.5px*var(--z));color:var(--ink2);font-weight:600;text-align:center;line-height:1.4}
-.whw{position:relative;width:100%}
-.wh{position:relative;width:100%;height:calc(138px*var(--z));overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border:1.5px solid var(--line);border-radius:14px;background:var(--bg)}
-.wh::-webkit-scrollbar{display:none}
-.whs{height:calc(46px*var(--z))}
-.whi{display:flex;width:100%;height:calc(46px*var(--z));align-items:center;justify-content:center;border:0;background:none;padding:0 4px;font-family:var(--head);font-weight:700;font-size:calc(16px*var(--z));color:var(--ink2);scroll-snap-align:center;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.whi[aria-selected=true]{color:var(--ink)}
-.band{position:absolute;inset-inline:3px;top:calc(46px*var(--z));height:calc(46px*var(--z));border-top:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);border-radius:8px;background:rgba(169,123,34,.09);pointer-events:none}
-:root[data-theme=dark] .band{background:rgba(229,189,106,.12)}
-@media(max-width:359px){.whi{font-size:calc(14px*var(--z))}}
 
 /* ===== عظات: مربع تفاعلي مرتفع تحت القراءات، يفتح عشرين بطاقة، وكل عظة تفتح سبعة عناصر ===== */
 .sermbtn{display:flex;width:100%;align-items:center;gap:10px;text-align:start;border:1.5px solid var(--line);background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 16px;margin:12px 0 0;min-height:56px;transition:box-shadow .2s,transform .2s var(--ease)}
@@ -335,8 +322,6 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 a,button,.card,.chip,.rd>button,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 a,button,.homelink,.chip,.card,.rd>button{min-height:44px}
 a:active,button:active,.chip:active,.card:active,.rd>button:active,[role=button]:active{transform:scale(.97);filter:brightness(.94)}
-.wh,.wh .whi{touch-action:auto}
-.wh .whi:active{transform:none;filter:none;min-height:0}
 
 /* شريط علوي أرشق على الموبايل الصغير */
 @media(max-width:430px){.top .row{gap:6px}.top .row .tbtn{min-width:38px;height:38px;font-size:14px;border-radius:12px}.logo{font-size:15px}}
@@ -525,13 +510,6 @@ html[data-theme=dark] .daterow .chg,html.dark .daterow .chg{background:#241d17;b
 /* أزرار الأقسام: نصف عرض الشاشة وفي الوسط، وبلا البار الجانبي */
 .sec.reading>.sech{width:50%;margin-inline:auto;margin-bottom:8px}
 .sec.reading .sech .sh::before{display:none}
-/* البكرات: بلا إطار مربع، أرشق، وتلاشي عند الطرفين */
-:root{--whr:32px;--whh:112px}
-.wh{height:calc(var(--whh)*var(--z));border:0;border-radius:0;background:transparent;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.35) 0,#000 26%,#000 74%,rgba(0,0,0,.35) 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,.35) 0,#000 26%,#000 74%,rgba(0,0,0,.35) 100%)}
-.whs{height:calc((var(--whh) - var(--whr))/2*var(--z))}
-.whi{height:calc(var(--whr)*var(--z));font-size:calc(15px*var(--z))}
-.band{inset-inline:2px;top:calc((var(--whh) - var(--whr))/2*var(--z));height:calc(var(--whr)*var(--z));border:0;border-radius:12px;background:rgba(176,141,63,.16)}
-:root[data-theme=dark] .band{background:rgba(217,179,106,.18)}
 
 /* ===== تعديلات أبونا ٧ ديسمبر: اسم اليوم تحت «القطمارس اليومي»، وأزرار الهيدر على نفس سطره ===== */
 header.top .row.nav{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;width:100%!important;gap:10px!important;margin-top:8px!important}
@@ -570,14 +548,6 @@ html[data-theme=dark] .sermbtn:not(.reflbtn) .chev,html.dark .sermbtn:not(.reflb
 /* ===== تصليحات ٧ ديسمبر (٢): البكرة تدفع المحتوى، صفوف البكرة على خط واحد، وزر اليوم بمقاس ثابت ===== */
 /* (١) البكرة تحت الشريط بدل ما تقطع «صوم الميلاد» */
 .picker:not(.closed){margin-top:14px!important}
-/* (٢) صف البكرة والباندا بنفس الارتفاع، والصفوف التلاتة على خط واحد */
-:root{--whr:44px;--whh:112px}
-.wh{height:calc(var(--whh)*var(--z))!important;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.22) 0,#000 24%,#000 76%,rgba(0,0,0,.22) 100%)!important;mask-image:linear-gradient(180deg,rgba(0,0,0,.22) 0,#000 24%,#000 76%,rgba(0,0,0,.22) 100%)!important}
-.whs{height:calc((var(--whh) - var(--whr))/2*var(--z))!important}
-.whi{height:calc(var(--whr)*var(--z))!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
-.band{top:calc((var(--whh) - var(--whr))/2*var(--z))!important;height:calc(var(--whr)*var(--z))!important;border-radius:14px!important}
-/* الأرقام في بكرة اليوم والسنة كانت طالعة أعلى من كلمة الشهر: ننزّلها تبقى على نفس الخط */
-#w-gd .whi,#w-gy .whi{transform:translateY(calc(4px*var(--z)))}
 /* (٣) زر اسم اليوم: مقاس ثابت مهما طال الاسم، ومكانه ما يتغيّرش */
 .daybtn{width:min(calc(var(--dayw,250px)*var(--z)),calc(100vw - 40px))!important;justify-content:center!important}
 .daybtn .dn{flex:0 1 auto;min-width:0}
@@ -616,13 +586,6 @@ header.top .wrap::after{margin:3px 0 0!important}
 .picker{padding:7px 10px!important}
 .picker .seg{margin-bottom:6px!important;padding:2px!important}
 .picker .seg button{padding:3px 4px!important;font-size:calc(12.5px*var(--z))!important;line-height:1.3!important}
-.picker .fields{gap:6px!important}
-.picker .whf{gap:2px!important}
-.picker .whl{font-size:calc(10.5px*var(--z))!important;line-height:1.1!important}
-.picker .wh{height:calc(var(--whh)*var(--z))!important}
-.picker .whi{height:calc(var(--whr)*var(--z))!important;font-size:calc(14px*var(--z))!important}
-.picker .whs{height:calc((var(--whh) - var(--whr))/2*var(--z))!important}
-.picker .band{top:calc((var(--whh) - var(--whr))/2*var(--z))!important;height:calc(var(--whr)*var(--z))!important;border-radius:10px!important}
 .picker .nav{margin-top:6px!important;gap:6px!important}
 .picker .nav button{height:30px!important;font-size:calc(12.5px*var(--z))!important;border-radius:999px!important}
 .picker .seg button,.picker .nav button{min-height:0!important}
@@ -694,30 +657,12 @@ body::before,body::after{border:0!important}
 .totop{inset-inline-start:auto!important;inset-inline-end:10px!important;width:36px!important;min-width:36px!important;height:44px!important;padding:0!important;border-radius:14px!important}
 .totop .ttl{display:none!important}
 @media(min-width:700px){.totop{inset-inline-end:12px!important}}
-/* ===== عجلات التاريخ في تأملات: نفس مكوّن صياغة (٥٠px · رقم ١٨px · سناب) ===== */
-:root{--whr:20px;--whh:50px}
-.picker .wh{height:calc(var(--whh)*var(--z))!important;border:1px solid #dcc9a2!important;border-radius:9px!important;background:#fffdf8!important;-webkit-mask-image:none!important;mask-image:none!important}
-.picker .whi{height:calc(var(--whr)*var(--z))!important;font-size:calc(18px*var(--z))!important;line-height:1!important;font-weight:500!important;color:#9a8f80!important;opacity:.55!important}
-.picker .whi[aria-selected="true"]{color:#7c2233!important;opacity:1!important;font-weight:700!important}
-.picker .whs{height:calc((var(--whh) - var(--whr))/2*var(--z))!important}
-.picker .band{display:none!important}
-:root[data-theme=dark] .picker .wh{background:#241d17!important;border-color:#3a2f24!important}
-:root[data-theme=dark] .picker .whi{color:#efe7da!important}
-:root[data-theme=dark] .picker .whi[aria-selected="true"]{color:#e6bf5e!important}
-
-/* ===== عرض خانات التاريخ بنسب صياغة: رقم اليوم ٢٩ · الشهر ٢٩ · السنة ٤٠ (من ٩٨) ===== */
-.picker .fields .whf:nth-child(1){flex:29 1 0%}
-.picker .fields .whf:nth-child(2){flex:29 1 0%}
-.picker .fields .whf:nth-child(3){flex:40 1 0%}
-.picker .whi{padding:0 2px!important}
 
 /* ===== خانة اسم اليوم (الأربعاء): ٧٠٪ بالحرف من عرضها القديم، والنص في النص ===== */
 .hbar .daybtn{width:min(calc(var(--dayw,250px)*var(--z)*0.7),calc((100vw - 40px)*0.7))!important;padding:7px 16px!important;gap:7px!important}
 
 /* ===== تكبير كتابة خانات التاريخ وخانة اسم اليوم ٢٠٪ (والصف والنافذة ٢٠٪ معاها عشان مفيش قطع) ===== */
-.picker .whi{font-size:calc(21.6px*var(--z))!important}
 .hbar .daybtn{font-size:calc(20.4px*var(--z))!important}
-.picker{--whr:24px;--whh:60px}
 
 /* ===== مراجعة الواجهة (٩ ديسمبر ٢٠٢٦): مقاسات اللمس + رجوع للفهرس ===== */
 header.top .tbtn.thm{width:44px!important;min-width:44px!important;height:44px!important}
@@ -739,9 +684,6 @@ html[data-theme=dark] .kindex,html.dark .kindex{background:#241d17;border-color:
 :root[data-theme=dark] .kbtn{box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .kbtn:active{transform:translateY(1px)}
 
-/* ===== عجلة التاريخ: الصف ٤٤ ويتكبّر مع حجم الخط ===== */
-.picker{--whr:44px;--whh:132px}
-.picker .whi{font-size:calc(17px*var(--z))!important}
 
 /* ===== لوحة «المزيد» من زر ☰ في صف الأدوات (بدل الزرار العائم) ===== */
 .zpan a.zbtn{text-decoration:none}
@@ -754,12 +696,5 @@ html #app .tplhead>.hdl>.chg{height:44px!important;min-height:44px!important;wid
 .picker{padding:5px 9px 6px!important;border-radius:18px!important}
 .picker .seg{height:46px!important;padding:2px!important;margin-bottom:6px!important}
 .picker .seg button{height:42px!important;font-size:calc(11.5px*var(--z))!important;padding:0 2px!important;line-height:1.15!important}
-.picker .whf{gap:3px!important}
-.picker .whl{font-size:calc(11px*var(--z))!important;line-height:1.25!important}
-.picker{--whr:34px!important;--whh:102px!important}
-.picker .wh{height:calc(102px*var(--z))!important}
-.picker .whs{height:calc(34px*var(--z))!important}
-.picker .whi{height:calc(34px*var(--z))!important;font-size:calc(16px*var(--z))!important}
-.picker .band{top:calc(34px*var(--z))!important;height:calc(34px*var(--z))!important}
 .picker .nav{margin-top:6px!important}
 .picker .nav button{height:44px!important;font-size:calc(12px*var(--z))!important}
