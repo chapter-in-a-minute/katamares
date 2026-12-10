@@ -122,7 +122,7 @@ function commitWheel(kind, v) {
 function initWheels() { DateWheel.mount(document, commitWheel); }   /* السلوك من المكوّن المشترك */
 
 /* زرار واحد لضبط الكتابة + لوحته */
-const zoomPct = () => AR(Math.round((+st.get('kat-z', '1')) * 100)) + '٪';
+const zoomPct = () => Math.round((+st.get('kat-z', '1')) * 100) + '%';
 function syncZval() { const v = document.getElementById('zval'); if (v) v.textContent = zoomPct(); const w = document.getElementById('zp2'); if (w) w.textContent = zoomPct(); }
 function closeAap() { const p = document.getElementById('aap'); if (p) p.classList.remove('on'); document.documentElement.style.overflow = ''; }
 function openAap() {
@@ -161,7 +161,6 @@ function toolStrip() {
     + `<button class="kbtn" type="button" data-z="-5" aria-label="تصغير الخط">أ−</button>`
     + `<button class="kbtn kz" type="button" id="zp2" data-z="0" aria-label="إعادة الحجم الأصلي">${zoomPct()}</button>`
     + `<button class="kbtn" type="button" data-z="5" aria-label="تكبير الخط">أ+</button>`
-    + `<button class="kbtn" type="button" data-th aria-label="الوضع الليلي">◐</button>`
     + `</div>`;
 }
 
@@ -178,7 +177,7 @@ function render() {
   const chgLabel = pkOpen ? 'إخفاء التاريخ' : 'تغيير التاريخ';
   let h = `<header class="top"><div class="wrap">
     <div class="tplhead">
-      <button class="tbtn thm" id="th" aria-label="الوضع الليلي">◐</button>
+      <button class="tbtn thm" id="th" type="button" aria-label="الوضع الليلي" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.8 6.8 0 0 0 9.7 9.7Z"/></svg></button>
       ${AT_ROOT ? `<span class="bk" aria-hidden="true" style="pointer-events:none"><img src="${ICON}" alt="" width="84" height="84"></span>` : `<a class="bk" href="${HOME}" aria-label="رجوع"><img src="${ICON}" alt="" width="84" height="84"><span class="bl">رجوع</span></a>`}
     </div>
   </div></header>
