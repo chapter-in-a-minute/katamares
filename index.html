@@ -123,12 +123,12 @@ html[data-theme="dark"] #app .tplhead>.hdl>.chg,html.dark #app .tplhead>.hdl>.ch
 html[data-theme="dark"] #app .tplhead>.hdl>.daybar .daybtn,html.dark #app .tplhead>.hdl>.daybar .daybtn{box-shadow:0 5px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3)!important}
 html[data-theme="dark"] #app .tplhead>.bk .bl,html.dark #app .tplhead>.bk .bl{box-shadow:0 3px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7)!important}
 /* كروت يومية: لمسة واحدة موحدة (تدرّج خفيف + ظل ناعم + حد ذهبي) وإيقاع فراغات ثابت: ١٢px جوه المجموعة، ٢٤px بين المجموعات */
-#app .tiles{gap:12px!important}
-#app section.reading{margin-top:24px!important}
-#app .secb{margin-top:12px!important}
-#app .sermbtn{margin-top:12px!important}
-#app .sermbtn:first-of-type{margin-top:24px!important}
-#app .footbtn{margin-top:24px!important}
+#app .tiles{gap:10px!important}
+#app section.reading{margin-top:12px!important}
+#app .secb{margin-top:10px!important}
+#app .sermbtn{margin-top:0!important}
+#app .sermbtn:first-of-type{margin-top:0!important}
+#app .footbtn{margin-top:12px!important}
 #app .sech,#app .sermbtn,#app .footbtn{min-height:50px!important;border-width:1.5px!important;background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 58%)!important;box-shadow:0 4px 12px rgba(90,60,30,.16),inset 0 1px 0 rgba(255,255,255,.45)!important}
 #app .tiles .rd>button,#app .sermcard{min-height:64px!important;padding:10px 14px!important;border-width:1.5px!important;background-image:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0) 62%),linear-gradient(0deg,rgba(176,141,63,.07),rgba(176,141,63,0) 45%)!important;box-shadow:0 6px 16px rgba(90,60,30,.14),inset 0 1px 0 rgba(255,255,255,.9)!important}
 #app .tiles .rd[style*="span 2"]>button{min-height:78px!important;padding:8px 8px!important}
@@ -140,6 +140,18 @@ html[data-theme="dark"] #app .tiles .rd>button,html[data-theme="dark"] #app .ser
 html.lite body #app .tplhead>.bk .bl,html.lite body header.top .bk .bl{display:none!important}
 html.lite body header.top .bk{pointer-events:none}
 </style>
+<style id="sermrow">
+/* «عظات» و«تأمل» جنب بعض في سطر واحد (١٠ ديسمبر)، والصناديق تفتح تحتهم بالعرض الكامل */
+.sermrow{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;align-items:start;margin-top:12px}
+#app .sermrow>.sermbtn{width:100%!important;margin:0!important}
+#app .sermrow>.sermbtn:not(.reflbtn){grid-column:1;grid-row:1}
+#app .sermrow>.sermbtn.reflbtn{grid-column:2;grid-row:1}
+#app .sermrow>.sermbox{grid-column:1/-1;grid-row:2}
+#app .sermrow>.sermbox.reflbox{grid-row:3}
+/* لو «تأمل» مش موجود (يوم من غير نقاط تأمل): «عظات» ترجع نص العرض في النص زي الأول */
+.sermrow:not(:has(.reflbtn)){grid-template-columns:1fr}
+#app .sermrow:not(:has(.reflbtn))>.sermbtn:not(.reflbtn){grid-column:1/-1;width:50%!important;justify-self:center}
+</style>
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
@@ -148,7 +160,7 @@ html.lite body header.top .bk{pointer-events:none}
 <script src="coptic.js"></script>
 <script src="seasons.js"></script>
 <script src="app.js" defer></script>
-<style>.appcredit{padding:20px 18px 30px;text-align:center}.appcredit p{color:#6b5d4d;font-size:.7rem;opacity:.85;line-height:1.7;margin:0}html[data-theme="dark"] .appcredit p{color:#b3a693}</style><footer class="appcredit"><p>تم تصميم وتطوير هذا التطبيق تحت إشراف <span class="credit-name">القس تاوضروس ربيع ويصا</span> وهدفه مساعدة الكاهن والخادم في خدمتهم · <a href="/privacy/" style="color:inherit;text-decoration:underline;text-underline-offset:2px">الخصوصية</a></p></footer>
+<style>.appcredit{padding:10px 18px 14px;text-align:center}.appcredit p{color:#6b5d4d;font-size:.7rem;opacity:.85;line-height:1.7;margin:0}html[data-theme="dark"] .appcredit p{color:#b3a693}</style><footer class="appcredit"><p>تم تصميم وتطوير هذا التطبيق تحت إشراف <span class="credit-name">القس تاوضروس ربيع ويصا</span> وهدفه مساعدة الكاهن والخادم في خدمتهم · <a href="/privacy/" style="color:inherit;text-decoration:underline;text-underline-offset:2px">الخصوصية</a></p></footer>
 <script src="appbar.js" defer></script>
 <script src="/boot-guard.js" defer></script>
 <script src="/update-pill.js" defer></script>
