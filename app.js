@@ -470,6 +470,10 @@ function katAutoSerm() {
   if (!(/^4g$/.test(cn.effectiveType || '') && (+cn.downlink || 0) >= 10)) return;
   setTimeout(() => smDownloadAll(), 4000);
 }
+function sermSource(s, className) {
+  const src = s.src;
+  return typeof src === 'string' && src.trim() ? `<span class="${className}">${esc(src)}</span>` : '';
+}
 function sermBlock(g) {
   const d0 = daySerm(g);
   const d = d0 ? Object.assign({}, d0, { sermons: SLIM ? d0.sermons.slice(0, SLIM) : d0.sermons }) : null;
@@ -494,14 +498,14 @@ function sermBlock(g) {
     }
   } else {
     h += `<div class="sermgrid">` + d.sermons.map((s, i) =>
-      `<button class="sermcard${s.items ? ' full' : ''}" data-i="${i}"><span class="sn">${AR(i + 1)}</span><span class="st">${esc(s.t)}</span><span class="ss">${esc(s.src)}</span></button>`
+      `<button class="sermcard${s.items ? ' full' : ''}" data-i="${i}"><span class="sn">${AR(i + 1)}</span><span class="st">${esc(s.t)}</span>${sermSource(s, 'ss')}</button>`
     ).join('') + `</div><div class="sermpanel" hidden></div>`;
     if (d.note) h += `<p class="sermnote">${esc(d.note)}</p>`;
   }
   return h + `</div>`;
 }
 function fillSerm(panel, s) {
-  let h = `<div class="sermhead"><span class="ssrc">${esc(s.src)}</span><button class="sermclose" aria-label="إغلاق">✕</button></div>
+  let h = `<div class="sermhead">${sermSource(s, 'ssrc')}<button class="sermclose" aria-label="إغلاق">✕</button></div>
     <h3 class="sermt">${esc(s.t)}</h3><p class="sermm">${esc(s.m)}</p>`;
   if (s.items && s.items.length) {
     h += `<div class="sermitems">` + s.items.map((it, i) =>
