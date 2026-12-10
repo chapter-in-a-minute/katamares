@@ -366,16 +366,16 @@ a:active,button:active,.chip:active,.card:active,.rd>button:active,[role=button]
 .aap-x .xi{font-size:17px;line-height:1}
 @media(min-width:601px){.aap{display:none}}
 
-/* SERM-WINE: sermons button = gold text on filled wine, no side marker (owner request) */
-.sermbtn:not(.reflbtn){background:#7c2233;border-color:#7c2233}
-.sermbtn:not(.reflbtn):active{background:#7c2233;filter:brightness(.92)}
-.sermbtn:not(.reflbtn) .sh{color:#f0d491;font-weight:800}
+/* SERM-SECHTONE (١٠ ديسمبر): زرار «عظات» بنفس لون أزرار الأقسام (القداس/باكر/العشية) وبدرجة أغمق بسيطة فقط */
+.sermbtn:not(.reflbtn){background:#ebdcc0;border-color:#b08d3f}
+.sermbtn:not(.reflbtn):active{background:#e2d0ae;filter:none}
+.sermbtn:not(.reflbtn) .sh{color:#7c2233;font-weight:800}
 .sermbtn:not(.reflbtn) .sh::before{display:none}
-.sermbtn:not(.reflbtn) .mtxt{color:#f0d491}
-.sermbtn:not(.reflbtn) .chev{color:#f0d491}
-[data-theme=dark] .sermbtn:not(.reflbtn){background:#7c2233;border-color:#7c2233}
-[data-theme=dark] .sermbtn:not(.reflbtn) .sh{color:#ecc875}
-[data-theme=dark] .sermbtn:not(.reflbtn) .mtxt,[data-theme=dark] .sermbtn:not(.reflbtn) .chev{color:#ecc875}
+.sermbtn:not(.reflbtn) .mtxt{color:#7c2233}
+.sermbtn:not(.reflbtn) .chev{color:#7c2233}
+[data-theme=dark] .sermbtn:not(.reflbtn){background:#282017;border-color:#d9b36a}
+[data-theme=dark] .sermbtn:not(.reflbtn) .sh{color:#efe7da}
+[data-theme=dark] .sermbtn:not(.reflbtn) .mtxt,[data-theme=dark] .sermbtn:not(.reflbtn) .chev{color:#d9b36a}
 
 /* ================= block — الجزء العلوي بنفس تنسيق «نساء الكتاب» =================
    اسم القسم في النص · «› رجوع» حبّة في أعلى اليمين · البيت والوضع الليلي دواير في الشمال
@@ -551,10 +551,10 @@ html[data-theme=dark] header.top .row.nav .hsub,html.dark header.top .row.nav .h
 .sech .sh::before,.sermbtn .sh::before{display:none!important}
 .sech .chev,.sermbtn .chev,.footbtn .chev{color:#7c2233!important;opacity:.75!important;font-size:11px!important;transition:transform .25s}
 .sech .sc{color:#8a6a1f!important;font-size:calc(12.5px*var(--z))!important}
-/* عظات: نفس الشكل والحدود والحجم والخط، بلونها العنابي المميز */
-.sermbtn:not(.reflbtn){background:#7c2233!important;border-color:#b08d3f!important}
-.sermbtn:not(.reflbtn) .sh,.sermbtn:not(.reflbtn) .chev{color:#f0d491!important}
-.sermbtn:not(.reflbtn):active{background:#7c2233!important;filter:brightness(.94)!important}
+/* عظات: نفس الشكل والحدود والحجم والخط بتاع أزرار الأقسام، وبدرجة أغمق بسيطة في الخلفية بس */
+.sermbtn:not(.reflbtn){background:#ebdcc0!important;border-color:#b08d3f!important}
+.sermbtn:not(.reflbtn) .sh,.sermbtn:not(.reflbtn) .chev{color:#7c2233!important}
+.sermbtn:not(.reflbtn):active{background:#e2d0ae!important;filter:none!important}
 /* عن التطبيق ومصادره: كبسولة في الوسط بدل الإطار المتقطع */
 .footbtn{display:flex!important;width:fit-content!important;margin:26px auto 34px!important}
 .footbtn .fl{flex:0 0 auto!important;text-align:center!important}
@@ -563,8 +563,9 @@ html[data-theme=dark] .sech,html.dark .sech,html[data-theme=dark] .sermbtn,html.
 html[data-theme=dark] .sech .sh,html.dark .sech .sh,html[data-theme=dark] .sermbtn .sh,html.dark .sermbtn .sh,html[data-theme=dark] .footbtn .fl,html.dark .footbtn .fl{color:#efe7da!important}
 html[data-theme=dark] .sech .chev,html.dark .sech .chev,html[data-theme=dark] .sermbtn .chev,html.dark .sermbtn .chev,html[data-theme=dark] .footbtn .chev,html.dark .footbtn .chev{color:#d9b36a!important}
 html[data-theme=dark] .sech .sc,html.dark .sech .sc{color:#d9b36a!important}
-html[data-theme=dark] .sermbtn:not(.reflbtn),html.dark .sermbtn:not(.reflbtn){background:#7c2233!important}
-html[data-theme=dark] .sermbtn:not(.reflbtn) .sh,html.dark .sermbtn:not(.reflbtn) .sh,html[data-theme=dark] .sermbtn:not(.reflbtn) .chev,html.dark .sermbtn:not(.reflbtn) .chev{color:#ecc875!important}
+html[data-theme=dark] .sermbtn:not(.reflbtn),html.dark .sermbtn:not(.reflbtn){background:#282017!important;border-color:#d9b36a!important}
+html[data-theme=dark] .sermbtn:not(.reflbtn) .sh,html.dark .sermbtn:not(.reflbtn) .sh{color:#efe7da!important}
+html[data-theme=dark] .sermbtn:not(.reflbtn) .chev,html.dark .sermbtn:not(.reflbtn) .chev{color:#d9b36a!important}
 
 /* ===== تصليحات ٧ ديسمبر (٢): البكرة تدفع المحتوى، صفوف البكرة على خط واحد، وزر اليوم بمقاس ثابت ===== */
 /* (١) البكرة تحت الشريط بدل ما تقطع «صوم الميلاد» */
