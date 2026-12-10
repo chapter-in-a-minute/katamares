@@ -188,7 +188,7 @@ function render() {
   <section class="hero"><div class="wrap col">
     <div class="daterow">
       <div class="cd"><b>${String(c.d)} ${C.MONTHS[c.m - 1]}</b><span>${String(c.y)} ق</span></div>
-      <div class="gd"><b>${String(g.d)} ${GM[g.m - 1]} ${String(g.y)} م</b></div>
+      <div class="gd"><b>${String(g.d)} ${GM[g.m - 1]}</b><span>${String(g.y)} م</span></div>
       <button class="chg" id="chg" type="button" aria-expanded="${pkOpen}" aria-controls="pk">${chgLabel}</button>
     </div>
     <div class="tags">${extraPill ? `<span class="pill">${esc(extraPill)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}</div>
@@ -198,12 +198,12 @@ function render() {
   <div class="picker${pkOpen ? '' : ' closed'}" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
   if (mode === 'g') {
     const nd = new Date(g.y, g.m, 0).getDate();
-    h += `<div class="fields">${wheelHTML('gd', 'اليوم', range(1, nd), g.d, String)}${wheelHTML('gm', 'الشهر', range(1, 12), g.m, i => GM[i - 1])}${wheelHTML('gy', 'السنة', range(MIN, MAX), g.y, String)}</div>`;
+    h += `<div class="fields dw">${wheelHTML('gd', 'اليوم', range(1, nd), g.d, String)}${wheelHTML('gm', 'الشهر', range(1, 12), g.m, i => GM[i - 1])}${wheelHTML('gy', 'السنة', range(MIN, MAX), g.y, String)}</div>`;
   } else {
     const ml = C.monthLength(c.y, c.m);
-    h += `<div class="fields">${wheelHTML('cd', 'اليوم', range(1, ml), c.d, String)}${wheelHTML('cm', 'الشهر', range(1, 13), c.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}${wheelHTML('cy', 'السنة القبطية', range(CY0, CY1), c.y, String)}</div>`;
+    h += `<div class="fields dw">${wheelHTML('cd', 'اليوم', range(1, ml), c.d, String)}${wheelHTML('cm', 'الشهر', range(1, 13), c.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}${wheelHTML('cy', 'السنة القبطية', range(CY0, CY1), c.y, String)}</div>`;
   }
-  h += `<div class="nav"><button id="prev">السابق</button><button class="main" id="tod">اليوم</button><button id="next">التالي</button></div></div>`;
+  h += `<div class="pkfoot"><button class="pktoday" id="tod" type="button">اليوم</button></div></div>`;
   if (!has) {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${AR(MIN)} إلى ${AR(MAX)} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
   } else {
@@ -701,7 +701,10 @@ function bind() {
   const hm = $('#hm'); if (hm) hm.onclick = () => setFromG(today());
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
   const shift = k => { const n = C.gToDay(cur.y, cur.m, cur.d) + k; const g = C.dayToG(n); setFromG({ y: g.y, m: g.m, d: g.d }); };
-  $('#prev').onclick = () => shift(-1); $('#next').onclick = () => shift(1); $('#tod').onclick = () => setFromG(today());
+  const bPrev = $('#prev'), bNext = $('#next'), bTod = $('#tod');
+  if (bPrev) bPrev.onclick = () => shift(-1);
+  if (bNext) bNext.onclick = () => shift(1);
+  if (bTod) bTod.onclick = () => setFromG(today());
   initWheels();
   if (pkOpen) { requestAnimationFrame(realignWheels); setTimeout(realignWheels, 120); setTimeout(realignWheels, 320); }
   const chg = $('#chg'), dayb = $('#daybtn'), pk = $('#pk');
