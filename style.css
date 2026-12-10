@@ -742,3 +742,24 @@ html[data-theme=dark] .kindex,html.dark .kindex{background:#241d17;border-color:
 /* ===== عجلة التاريخ: الصف ٤٤ ويتكبّر مع حجم الخط ===== */
 .picker{--whr:44px;--whh:132px}
 .picker .whi{font-size:calc(17px*var(--z))!important}
+
+/* ===== لوحة «المزيد» من زر ☰ في صف الأدوات (بدل الزرار العائم) ===== */
+.zpan a.zbtn{text-decoration:none}
+
+/* ===== تصغير: زرارَي الهيدر (اليوم + إخفاء التاريخ) وكارت إدخال التاريخ (طلب أبونا ١٠ ديسمبر) ===== */
+html #app .tplhead>.hdl{width:104px!important;gap:8px!important}
+html #app .tplhead>.hdl>.daybar{width:104px!important;height:44px!important}
+html #app .tplhead>.hdl>.daybar .daybtn{height:44px!important;min-height:44px!important;font-size:calc(15.5px*var(--z,1))!important;padding:4px 10px!important}
+html #app .tplhead>.hdl>.chg{height:44px!important;min-height:44px!important;width:100%!important;font-size:calc(12px*var(--z,1))!important;padding:2px 8px!important}
+.picker{padding:5px 9px 6px!important;border-radius:18px!important}
+.picker .seg{height:46px!important;padding:2px!important;margin-bottom:6px!important}
+.picker .seg button{height:42px!important;font-size:calc(11.5px*var(--z))!important;padding:0 2px!important;line-height:1.15!important}
+.picker .whf{gap:3px!important}
+.picker .whl{font-size:calc(11px*var(--z))!important;line-height:1.25!important}
+.picker{--whr:34px!important;--whh:102px!important}
+.picker .wh{height:calc(102px*var(--z))!important}
+.picker .whs{height:calc(34px*var(--z))!important}
+.picker .whi{height:calc(34px*var(--z))!important;font-size:calc(16px*var(--z))!important}
+.picker .band{top:calc(34px*var(--z))!important;height:calc(34px*var(--z))!important}
+.picker .nav{margin-top:6px!important}
+.picker .nav button{height:44px!important;font-size:calc(12px*var(--z))!important}
