@@ -720,3 +720,24 @@ html[data-theme=dark] header.top .tplhead h1 small,html.dark header.top .tplhead
 /* الفاصل بين التاريخين يفضل في نص السطر بينهم (مش يطير فوق) */
 .daterow .gd{position:relative}
 .daterow .gd::before{position:absolute!important;right:calc(100% + 9px)!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;line-height:1!important}
+
+/* ===== ١١ ديسمبر (طلب أبونا: «ظبط مقاس الأزرار في الهيدر») =====
+   الأربعة اللي في الهيدر (اسم اليوم، إخفاء/تغيير التاريخ، الوضع الليلي، رجوع) كلهم على ٤٤px،
+   وعمود الشمال بقى ١١٢px بدل ١٠٤ عشان «الأحد الخامس» ما يتقصّش، والفراغ بين الصفين ١٠px
+   فـ«إخفاء التاريخ» بقى على نفس سطر «رجوع» بالظبط (قبلها كان فرق ٢px).
+   خط الهيدر بيكبر مع تكبير النص لحد ١.١ بس، عشان الليبل ما يتقطعش في أي مقاس. */
+html #app .tplhead>.hdl{width:112px!important;gap:10px!important}
+html #app .tplhead>.hdl>.daybar{width:112px!important;height:44px!important}
+html #app .tplhead>.hdl>.daybar .daybtn{width:100%!important;min-width:0!important;height:44px!important;min-height:44px!important;
+  font-size:calc(15px*min(var(--z,1),1.1))!important;padding:4px 8px!important;gap:6px!important}
+html #app .tplhead>.hdl>.daybar .daybtn .dchev{font-size:10px!important}
+html #app .tplhead>.hdl>.chg{width:100%!important;height:44px!important;min-height:44px!important;
+  font-size:calc(13.5px*min(var(--z,1),1.1))!important;padding:2px 6px!important}
+/* شاشات ضيقة (٣٢٠px زي آيباد في وضع التقسيم): عمود أضيق وأيقونة أصغر شوية عشان ما يتداسوش */
+@media(max-width:359px){
+  html #app .tplhead .bk img{width:72px!important;height:72px!important;border-radius:20px!important}
+  html #app .tplhead>.hdl{width:96px!important}
+  html #app .tplhead>.hdl>.daybar{width:96px!important}
+  html #app .tplhead>.hdl>.daybar .daybtn{font-size:calc(13px*min(var(--z,1),1.1))!important;padding:4px 6px!important;gap:4px!important}
+  html #app .tplhead>.hdl>.chg{font-size:calc(12px*min(var(--z,1),1.1))!important;padding:2px 4px!important}
+}
