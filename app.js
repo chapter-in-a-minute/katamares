@@ -1,8 +1,8 @@
 (() => {
 'use strict';
-const HOME = /^\/aerf2\//.test(location.pathname) ? '/aerf2/' : ('/' + (location.pathname.split('/')[1] || '') + '/');
-const HUB = HOME === '/aerf2/' ? 'رجوع' : 'personal';
-const INDEX = /^\/aerf2\//.test(location.pathname) ? '/aerf2/' : '/';   // فهرس التطبيقات
+const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
+const HUB = 'بيت أبويا';
+const INDEX = '/';   // فهرس التطبيقات
 const AT_ROOT = HOME === location.pathname;
 
 const C = Copt, S = Seasons;
