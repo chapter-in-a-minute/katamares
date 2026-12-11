@@ -290,5 +290,29 @@ body:has(#up-pill.on) #app{padding-bottom:0!important}
   #app .tplhead>.hdl>.chg{width:124px!important;flex:none!important}
 }
 </style>
+<script id="hdr-rows-js">
+/* ترتيب صف الهيدر على الموبايل: زر الوضع شمال · الأيقونة نص · «رجوع» يمين (بيتعمل في السكربت بتاعه)،
+   وحبة اليوم + «إخفاء التاريخ» في صف تحتها. بنحط القيم inline عشان تغلب أي قاعدة تانية. */
+(function(){
+  function fix(){
+    var h=document.querySelector('.tplhead .hdl'); if(!h) return;
+    var W=document.documentElement.clientWidth||360;
+    if(W>520){ h.style.removeProperty('top'); h.style.removeProperty('left'); h.style.removeProperty('flex-direction'); h.style.removeProperty('width'); h.style.removeProperty('gap'); return; }
+    h.style.setProperty('top','66px','important');
+    h.style.setProperty('left','12px','important');
+    h.style.setProperty('width','auto','important');
+    h.style.setProperty('display','flex','important');
+    h.style.setProperty('flex-direction','row','important');
+    h.style.setProperty('align-items','center','important');
+    h.style.setProperty('gap','8px','important');
+    var d=h.querySelector('.daybar'), c=h.querySelector('.chg');
+    if(d) d.style.setProperty('width','124px','important');
+    if(c) c.style.setProperty('width','124px','important');
+  }
+  fix(); setTimeout(fix,300); setTimeout(fix,1200);
+  addEventListener('resize',fix,{passive:true});
+  try{ new MutationObserver(fix).observe(document.getElementById('app')||document.body,{childList:true,subtree:true}); }catch(e){}
+})();
+</script>
 </body>
 </html>
