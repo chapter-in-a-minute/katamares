@@ -364,5 +364,36 @@ html #app .tplhead>.bk{min-height:72px!important}
 html #app .tplhead>.bk>img{width:64px!important;height:64px!important;border-radius:18px!important}
 html #app .tplhead>.bk>.bl{top:70px!important}
 </style>
+<style id="hide-in-card">
+/* «إخفاء التاريخ» بقى أيقونة ✕ جوّه كارت التاريخ (طلب أبونا): زرار الرأس مخفي بـCSS،
+   ومفيش أي نقل في الـDOM — الزرار الجديد بينادي click() على الأصلي. */
+#app .tplhead #chg{display:none!important}
+#app .picker>.seg>#kat-hide{flex:0 0 auto!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:50%!important;font-size:0!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;position:relative;box-sizing:border-box}
+#app .picker>.seg>#kat-hide::before{content:'\2715';font-size:15px!important;line-height:1!important}
+#app .picker>.seg>#kat-hide::after{content:'';position:absolute;inset:-4px;border-radius:50%}
+</style>
+<script id="hide-in-card-js">
+/* زرار ✕ جوّه كارت التاريخ بينادي نفس وظيفة «إخفاء التاريخ» من غير ما نلمس الـDOM الأصلي */
+(function(){
+  function ensure(){
+    try{
+      var pk=document.getElementById('pk'); if(!pk) return;
+      var seg=pk.querySelector(':scope>.seg'); if(!seg) return;
+      if(document.getElementById('kat-hide')) return;
+      var b=document.createElement('button');
+      b.id='kat-hide'; b.type='button'; b.className='kat-hide';
+      b.setAttribute('aria-label','إخفاء التاريخ');
+      b.addEventListener('click',function(ev){
+        ev.preventDefault(); ev.stopPropagation();
+        var c=document.getElementById('chg'); if(c) c.click();
+      });
+      seg.insertBefore(b, seg.firstChild);
+    }catch(e){}
+  }
+  ensure();
+  setTimeout(ensure,400); setTimeout(ensure,1500);
+  setInterval(ensure,900);
+})();
+</script>
 </body>
 </html>
