@@ -196,7 +196,7 @@ function render() {
   </div></section>
   <main class="wrap col">
   ${toolStrip()}
-  <div class="picker${pkOpen ? '' : ' closed'}" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button><button class="todaychip" id="hm" type="button" aria-label="اليوم">اليوم</button></div>`;
+  <div class="picker${pkOpen ? '' : ' closed'}" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
   if (mode === 'g') {
     const nd = new Date(g.y, g.m, 0).getDate();
     h += `<div class="fields dw">${wheelHTML('gd', 'اليوم', range(1, nd), g.d, String)}${wheelHTML('gm', 'الشهر', range(1, 12), g.m, i => GM[i - 1])}${wheelHTML('gy', 'السنة', range(MIN, MAX), g.y, String)}</div>`;
@@ -703,8 +703,7 @@ function bind() {
   const kmore = document.querySelector('.ktools [data-more]'); if (kmore) kmore.onclick = () => openAap();
   const kth = document.querySelector('.ktools [data-th]'); if (kth) kth.onclick = () => { const t = $('#th'); if (t) t.click(); };
   const lh = k => { const v = Math.min(2.2, Math.max(1.1, +(+st.get('kat-lh', '1.4') + k).toFixed(2))); st.set('kat-lh', v); applyPrefs(); };
-  const hm = $('#hm'); if (hm) hm.onclick = () => setFromG(today());
-  document.querySelectorAll('.seg button').forEach(b => { if (b.id === 'hm') return; b.onclick = () => { mode = b.dataset.m; render(); }; });
+  document.querySelectorAll('.seg button').forEach(b => { b.onclick = () => { mode = b.dataset.m; render(); }; });
   const shift = k => { const n = C.gToDay(cur.y, cur.m, cur.d) + k; const g = C.dayToG(n); setFromG({ y: g.y, m: g.m, d: g.d }); };
   const bPrev = $('#prev'), bNext = $('#next');
   if (bPrev) bPrev.onclick = () => shift(-1);
