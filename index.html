@@ -175,6 +175,17 @@ html.lite body header.top .bk{pointer-events:none}
   #app .tplhead h1{margin-top:24px!important}
 }
 </style>
+<style id="hdr-rows">
+/* صف واحد للتحكم: الوضع شمال · الأيقونة نص · «رجوع» يمين، وحبة اليوم والتاريخ في صف تحتها.
+   (المسافات: ٨٢px بين الوضع والأيقونة، ١٤px بين الأيقونة و«رجوع» — كلها ≥ ٨px.) */
+@media (max-width:520px){
+  #app .tplhead>#th{left:12px!important;right:auto!important;top:14px!important}
+  #backPill{top:14px!important;right:12px!important;left:auto!important}
+  #app .tplhead>.hdl{top:66px!important;left:12px!important;width:auto!important;flex-direction:row!important;align-items:center!important;gap:8px!important}
+  #app .tplhead>.hdl>.daybar{width:124px!important;flex:none!important}
+  #app .tplhead>.hdl>.chg{width:124px!important;flex:none!important}
+}
+</style>
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
