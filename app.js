@@ -1,22 +1,6 @@
 (() => {
 'use strict';
 
-/* ===== كثافة عرض اليوم (طلب أبونا: شغل أفخم وأزرار أصغر) ===== */
-(function () {
-  const st = document.createElement('style');
-  st.id = 'density';
-  st.textContent = `
-#app .sec{margin-block:6px!important}
-#app .sech{height:36px!important;min-height:36px!important;padding:2px 14px!important;font-size:calc(15px*var(--z,1))!important;position:relative;line-height:1}
-#app .sech::after{content:'';position:absolute;inset:-4px 0;border-radius:inherit}   /* منطقة ضغط 44px بمساحة شفافة */
-#app .sech .chev{font-size:calc(12px*var(--z,1))!important}
-#app .tiles{gap:8px!important}
-#app .tiles .rd>button{min-height:52px!important;padding:8px 12px!important}
-#app .tiles .rd>button .k{font-size:calc(13px*var(--z,1))!important}
-#app .tiles .rd>button .refs span{font-size:calc(12px*var(--z,1))!important}
-`;
-  document.head.appendChild(st);
-})();
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 const HUB = 'بيت أبويا';
 const INDEX = '/';   // فهرس التطبيقات
