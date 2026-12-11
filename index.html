@@ -282,7 +282,7 @@ body:has(#up-pill.on) #app{padding-bottom:0!important}
 <style id="hdr-rows">
 /* صف واحد للتحكم: الوضع شمال · الأيقونة نص · «رجوع» يمين، وحبة اليوم والتاريخ في صف تحتها.
    (المسافات: ٨٢px بين الوضع والأيقونة، ١٤px بين الأيقونة و«رجوع» — كلها ≥ ٨px.) */
-@media (max-width:520px){
+@media (max-width:1024px){
   #app .tplhead>#th{left:12px!important;right:auto!important;top:14px!important}
   #backPill{top:14px!important;right:12px!important;left:auto!important}
   #app .tplhead>.hdl{top:66px!important;left:12px!important;width:auto!important;flex-direction:row!important;align-items:center!important;gap:8px!important}
@@ -297,7 +297,7 @@ body:has(#up-pill.on) #app{padding-bottom:0!important}
   function fix(){
     var h=document.querySelector('.tplhead .hdl'); if(!h) return;
     var W=document.documentElement.clientWidth||360;
-    if(W>520){ h.style.removeProperty('top'); h.style.removeProperty('left'); h.style.removeProperty('flex-direction'); h.style.removeProperty('width'); h.style.removeProperty('gap'); return; }
+    if(W>1024){ h.style.removeProperty('top'); h.style.removeProperty('left'); h.style.removeProperty('flex-direction'); h.style.removeProperty('width'); h.style.removeProperty('gap'); return; }
     h.style.setProperty('top','66px','important');
     h.style.setProperty('left','12px','important');
     h.style.setProperty('width','auto','important');
