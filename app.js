@@ -800,9 +800,22 @@ function warmOffline() {
   } catch (_) { }
 }
 
+/* تحميل بيانات الأيام: شبكة بمهلة ٨ ثواني، وبعدها الكاش المتخزن. الهدف إن الصفحة
+   ماتفضلش على السكلتون لو الشبكة بطيئة أو واقفة — وده اللي كان بيشغّل كارت
+   «التطبيق ما فتحش صح» عند أبونا. */
+async function bootDays() {
+  const url = DB + 'data/days.json';
+  try {
+    const r = await Promise.race([fetch(url), new Promise(res => setTimeout(() => res(null), 8000))]);
+    if (r && r.ok) return await r.json();
+  } catch (_) { }
+  try { const h = await caches.match(url, { ignoreSearch: true }); if (h) return await h.json(); } catch (_) { }
+  throw new Error('days.json unavailable');
+}
+
 async function init() {
   $('#app').innerHTML = '<div class="wrap col" style="padding-top:90px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
-  D = await (await fetch(DB + 'data/days.json')).json();
+  D = await bootDays();
   MIN = +String(D.start).slice(0, 4); MAX = +String(D.end).slice(0, 4);   // السنوات اللي فيها قراءات فعلاً، من البيانات نفسها
   { const c0 = C.gregorianToCoptic(MIN, 1, 1), c1 = C.gregorianToCoptic(MAX, 12, 31);
     if (c0) CY0 = c0.y; if (c1) CY1 = c1.y; }
