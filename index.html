@@ -325,5 +325,32 @@ body:has(#up-pill.on) #app{padding-bottom:0!important}
   try{ new MutationObserver(fix).observe(document.getElementById('app')||document.body,{childList:true,subtree:true}); }catch(e){}
 })();
 </script>
+<style id="density">
+/* كثافة العرض (قاعدة أبونا لكل التطبيقات): الزرار ٣٦px ظاهر و٤٤px منطقة لمس شفافة،
+   حشو أفقي ١٢، مسافات ٨، حشو كارت ١٢، وعناوين الأقسام سطر رفيع. */
+#app .sec{margin-top:14px!important}
+#app .sech{min-height:36px!important;height:36px!important;padding:0 12px!important;margin:0 0 8px!important;position:relative;border-radius:12px!important}
+#app .sech::after{content:'';position:absolute;inset:-4px 0;border-radius:inherit}
+#app .sech .sh{font-size:calc(15px*var(--z,1))!important;line-height:1!important;font-weight:700!important}
+#app .sech .sh::before{width:4px!important;height:16px!important;border-radius:2px!important}
+#app .sech .sc{font-size:calc(12px*var(--z,1))!important;line-height:1!important}
+#app .sech .chev{font-size:calc(12px*var(--z,1))!important}
+#app .tiles{gap:8px!important}
+#app .tiles .rd>button{min-height:72px!important;padding:10px 12px!important}
+#app .tiles .rd>button .k{font-size:calc(13px*var(--z,1))!important}
+#app .tiles .rd>button .refs span{font-size:calc(12px*var(--z,1))!important}
+#app .picker{padding:12px!important}
+#app .seg{gap:8px!important}
+#app .seg>button{min-height:36px!important;height:36px!important;padding:0 12px!important;position:relative}
+#app .seg>button::after{content:'';position:absolute;inset:-4px;border-radius:inherit}
+#app .tplhead>#th{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;position:relative}
+#app .tplhead>#th::after{content:'';position:absolute;inset:-4px;border-radius:50%}
+#backPill{height:36px!important;min-height:36px!important;max-height:36px!important;border-radius:18px!important;padding:0 12px!important;position:relative}
+#backPill::after{content:'';position:absolute;inset:-4px;border-radius:inherit}
+#app .tplhead>.hdl>.daybar .daybtn{height:36px!important;min-height:36px!important;padding:0 12px!important;position:relative}
+#app .tplhead>.hdl>.daybar .daybtn::after{content:'';position:absolute;inset:-4px;border-radius:inherit}
+#app .tplhead>.hdl>.chg{height:36px!important;min-height:36px!important;padding:0 12px!important;position:relative}
+#app .tplhead>.hdl>.chg::after{content:'';position:absolute;inset:-4px;border-radius:inherit}
+</style>
 </body>
 </html>
