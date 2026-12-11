@@ -710,6 +710,13 @@ function bind() {
   if (bPrev) bPrev.onclick = () => shift(-1);
   if (bNext) bNext.onclick = () => shift(1);
   initWheels();
+  /* البكرات مخفية لحد ما موضعها يستقر: بكرة الشهور بتبدأ من «يناير» وبتنزلق لشهر اليوم،
+     وكانت ومضة الرسم دي بتبان فوق كارت التاريخ. */
+  const whs = document.querySelectorAll('#pk .wh');
+  whs.forEach(w => { w.style.visibility = 'hidden'; });
+  const reveal = () => whs.forEach(w => { w.style.visibility = ''; });
+  requestAnimationFrame(() => { realignWheels(); requestAnimationFrame(reveal); });
+  setTimeout(reveal, 350);
   if (pkOpen) { requestAnimationFrame(realignWheels); setTimeout(realignWheels, 120); setTimeout(realignWheels, 320); }
   const chg = $('#chg'), dayb = $('#daybtn'), pk = $('#pk');
   if (pk && (chg || dayb)) {
