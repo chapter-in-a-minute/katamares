@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-1500">
+<meta name="app-build" content="kat-metabuild-1725">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -411,6 +411,37 @@ body:has(#pk.closed) #app .tplhead h1{margin-top:34px!important}
 /* التكبير العالي: الزرارين يلتفّوا تحت بعض بعرض كامل بدل ما النص يلفّ سطرين */
 #app .picker>.seg{flex-wrap:wrap!important;height:auto!important;min-height:46px!important;align-items:stretch!important}
 #app .picker>.seg>button{flex:1 1 auto!important;white-space:nowrap!important}
+</style>
+<style id="date-clear-shrink">
+/* طلب أبونا ١١ ديسمبر: النقطة اللي جنب «١١ ديسمبر» بقت زرار مسح يرجّع تاريخ النهارده،
+   والتاريخ يطلع لفوق شوية، والسنة تكبر، وبوكس التاريخ يتصغّر قد ما يقدر.
+   القبطي بياخد نفس الرفع والمقاس (التاريخ قيمة واحدة بتقويمين) — والنقطة على الميلادي بس. */
+#app .hero>.col .gd{position:relative!important;margin-top:-3px!important}
+#app .hero>.col .gd::before{content:none!important}
+#app .hero>.col .gd>.clr{position:absolute!important;top:-8px!important;right:calc(100% + 3px)!important;border-radius:50%!important;
+  box-shadow:inset 0 0 0 1.4px rgba(176,141,63,.55)!important;
+  width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;min-height:36px!important;max-height:36px!important;
+  padding:0!important;border:0!important;background:none!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  cursor:pointer!important;color:#b08d3f!important;font-family:var(--head,inherit)!important;font-weight:800!important;
+  font-size:calc(18px*var(--z,1))!important;line-height:1!important;-webkit-tap-highlight-color:transparent!important}
+#app .hero>.col .gd>.clr:active{background:rgba(176,141,63,.18)!important;border-radius:50%!important}
+html[data-theme=dark] #app .hero>.col .gd>.clr{color:#d9b36a!important;box-shadow:inset 0 0 0 1.4px rgba(217,179,106,.55)!important}
+/* الرفع: الميلادي ٣px · القبطي ٦px عشان أول سطرين يبقوا على نفس الخط */
+#app .hero>.col .cd{margin-top:-6px!important}
+/* السنة: ١١px ← ١٣px */
+#app .hero>.col .gd span,#app .hero>.col .cd span{font-size:calc(13px*var(--z,1))!important;line-height:1.25!important}
+/* بوكس التاريخ: padding ٨ · التبويبات ٤٠ · الفرق ٤ · صف العجلة ٣٠ (و٤٤px مساحة لمس شفافة) */
+#app .picker{padding:8px!important}
+#app .picker>.seg{height:auto!important;min-height:40px!important;margin-bottom:0!important;padding:2px!important}
+#app .picker>.seg>button{height:36px!important;min-height:36px!important}
+#app .picker>.fields{margin-top:4px!important}
+#app .picker .dw .wh{height:calc(90px*var(--z,1))!important}
+#app .picker .dw .whs{height:calc(30px*var(--z,1))!important}
+#app .picker .dw .whi{height:calc(30px*var(--z,1))!important;min-height:calc(30px*var(--z,1))!important}
+/* ملاحظة مقاسة: منطقة لمس ٤٤px لكل صف مستحيلة هنا — الصفوف ملزوقة في بعض (٣٠px pitch)،
+   وأي تمديد شفاف بيتقصّه صندوق العجلة (overflow-y:auto) فمابيوصلش للصباع.
+   القياس الفعلي: كل نقطة في العجلة بتختار الصف اللي تحتها، مفيش فراغ ميت ولا اختيار غلط. */
+#app .picker .dw .whw .band{top:calc(30px*var(--z,1))!important;height:calc(30px*var(--z,1))!important}
 </style>
 </body>
 </html>

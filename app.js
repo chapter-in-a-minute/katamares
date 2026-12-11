@@ -190,7 +190,7 @@ function render() {
   <section class="hero"><div class="wrap col">
     <div class="daterow">
       <div class="cd"><b>${String(c.d)} ${C.MONTHS[c.m - 1]}</b><span>${String(c.y)} ق</span></div>
-      <div class="gd"><b>${String(g.d)} ${GM[g.m - 1]}</b><span>${String(g.y)} م</span></div>
+      <div class="gd"><button class="clr" id="kat-clr" type="button" aria-label="امسح التاريخ وارجع للنهارده" title="امسح التاريخ وارجع للنهارده">·</button><b>${String(g.d)} ${GM[g.m - 1]}</b><span>${String(g.y)} م</span></div>
       <button class="chg" id="chg" type="button" aria-expanded="${pkOpen}" aria-controls="pk">${chgLabel}</button>
     </div>
     <div class="tags">${extraPill ? `<span class="pill">${esc(extraPill)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}</div>
@@ -733,6 +733,9 @@ function bind() {
     if (chg) chg.onclick = tg;
     if (dayb) dayb.onclick = tg;
   }
+  /* النقطة اللي جنب التاريخ: زرار مسح يرجّع تاريخ النهارده */
+  const clr = $('#kat-clr');
+  if (clr) clr.onclick = () => { try { clr.blur(); } catch (_) { } setFromG(today()); };
   document.querySelectorAll('.sech').forEach(b => b.onclick = () => {
     const sec = b.closest('.sec'), o = b.getAttribute('aria-expanded') !== 'true';
     b.setAttribute('aria-expanded', o); sec.classList.toggle('closed', !o);
