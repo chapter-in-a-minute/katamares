@@ -838,7 +838,7 @@ async function init() {
   applySermParam();
 if ('serviceWorker' in navigator) {
     var swBase = (window.LITE && window.LITE.base) ? window.LITE.base : '';
-    navigator.serviceWorker.register(swBase + 'sw.js').catch(() => {});
+    navigator.serviceWorker.register(swBase + 'sw.js', { updateViaCache: 'none' }).then(function (r) { try { r.update(); } catch (e) { } return r; }).catch(() => {});
   }
 }
 init();
