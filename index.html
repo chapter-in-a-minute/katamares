@@ -175,17 +175,7 @@ html.lite body header.top .bk{pointer-events:none}
   #app .tplhead h1{margin-top:24px!important}
 }
 </style>
-<style id="hdr-rows">
-/* صف واحد للتحكم: الوضع شمال · الأيقونة نص · «رجوع» يمين، وحبة اليوم والتاريخ في صف تحتها.
-   (المسافات: ٨٢px بين الوضع والأيقونة، ١٤px بين الأيقونة و«رجوع» — كلها ≥ ٨px.) */
-@media (max-width:520px){
-  #app .tplhead>#th{left:12px!important;right:auto!important;top:14px!important}
-  #backPill{top:14px!important;right:12px!important;left:auto!important}
-  #app .tplhead>.hdl{top:66px!important;left:12px!important;width:auto!important;flex-direction:row!important;align-items:center!important;gap:8px!important}
-  #app .tplhead>.hdl>.daybar{width:124px!important;flex:none!important}
-  #app .tplhead>.hdl>.chg{width:124px!important;flex:none!important}
-}
-</style>
+
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
@@ -241,7 +231,7 @@ html[data-theme=dark] #app .picker .seg>#hm,html.dark #app .picker .seg>#hm{back
 (function(){var p=document.getElementById('backPill');if(!p)return;
 function place(){var t=document.querySelector('.tbtn.thm,[data-theme-toggle],#thm,.thm');
  var W=document.documentElement.clientWidth||390;
- if(t){var r=t.getBoundingClientRect();if(r.width>0){p.style.setProperty('top',Math.round(r.bottom+10+(window.pageYOffset||0))+'px','important');p.style.setProperty('right',Math.round(W-r.right)+'px','important');return}}
+ if(t){var r=t.getBoundingClientRect();if(r.width>0){p.style.setProperty('top',Math.round(r.top+(window.pageYOffset||0))+'px','important');p.style.setProperty('right','12px','important');return}}
  p.style.setProperty('top','8px','important');p.style.setProperty('right','14px','important');}
 function hideLbl(){var lbs=document.querySelectorAll('a.ib .bl,a.tbk .bl,a.bk .bl,a.ib .lbl,a.tbk .lbl');for(var i=0;i<lbs.length;i++)lbs[i].style.setProperty('display','none','important')}
 function all(){place();hideLbl()}
@@ -289,5 +279,16 @@ body:has(#up-pill.on) #app{padding-bottom:0!important}
   },250);
 })();
 </script>
+<style id="hdr-rows">
+/* صف واحد للتحكم: الوضع شمال · الأيقونة نص · «رجوع» يمين، وحبة اليوم والتاريخ في صف تحتها.
+   (المسافات: ٨٢px بين الوضع والأيقونة، ١٤px بين الأيقونة و«رجوع» — كلها ≥ ٨px.) */
+@media (max-width:520px){
+  #app .tplhead>#th{left:12px!important;right:auto!important;top:14px!important}
+  #backPill{top:14px!important;right:12px!important;left:auto!important}
+  #app .tplhead>.hdl{top:66px!important;left:12px!important;width:auto!important;flex-direction:row!important;align-items:center!important;gap:8px!important}
+  #app .tplhead>.hdl>.daybar{width:124px!important;flex:none!important}
+  #app .tplhead>.hdl>.chg{width:124px!important;flex:none!important}
+}
+</style>
 </body>
 </html>
