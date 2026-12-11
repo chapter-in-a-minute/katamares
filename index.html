@@ -308,6 +308,11 @@ body:has(#up-pill.on) #app{padding-bottom:0!important}
     var t=document.getElementById('th');
     if(t){ if(W<=520){ t.style.setProperty('left','12px','important'); t.style.setProperty('right','auto','important'); } else { t.style.removeProperty('left'); t.style.removeProperty('right'); } }
     var h=document.querySelector('.tplhead .hdl'); if(!h) return;
+    /* كثافة: حبات اليوم والتاريخ ٣٦px ظاهرة و٤٤px لمس (inline عشان يغلب أي قاعدة) */
+    var d0=h.querySelector('.daybar'), c0=h.querySelector('.chg'), b0=d0&&d0.querySelector('.daybtn');
+    if(d0){ d0.style.setProperty('height','36px','important'); d0.style.setProperty('min-height','36px','important'); }
+    if(c0){ c0.style.setProperty('height','36px','important'); c0.style.setProperty('min-height','36px','important'); }
+    if(b0){ b0.style.setProperty('height','36px','important'); b0.style.setProperty('min-height','36px','important'); }
     if(W>520){ h.style.removeProperty('top'); h.style.removeProperty('left'); h.style.removeProperty('flex-direction'); h.style.removeProperty('width'); h.style.removeProperty('gap'); return; }
     h.style.setProperty('top','66px','important');
     h.style.setProperty('left','12px','important');
