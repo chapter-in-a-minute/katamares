@@ -302,8 +302,10 @@ body:has(#up-pill.on) #app{padding-bottom:0!important}
    وحبة اليوم + «إخفاء التاريخ» في صف تحتها. بنحط القيم inline عشان تغلب أي قاعدة تانية. */
 (function(){
   function fix(){
-    var h=document.querySelector('.tplhead .hdl'); if(!h) return;
     var W=document.documentElement.clientWidth||360;
+    var t=document.getElementById('th');
+    if(t){ if(W<=1024){ t.style.setProperty('left','12px','important'); t.style.setProperty('right','auto','important'); } else { t.style.removeProperty('left'); t.style.removeProperty('right'); } }
+    var h=document.querySelector('.tplhead .hdl'); if(!h) return;
     if(W>520){ h.style.removeProperty('top'); h.style.removeProperty('left'); h.style.removeProperty('flex-direction'); h.style.removeProperty('width'); h.style.removeProperty('gap'); return; }
     h.style.setProperty('top','66px','important');
     h.style.setProperty('left','12px','important');
