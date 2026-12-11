@@ -81,7 +81,10 @@ function lxx(n) {                          // Hebrew psalm number -> Greek (LXX)
   return null;                              // 9-10, 114-116, 147: split or merged in the Greek numbering
 }
 function passageLabel(p) {
-  let t = `${D.books[p[0]] || ''} ${AR(p[2])}`.replace(/:/g, ': ');
+  /* المرجع بيتعرض كوحدة LTR معزولة: الأرقام الهندية في سياق عربي بتتقلب (٤٢-٤٧ كانت تظهر ٤٧-٤٢)،
+     والعزل ده بيخلي «٢٤: ٤٢-٤٧» تتقري صح من غير ما يمس اسم السفر العربي. */
+  const LRI = '\u2066', PDI = '\u2069';
+  let t = `${D.books[p[0]] || ''} ${LRI}${AR(p[2]).replace(/:/g, ': ')}${PDI}`;
   if (p[0] === 19 && /^\d+:/.test(p[2]) && !/-\d+:/.test(p[2])) {
     
   }
