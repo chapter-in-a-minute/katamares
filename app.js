@@ -788,6 +788,7 @@ function warmOffline() {
     const c = navigator.connection || {};
     if (c.saveData) return;
     if (c.effectiveType && /(^|-)2g$|(^|-)3g$/.test(c.effectiveType)) return;
+    if (c.downlink && c.downlink < 1) return;
     if (navigator.onLine === false) return;
     const go = () => { ['data/verses.json', 'data/synaxarium.json'].forEach(u => fetch(DB + u).catch(() => { })); };
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 2500);
