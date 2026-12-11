@@ -88,11 +88,8 @@
   var ready = new Promise(function (r) { readyResolve = r; });
   setTimeout(function () { try { readyResolve(); } catch (e) { } }, 20000);
 
-  /* (٢) skipWaiting محكوم بقاعدتين:
-     - مايتنفذش قبل ما التثبيت (تخزين القشرة) يخلص.
-     - لو فيه نسخة قديمة شغالة (تحديث)، مايتنفّذش لوحده: بيستنى رسالة 'skip'
-       من الصفحة (زرار «حدّث الآن»). أول تثبيت أصلًا بيتفعّل عادي.
-     وبكده النسخة الجديدة تفضل «مستنية» والكاش القديم مايتمسحش، والزرار يضوي. */
+  /* (٢) skipWaiting بعد ما التثبيت يخلص على طول — التحديث مابيستناش دوسة.
+     مفيش reload للصفحة المفتوحة: أول تنقّل جديد بياخد الملفات الجديدة. */
   var skipRequested = false;
   var hadController = false;
   try { hadController = !!(self.registration && self.registration.active); } catch (e) { }
@@ -105,7 +102,6 @@
   if (_skip) {
     self.skipWaiting = function () {
       ready.then(function () {
-        if (!skipRequested && hadController) return; /* استنى دورك */
         try { _skip(); } catch (e) { }
       });
       return Promise.resolve();
@@ -147,7 +143,7 @@
 
 /* ===== كود التطبيق الأصلي كما هو ===== */
 // Service worker: القشرة بتتثبت كاملة، والملفات الكبيرة بتتنزّل في الخلفية بعد الفتح.
-const BUILD = 'kat-metabuild-2f6d94';
+const BUILD = 'kat-metabuild-1315';
 const CACHE = 'kat-' + BUILD;
 /* كاش بيانات المحتوى: اسمه ثابت ومالوش علاقة بالبيلد، فملفات القراءات والسنكسار
    تفضل على الجهاز عبر التحديثات. القشرة بس هي اللي بتتبدّل مع كل BUILD. */
@@ -168,7 +164,7 @@ async function fromCaches(req) {
   for (const name of [CACHE].concat(PREV)) {
     try {
       if (!(await caches.has(name))) continue;      /* caches.open بينشئ الكاش لو مش موجود — من غير الشرط ده كنا بنعمل مئات الكاشات الفاضية */
-      const c = await caches.open(name); const h = await c.match(req, { ignoreSearch: true }); if (h) return h;
+      const c = await caches.open(name); const h = (req.mode === 'navigate' ? await c.match(req, { ignoreSearch: true }) : null) || (await c.match(req)); if (h) return h;
     } catch (e) { }
   }
   return null;
@@ -205,7 +201,7 @@ self.addEventListener('install', e => {
 self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith('kat-') && k !== CACHE && k !== DATA_CACHE && PREV.indexOf(k) < 0) await caches.delete(k);
+    for (const k of await caches.keys()) if (k.startsWith('kat-') && k !== CACHE && k !== DATA_CACHE) await caches.delete(k);
     /* تنضيف الكاشات الفاضية: نسخة قديمة من fromCaches كانت بتنشئ كاش لكل اسم في PREV
        (caches.open بينشئ لو مش موجود)، فالأجهزة عندها مئات الكاشات الفاضية. بنمسحها هنا. */
     for (const k of await caches.keys()) {
