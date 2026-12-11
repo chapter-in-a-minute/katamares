@@ -780,6 +780,20 @@ function loadExtras() {
   smLoad(g0).then(j => { if (j) repaint(); else smPaintSerm(g0); }).then(() => { smPre(g0); katAutoSerm(); });
 }
 
+/* تسخين الأوفلاين: بعد ما الصفحة تخلص، نطلب ملفات القراءات والسنكسار بهدوء عشان
+   الـSW يخزّنها، فأول فتح أوفلاين يلاقيها. بنحترم saveData والشبكات البطيئة
+   وبنستنى وقت فراغ، فمش بيعطّل الفتح ولا بياكل نت على الفاضي. */
+function warmOffline() {
+  try {
+    const c = navigator.connection || {};
+    if (c.saveData) return;
+    if (c.effectiveType && /(^|-)2g$|(^|-)3g$/.test(c.effectiveType)) return;
+    if (navigator.onLine === false) return;
+    const go = () => { ['data/verses.json', 'data/synaxarium.json'].forEach(u => fetch(DB + u).catch(() => { })); };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 2500);
+  } catch (_) { }
+}
+
 async function init() {
   $('#app').innerHTML = '<div class="wrap col" style="padding-top:90px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
   D = await (await fetch(DB + 'data/days.json')).json();
@@ -790,6 +804,7 @@ async function init() {
   cur = q && /^\d{4}-\d{2}-\d{2}$/.test(q) && C.validG(...q.split('-').map(Number)) ? (([y, m, d]) => ({ y, m, d }))(q.split('-').map(Number)) : today();
   render();
   loadExtras();                            /* التأملات والعظات بعد أول رسم، مش قبله */
+  warmOffline();                           /* تسخين ملفات القراءات والسنكسار بهدوء بعد الفتح */
   fitDayBtn();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDayBtn);
   const sq = new URLSearchParams(location.search).get('serm');       // رابط مباشر لعظة: ?serm=3
