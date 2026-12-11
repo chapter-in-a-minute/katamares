@@ -787,10 +787,15 @@ function warmOffline() {
   try {
     const c = navigator.connection || {};
     if (c.saveData) return;
-    if (c.effectiveType && /(^|-)2g$|(^|-)3g$/.test(c.effectiveType)) return;
-    if (c.downlink && c.downlink < 1) return;
+    if (c.effectiveType && /(^|-)2g$/.test(c.effectiveType)) return;   /* 2G بس: 3G عادي جدًا على الموبايل */
+    if (c.downlink && c.downlink < 0.5) return;
     if (navigator.onLine === false) return;
-    const go = () => { ['data/verses.json', 'data/synaxarium.json'].forEach(u => fetch(DB + u).catch(() => { })); };
+    /* واحد ورا التاني مش مع بعض، عشان ما نزحمش الشبكة */
+    const go = async () => {
+      for (const u of ['data/verses.json', 'data/synaxarium.json']) {
+        try { await fetch(DB + u); } catch (_) { }
+      }
+    };
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 2500);
   } catch (_) { }
 }
