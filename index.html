@@ -237,7 +237,7 @@ html[data-theme=dark] #app .picker .seg>#hm,html.dark #app .picker .seg>#hm{back
 (function(){var p=document.getElementById('backPill');if(!p)return;
 function place(){var t=document.querySelector('.tbtn.thm,[data-theme-toggle],#thm,.thm');
  var W=document.documentElement.clientWidth||390;
- if(t){var r=t.getBoundingClientRect();if(r.width>0){p.style.setProperty('top',Math.round(r.top+(window.pageYOffset||0))+'px','important');p.style.setProperty('right',(W<=1024&&W>520)?'64px':'12px','important');return}}
+ if(t){var r=t.getBoundingClientRect();if(r.width>0){p.style.setProperty('top',Math.round(r.top+(window.pageYOffset||0))+'px','important');p.style.setProperty('right','12px','important');return}}
  p.style.setProperty('top','8px','important');p.style.setProperty('right','14px','important');}
 function hideLbl(){var lbs=document.querySelectorAll('a.ib .bl,a.tbk .bl,a.bk .bl,a.ib .lbl,a.tbk .lbl');for(var i=0;i<lbs.length;i++)lbs[i].style.setProperty('display','none','important')}
 function all(){place();hideLbl()}
