@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-1432">
+<meta name="app-build" content="kat-metabuild-1513">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -449,6 +449,12 @@ html #app .tplhead>.hdl>#chg{position:absolute!important;top:14px!important;left
 #backPill{width:88px!important;min-width:88px!important}
 #backPill#backPill{height:30px!important;min-height:30px!important;max-height:30px!important}
 #backPill::after{inset:-7px!important}
+</style>
+<style id="date-smaller">
+/* طلب أبونا ١٢ ديسمبر: الرقمين والكلمة بتوعهم في بانل التاريخ يصغروا ~١١٪ —
+   نفس المكان ونفس الترتيب ونفس المحاذاة، بس حجم أصغر. */
+html #app .hero>.col .cd b,html #app .hero>.col .gd b{font-size:calc(16.9px*var(--z))!important;line-height:1.2!important}
+html #app .hero>.col .cd span,html #app .hero>.col .gd span{font-size:calc(11.6px*var(--z))!important;line-height:1.3!important}
 </style>
 <style id="daterow-level">
 /* طلب أبونا ١٢ ديسمبر: «٣ كيهك» و«١٢ ديسمبر» على نفس السطر بالظبط، وكذلك السنتين.
