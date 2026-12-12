@@ -185,7 +185,7 @@ function render() {
     </div>
   </div></header>
   <div class="wrap hbar">
-    <div class="daybar"><button class="daybtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk"><span class="dn">${esc(dayName)}</span><span class="dchev" aria-hidden="true">▾</span></button></div>
+    <div class="daybar"><button class="daybtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk"><span class="dn">${esc(dayName)}</span></button></div>
   </div>
   <section class="hero"><div class="wrap col">
     <div class="daterow">
@@ -731,7 +731,8 @@ function bind() {
       }
     };
     if (chg) chg.onclick = tg;
-    if (dayb) dayb.onclick = tg;
+    /* زر «اليوم»: يرجّع تاريخ النهارده (طلب أبونا ١٢ ديسمبر) — الإخفاء بقى على #chg */
+    if (dayb) dayb.onclick = () => { try { dayb.blur(); } catch (_) { } setFromG(today()); };
   }
   document.querySelectorAll('.sech').forEach(b => b.onclick = () => {
     const sec = b.closest('.sec'), o = b.getAttribute('aria-expanded') !== 'true';
