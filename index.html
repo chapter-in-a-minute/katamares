@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-2350">
+<meta name="app-build" content="kat-metabuild-0035">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -246,10 +246,11 @@ function place(){var t=document.querySelector('.tbtn.thm,[data-theme-toggle],#th
  var W=document.documentElement.clientWidth||390;
  if(t){var r=t.getBoundingClientRect();if(r.width>0){
    var top=Math.round(r.top+(window.pageYOffset||0));
-   /* طلب أبونا ١٢ ديسمبر: على الموبايل «رجوع» ينزل الصف التاني قصاد حبة «السبت» */
-   var d=document.querySelector('#app .tplhead .daybtn');
-   if(d){ top = Math.round(d.getBoundingClientRect().top+(window.pageYOffset||0)); }
-   p.style.setProperty('top',top+'px','important');p.style.setProperty('right','12px','important');return}}
+   /* طلب أبونا ١٣ ديسمبر: «رجوع» فوق جنب زر الوضع في نفس الصف، مش تحته */
+   top = Math.round(r.top+(window.pageYOffset||0));
+   p.style.setProperty('top',top+'px','important');
+   p.style.setProperty('right',Math.round(window.innerWidth-r.left+8)+'px','important');
+   return}}
  p.style.setProperty('top','8px','important');p.style.setProperty('right','14px','important');}
 function hideLbl(){var lbs=document.querySelectorAll('a.ib .bl,a.tbk .bl,a.bk .bl,a.ib .lbl,a.tbk .lbl');for(var i=0;i<lbs.length;i++)lbs[i].style.setProperty('display','none','important')}
 function all(){place();hideLbl()}
