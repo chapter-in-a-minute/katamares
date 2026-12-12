@@ -678,12 +678,36 @@ function tileSpans(n) {                      // صفوف من ثلاثة مرب�
 let synHosted = false;
 /* مرجع القراءة: اسم السفر عربي والأرقام معزولة LTR عشان متتقلبش */
 const ARD = d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)];
+const EN2AR = t => String(t).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+const A2EN = t => String(t).replace(/[٠-٩]/g, ARD);
+const REF_BOOKS = ['مزامير','متى','مرقس','لوقا','يوحنا','أعمال','اعمال','رومية','كورنثوس','غلاطية','افسس','فيلبي','كولوسي','تسالونيكي','تيموثاوس','تيطس','فليمون','عبرانيين','يعقوب','بطرس','يهوذا','رؤيا'];
+/* مرجع القراءة: اسم السفر عربي، والأرقام معزولة LTR عشان متتقلبش، والآيات بترتيب تصاعدي، والمكرر المتلاصق بيتفصل */
 function refHtml(t) {
-  const s0 = String(t || '');
-  const s1 = s0.replace('اعمال', 'أعمال');
-  const m = s1.match(/^(.*?)([\d٠-٩]+\s*:\s*[\d٠-٩][\d٠-٩,،\- ]*)$/);
-  if (!m) return esc(s1);
-  return esc(m[1]) + '<bdi dir="ltr">' + m[2].replace(/\s+/g, ' ') + '</bdi>';
+  const s0 = String(t || '').replace(/اعمال/g, 'أعمال').replace(/\s+/g, ' ').trim();
+  /* فصل المرجعين المتلاصقين: «مزامير ٨٣: ٧مزامير ٦٥: ٢» */
+  const parts = [];
+  let rest = s0;
+  for (let i = 1; i < rest.length; i++) {
+    if (/[٠-٩0-9]/.test(rest[i - 1])) {
+      const tail = rest.slice(i);
+      if (REF_BOOKS.some(b => tail.startsWith(b))) { parts.push(rest.slice(0, i)); rest = tail; i = 0; }
+    }
+  }
+  parts.push(rest);
+  const one = (p) => {
+    const m = p.match(/^(.*?)([\d٠-٩][\d٠-٩\s:،,\-]*)$/);          // اسم السفر ثم ذيل الأرقام
+    if (!m) return esc(p);
+    let book = m[1].trim().replace(/^([0-9]+)\s*/, (x, d) => EN2AR(d) + ' ');  // «1 كورنثوس» ← «١ كورنثوس»
+    let num = m[2].trim().replace(/\s*:\s*/g, ': ').replace(/\s*-\s*/g, '-').replace(/\s*[,،]\s*/g, '، ')
+      .replace(/([\d٠-٩]+)-\1(?![\d٠-٩])/g, '$1');                 // «٤٠-٤٠» ← «٤٠»
+    const mm = num.match(/^([\d٠-٩]+): ([\d٠-٩]+(?:، [\d٠-٩]+)*)$/);
+    if (mm) {                                                          // آيات متعددة: ترتيب تصاعدي وأرقام عربية
+      const nums = mm[2].split('، ').map(x => parseInt(A2EN(x), 10)).filter(n => !isNaN(n));
+      if (nums.length > 1) num = mm[1] + ': ' + nums.sort((a, b) => a - b).map(EN2AR).join('،\u00A0');  // فاصلة عربية + مسافة غير فاصلة
+    }
+    return (book ? esc(book) + ' ' : '') + '<bdi dir="ltr">' + esc(num) + '</bdi>';
+  };
+  return parts.map(one).join('<span class="rfsep"> · </span>');
 }
 function secHtml(blk, c) {
   synHosted = false;
