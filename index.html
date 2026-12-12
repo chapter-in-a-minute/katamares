@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-2320">
+<meta name="app-build" content="kat-metabuild-2350">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -19,6 +19,13 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="/shared/datewheel.css">
 <link rel="stylesheet" href="appbar.css">
+<style id="kap-align-katamares">
+/* قاعدة أبونا ١٢ ديسمبر: كل الكروت والصناديق والأزرار على نفس العمود ونفس الهوامش. */
+html #app main .sec>.sech{width:100%!important;max-width:none!important;margin-inline:0!important;box-sizing:border-box!important}
+html #app main .sermrow{display:flex!important;gap:10px!important;width:100%!important;margin-inline:0!important}
+html #app main .sermrow>.sermbtn{flex:1 1 0!important;width:auto!important;min-width:0!important;margin:0!important}
+html #app main .xbtn.footbtn{width:100%!important;max-width:none!important;margin-inline:0!important;box-sizing:border-box!important}
+</style>
 <style id="credit-name-fix">.credit-name{color:#7c2233}html[data-theme=dark] .credit-name{color:#d08a97}</style><script>window.LITEHDR={"title": "عظات يومية", "sub": "قراءات اليوم وعظاتها وتأملاتها", "back": "/"};</script>
 <link rel="stylesheet" href="/katamares/lite.css">
 <script src="/katamares/lite.js" defer></script>
@@ -450,12 +457,7 @@ html #app .tplhead>.hdl>#chg{position:absolute!important;top:14px!important;left
 #backPill#backPill{height:30px!important;min-height:30px!important;max-height:30px!important}
 #backPill::after{inset:-7px!important}
 </style>
-<style id="sermprog-style">
-/* سطر تقدّم صغير لتنزيل العظات أوفلاين — ما يزحمش الواجهة */
-html #app>#sermprog{margin:10px auto 2px;max-width:520px;text-align:center;font-family:var(--head);
-  font-size:calc(11.5px*var(--z));font-weight:600;color:#8a6a1f;opacity:.85;padding:0 12px}
-html[data-theme="dark"] #app>#sermprog,html.dark #app>#sermprog{color:#d9b36a}
-</style>
+
 <style id="date-smaller">
 /* طلب أبونا ١٢ ديسمبر: الرقمين والكلمة بتوعهم في بانل التاريخ يصغروا ~١١٪ —
    نفس المكان ونفس الترتيب ونفس المحاذاة، بس حجم أصغر. */

@@ -848,16 +848,7 @@ try {
    بيمشي يوم ورا يوم بهدوء، بيتخطى اللي متخزن، ولو النت قطع بيقف ويكمّل في الفتحة اللي بعدها
    لأنه بيقرأ الكاش الأول. مفيش أي سؤال ومفيش استثناء saveData — في كل الحالات بينزّل. */
 let sermAllBusy = false;
-function sermProgLine(done, total) {
-  try {
-    let el = document.getElementById('sermprog');
-    const host = document.getElementById('app');
-    if (!host) return;
-    if (!el) { el = document.createElement('div'); el.id = 'sermprog'; el.className = 'sermprog'; host.appendChild(el); }
-    el.textContent = 'العظات أوفلاين: ' + done + ' من ' + total + ' يوم';
-    el.setAttribute('data-done', String(done)); el.setAttribute('data-total', String(total));
-  } catch (_) { }
-}
+function sermProgLine() { /* السطر المرئي اتشال بطلب أبونا ١٢ ديسمبر — التنزيل شغال في الخلفية */ }
 async function sermAll() {
   if (sermAllBusy || navigator.onLine === false) return;
   sermAllBusy = true;
