@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-1318">
+<meta name="app-build" content="kat-metabuild-1402">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -322,12 +322,13 @@ body:has(#up-pill.on) #app{padding-bottom:0!important}
     var h=document.querySelector('.tplhead .hdl'); if(!h) return;
     /* كثافة: حبات اليوم والتاريخ ٣٦px ظاهرة و٤٤px لمس (inline عشان يغلب أي قاعدة) */
     var d0=h.querySelector('.daybar'), c0=h.querySelector('.chg'), b0=d0&&d0.querySelector('.daybtn');
-    if(d0){ d0.style.setProperty('height','36px','important'); d0.style.setProperty('min-height','36px','important'); }
+    if(d0){ var dh=(W<=520?'30px':'36px'); d0.style.setProperty('height',dh,'important'); d0.style.setProperty('min-height',dh,'important'); }
     if(c0){ c0.style.setProperty('height','36px','important'); c0.style.setProperty('min-height','36px','important'); }
-    if(b0){ b0.style.setProperty('height','36px','important'); b0.style.setProperty('min-height','36px','important'); }
+    if(b0){ var bh=(W<=520?'30px':'36px'); b0.style.setProperty('height',bh,'important'); b0.style.setProperty('min-height',bh,'important'); }
     if(W>520){ h.style.removeProperty('top'); h.style.removeProperty('left'); h.style.removeProperty('flex-direction'); h.style.removeProperty('width'); h.style.removeProperty('gap'); return; }
     /* ٦٣px: حبة اليوم تبدأ ١٨+٣٦+١٣ = ٦٧px → الفراغ تحت «إخفاء التاريخ» ١٣px زي ما أبونا طلب */
-    h.style.setProperty('top','63px','important');
+    /* طلب أبونا ١٢ ديسمبر (تاني): الصف ٣٠px بدل ٣٦ والعنوان يلزق تحته */
+    h.style.setProperty('top','58px','important');
     h.style.setProperty('left','12px','important');
     h.style.removeProperty('right');
     h.style.setProperty('width','auto','important');
@@ -337,6 +338,16 @@ body:has(#up-pill.on) #app{padding-bottom:0!important}
     h.style.setProperty('gap','8px','important');
     var d=h.querySelector('.daybar'), c=h.querySelector('.chg');
     if(d) d.style.setProperty('width','auto','important');
+    /* العنوان يلزق تحت صف «السبت/رجوع» بفراغ ٣px — بنحسب الهامش من القياس الفعلي */
+    try{
+      var hh=document.querySelector('.tplhead h1'), bb=h.querySelector('.daybtn');
+      if(hh&&bb){
+        var cs=getComputedStyle(hh), m=parseFloat(cs.marginTop)||0;
+        var base=hh.getBoundingClientRect().top-m;
+        var nm=Math.max(0,Math.round(bb.getBoundingClientRect().bottom+3-base));
+        if(Math.abs(nm-m)>0.5) hh.style.setProperty('margin-top',nm+'px','important');
+      }
+    }catch(e){}
     /* «إخفاء التاريخ»: العرض من الـCSS (نفس عرض حبة اليوم بالظبط) */
     if(c){ c.style.removeProperty('width'); c.style.removeProperty('padding'); }
   }
@@ -390,7 +401,7 @@ html #app .tplhead>.bk>img{width:64px!important;height:64px!important;border-rad
 /* الكارت مفتوح: الحبة مخفية → العنوان يطلع لفوق */
 body:has(#pk:not(.closed)) #app .tplhead h1{margin-top:14px!important}
 /* الكارت مقفول: الحبة رجعت → نرجع مسافة أمان تحتها */
-body:has(#pk.closed) #app .tplhead h1{margin-top:34px!important}
+body:has(#pk.closed) #app .tplhead h1{margin-top:19px!important}
 /* التكبير العالي: الزرارين يلتفّوا تحت بعض بعرض كامل بدل ما النص يلفّ سطرين */
 #app .picker>.seg{flex-wrap:wrap!important;height:auto!important;min-height:46px!important;align-items:stretch!important}
 #app .picker>.seg>button{flex:1 1 auto!important;white-space:nowrap!important}
@@ -426,11 +437,13 @@ body:has(#pk.closed) #app .tplhead h1{margin-top:34px!important}
    ونزحزح العنوان تحت صف الزرارين في الحالتين (مفتوح/مقفول) عشان مفيش قفزة في الرأس. */
 @media (max-width:520px){
   #backPill{width:88px!important;min-width:88px!important}
-  body:has(#pk:not(.closed)) #app .tplhead h1{margin-top:34px!important}
+  #backPill#backPill{height:30px!important;min-height:30px!important;max-height:30px!important}
+  #backPill#backPill::after{inset:-7px!important}
+  body:has(#pk:not(.closed)) #app .tplhead h1{margin-top:19px!important}
   /* طلب أبونا ١٢ ديسمبر: الشمس تاخد مكان «رجوع» فوق يمين، و«رجوع» ينزل الصف التاني يمين
      قصاد «السبت» (نفس اليمين 12px، ونفس ارتفاع الصف ٦٧–١٠٣). */
   /* مكان «رجوع» الافتراضي قبل ما سكربت المكان يقيس (يمنع أي قفزة أول تحميل) */
-  #backPill{top:67px!important}
+  #backPill{top:62px!important}
   /* «إخفاء التاريخ» في الفراغ اللي فوق شمال (نفس صف الأيقونة والشمس) */
   /* «السبت» أخف: خط ١٣.٥px + padding ١٢px + ظل أهدى، وعرضه على قد كلامه (طلب أبونا ١٢ ديسمبر) */
   /* (html prefix عشان يغلب قواعد style.css اللي فيها html #app … !important) */
@@ -466,6 +479,27 @@ body:has(#pk.closed) #app .tplhead h1{margin-top:34px!important}
 @media (min-width:521px){#app .hero>.col .cd,#app .hero>.col .gd{margin-top:-3px!important}
 /* وعلى التابلت/الديسكتوب برضه: نفس خط وpadding «إخفاء التاريخ» (الاتنين ١١٢×٣٦) */
 html #app .tplhead>.hdl>.daybar .daybtn{font-size:calc(13.5px*var(--z,1))!important;padding:2px 6px!important}}
+</style>
+<style id="hdr-tight-panel">
+/* طلب أبونا ١٢ ديسمبر (لقطة «عظات يومية»):
+   ١) خط واحد تحت العنوان بدل خطين: نشيل حد الـheader السفلي ونسيب خط العنوان.
+   ٢) العنوان والسطر اللي تحته يطلعوا لفوق: سطر العنوان يتقلّص من ١.٥ لـ١.٢٢.
+   ٣) لوحة تحديد التاريخ تصغر ~١٢٪ (العجلات والتبويبات والحشو). */
+html body #app>header.top,html body #app header.top{border-bottom:0!important;border-bottom-width:0!important}
+html #app .tplhead>h1{line-height:1.22!important}
+/* فراغات أقل في الكتلة: العنوان→الخط ٦px · الخط→الكارت ٦px · الكارت→البانل ٨px */
+html #app .tplhead::after{margin-top:4px!important}
+html #app .hero{margin-top:4px!important}
+html #app .picker{margin-top:8px!important}
+html #app .picker .dw .whi{line-height:1.2!important}
+html #app .picker{padding:7px!important}
+html #app .picker>.seg{min-height:36px!important;height:auto!important;margin-bottom:0!important}
+html #app .picker>.seg>button{height:32px!important;min-height:32px!important}
+html #app .picker>.fields{margin-top:4px!important}
+html #app .picker .dw .wh{height:calc(80px*var(--z,1))!important}
+html #app .picker .dw .whs{height:calc(27px*var(--z,1))!important}
+html #app .picker .dw .whi{height:calc(27px*var(--z,1))!important;min-height:calc(27px*var(--z,1))!important}
+html #app .picker .dw .whw .band{top:calc(27px*var(--z,1))!important;height:calc(27px*var(--z,1))!important}
 </style>
 </body>
 </html>
