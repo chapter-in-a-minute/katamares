@@ -737,3 +737,43 @@ html #app .tplhead>.hdl>.chg{width:100%!important;height:44px!important;min-heig
   html #app .tplhead>.hdl>.daybar .daybtn{font-size:calc(13px*min(var(--z,1),1.1))!important;padding:4px 6px!important;gap:4px!important}
   html #app .tplhead>.hdl>.chg{font-size:calc(12px*min(var(--z,1),1.1))!important;padding:2px 4px!important}
 }
+
+/* ===== هدف اليوم (١٣ ديسمبر) ===== */
+.sec.goal .ggoal{font-family:var(--head,serif);font-size:16.5px;line-height:1.75;color:var(--ink,#2b2118);margin:0 0 6px}
+.sec.goal .gdir{font-size:13.5px;line-height:1.7;color:var(--muted,#6b5d4d);margin:0 0 12px;padding-inline-start:10px;border-inline-start:2px solid var(--gold,#b08d3f)}
+.sec.goal .gelist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.sec.goal .gel{border:1.5px solid var(--line,#e2d6c2);border-radius:16px;padding:10px 12px;background:var(--card,#fffdf8)}
+.sec.goal .gel.nq{border-style:dashed;border-color:var(--line,#ddd0b8);background:transparent}
+.sec.goal .gehead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sec.goal .gslot{font-weight:800;font-size:13.5px;color:var(--acc,#7c2233)}
+.sec.goal .gref{font-size:12px;color:var(--muted,#6b5d4d);background:var(--goldsoft,#f6ecd8);border-radius:999px;padding:1px 8px}
+.sec.goal .gb{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;line-height:1.6}
+.sec.goal .gb.ok{color:#7c2233;background:#f7e9c8;border:1px solid #b08d3f}
+.sec.goal .gb.no{color:#8a7f72;background:transparent;border:1px dashed #b9ab96}
+.sec.goal .gtog{font:inherit;font-size:11px;font-weight:700;color:var(--acc,#7c2233);background:transparent;border:1px solid var(--line,#e2d6c2);border-radius:999px;padding:2px 9px;line-height:1.5;cursor:pointer}
+.sec.goal .getext{font-size:13.5px;line-height:1.8;color:var(--ink2,#3b2f24);margin:6px 0 0}
+.sec.goal .gq{margin-top:8px;padding:9px 11px;border-radius:12px;background:var(--goldsoft,#f7f1e3);border:1px solid var(--line,#e6d9bf)}
+.sec.goal .gqt{font-size:12.8px;line-height:1.85;color:var(--ink2,#3b2f24);margin:0}
+.sec.goal .gfa{font-size:11.5px;color:var(--muted,#6b5d4d);margin:5px 0 0}
+.sec.goal .gload,.sec.goal .gnone{font-size:13px;color:var(--muted,#6b5d4d);margin:0}
+html[data-theme="dark"] .sec.goal .gel{background:#241d17;border-color:#3a2f24}
+html[data-theme="dark"] .sec.goal .gb.ok{background:#2f2a18;border-color:#d9b36a;color:#e5bd6a}
+html[data-theme="dark"] .sec.goal .gb.no{color:#9a8f80;border-color:#4a3f33}
+html[data-theme="dark"] .sec.goal .gref{background:#2f2a18;color:#c9b48c}
+html[data-theme="dark"] .sec.goal .gq{background:#2a2318;border-color:#3f3527}
+/* المرجع: اسم السفر عربي، والأرقام معزولة LTR عشان متتقلبش (١٣ ديسمبر، ملاحظة أبونا) */
+.sec.goal .gref{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted,#6b5d4d);background:var(--goldsoft,#f6ecd8);border-radius:999px;padding:1px 8px;direction:rtl}
+.sec.goal .gref bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.sec.goal .goalbody{max-width:640px;margin:0 auto}
+.sec.goal .gelist,.sec.goal .gelist>li{list-style:none!important}
+.sec.goal .gelist>li::marker{content:none!important}
+.sec.goal .gtog{flex:0 0 auto;height:24px;line-height:22px;padding:0 10px;font-size:11px}
+.sec.goal .secb{background:var(--paper,#f5efe3)}
+html[data-theme="dark"] .sec.goal .secb{background:#171310}
+.rd .refs bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;font-variant-numeric:tabular-nums}
+/* عزل كامل للاتجاه في المراجع الرقمية عشان المدى ما يتقلبش */
+.sec.goal .gref bdi,.rd .refs bdi{unicode-bidi:isolate-override!important;direction:ltr!important;display:inline-block;font-variant-numeric:tabular-nums}
+.sec.goal .gq,.sec.goal .gqt{max-height:none!important;overflow:visible!important}
+.sec.goal .gqt{display:block!important;-webkit-line-clamp:none!important;-webkit-box-orient:initial!important;white-space:normal!important}
+.sec.goal .gqt{font-size:13.6px!important;line-height:1.95!important;color:var(--ink2,#3b2f24)!important}
+.sec.goal .gq{padding:11px 13px!important}

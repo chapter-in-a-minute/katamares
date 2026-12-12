@@ -173,6 +173,50 @@ function toolStrip() {
     + `</div>`;
 }
 
+/* ===== هدف اليوم: هدف واحد + اتجاه واحد + ثمانية عناصر على ترتيب القراءات،
+   والفرق واضح بين اللي له سند آبائي واللي بلا سند (١٣ ديسمبر، طلب أبونا) ===== */
+let GOALS = null, goalsP = null;
+function loadGoals() {
+  if (GOALS) return Promise.resolve(GOALS);
+  if (!goalsP) goalsP = fetch(DB + 'data/goals.json').then(r => r.json()).then(j => (GOALS = j)).catch(() => { goalsP = null; return null; });
+  return goalsP;
+}
+const goalKey = g => g.y + '-' + String(g.m).padStart(2, '0') + '-' + String(g.d).padStart(2, '0');
+function goalHtml() {
+  return `<section class="sec goal" id="goalsec"><button class="sech" aria-expanded="true"><span class="sh">هدف اليوم</span><span class="sc">اتجاه واحد · ثمانية عناصر</span><span class="chev">▾</span></button><div class="secb"><div class="goalbody"><p class="gload">جارٍ تحميل هدف اليوم…</p></div></div></section>`;
+}
+function renderGoal(g) {
+  const box = document.querySelector('#goalsec .goalbody'); if (!box) return;
+  const k = goalKey(g);
+  loadGoals().then(J => {
+    const d = J && J.days && J.days[k];
+    if (!box.isConnected) return;
+    if (!d) { box.innerHTML = '<p class="gnone">هدف اليوم لسه ما اتكتبش — بيتكتب يومًا بيوم على قراءات اليوم نفسه.</p>'; return; }
+    const els = d.elements.map(e => {
+      const ok = e.support && e.support.type === 'father';
+      const badge = ok ? '<span class="gb ok">سند آبائي</span>' : '<span class="gb no">بلا سند</span>';
+      const book = String(e.ref || '').replace(/[\s٠-٩0-9:,\-]+$/, '').trim();
+      const rg = String(e.support ? e.support.range : '');
+      const ARe = t => String(t).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+      const rgt = rg.includes('-') ? ('الآيات ' + ARe(rg.split('-')[0]) + ' إلى ' + ARe(rg.split('-')[1])) : ('الآية ' + ARe(rg));
+      const posn = book ? ('تفسير القمص تادرس على ' + book + ' ' + ARe(String(e.ref_num || '').split(':')[0])) : '';
+      const q = ok ? `<div class="gq" hidden><p class="gqt">«${esc(e.support.quote)}»</p><p class="gfa">${esc(e.support.father)} · ${esc(rgt)}${posn ? ' · الموضع: ' + esc(posn) : ''}</p></div>` : '';
+      const tog = ok ? `<button class="gtog" type="button" aria-expanded="false">الاقتباس</button>` : '';
+      const refHtml = e.ref_num
+        ? `<span class="gref"><span class="gbook">${esc(book)}</span><bdi dir="ltr">${esc(e.ref_num)}</bdi></span>`
+        : `<span class="gref">${esc(e.ref)}</span>`;
+      return `<li class="gel${ok ? '' : ' nq'}"><div class="gehead"><span class="gslot">${esc(e.slot)}</span>${refHtml}${badge}${tog}</div><p class="getext">${esc(e.text)}</p>${q}</li>`;
+    }).join('');
+    box.innerHTML = `<p class="ggoal">${esc(d.goal)}</p><p class="gdir">${esc(d.direction)}</p><ul class="gelist">${els}</ul>`;
+    box.querySelectorAll('.gtog').forEach(b => b.onclick = () => {
+      const q = b.closest('.gel').querySelector('.gq'); if (!q) return;
+      const open = q.hidden; q.hidden = !open;
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      b.textContent = open ? 'إخفاء' : 'الاقتباس';
+    });
+  });
+}
+
 function render() {
   const g = cur, c = C.gregorianToCoptic(g.y, g.m, g.d), wd = C.WEEKDAYS[c.wd];
   const seas = S.season(g.y, g.m, g.d);
@@ -215,12 +259,13 @@ function render() {
   if (!has) {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${MIN} إلى ${MAX} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
   } else {
-    h += secHtml(blk, c) + (synHosted ? '' : synSection(c));
+    h += secHtml(blk, c) + goalHtml(g) + (synHosted ? '' : synSection(c));
     h += `<div class="sermrow">` + sermBlock(g) + reflBlock(blk) + `</div>`;
   }
   h += footBlock() + indexPill() + `</main>`;
   $('#app').innerHTML = h;
   bind();
+  if (has) renderGoal(g);
 }
 
 const medKey = p => p[0] + '|' + p[2];
@@ -631,6 +676,15 @@ function tileSpans(n) {                      // صفوف من ثلاثة مرب�
   return out;
 }
 let synHosted = false;
+/* مرجع القراءة: اسم السفر عربي والأرقام معزولة LTR عشان متتقلبش */
+const ARD = d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)];
+function refHtml(t) {
+  const s0 = String(t || '');
+  const s1 = s0.replace('اعمال', 'أعمال');
+  const m = s1.match(/^(.*?)([\d٠-٩]+\s*:\s*[\d٠-٩][\d٠-٩,،\- ]*)$/);
+  if (!m) return esc(s1);
+  return esc(m[1]) + '<bdi dir="ltr">' + m[2].replace(/\s+/g, ' ') + '</bdi>';
+}
 function secHtml(blk, c) {
   synHosted = false;
   if (!blk[2].length) return '<div class="note">لا توجد قراءات مسجلة لهذا اليوم في المصدر.</div>';
@@ -659,7 +713,7 @@ function secHtml(blk, c) {
         const ords = FEM.indexOf(label) > -1 ? ORD_F : ORD_M;
         label = label + ' ' + (ords[i] || AR(i + 1));
       }
-      h += `<div class="rd" style="grid-column:span ${spans[ti++]}" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(label)}</span><span class="refs">${rd[2].map(p => `<span>${esc(passageLabel(p))}</span>`).join('')}</span></button></div>`;
+      h += `<div class="rd" style="grid-column:span ${spans[ti++]}" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(label)}</span><span class="refs">${rd[2].map(p => `<span>${refHtml(passageLabel(p))}</span>`).join('')}</span></button></div>`;
     }
     h += `</div><div class="rdpanel" hidden><div class="txt"></div></div>`;
     h += '</div></section>';
