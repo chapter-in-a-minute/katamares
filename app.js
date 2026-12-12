@@ -17,13 +17,15 @@ let pkOpen = true;                         // date picker open/closed — must s
 const st = { get(k, f) { try { return localStorage.getItem(k) ?? f; } catch (_) { return f; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
 
 // theme + zoom
+/* أساس مقياس التكبير: اللي كان بيتعرض ١٢٠٪ هو ١٠٠٪ (طلب أبونا ١٢ ديسمبر) */
+const ZBASE = 1.2;
 let wheelLock = 0;
 function applyPrefs() {
   const t = st.get('kat-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = t;
   const tb = document.getElementById('th');
   if (tb) { const dk = t === 'dark'; tb.setAttribute('aria-pressed', dk ? 'true' : 'false'); tb.setAttribute('aria-label', dk ? 'الوضع النهاري' : 'الوضع الليلي'); }
-  document.documentElement.style.setProperty('--z', st.get('kat-z', '1'));
+  document.documentElement.style.setProperty('--z', st.get('kat-z', String(ZBASE)));
   document.documentElement.style.setProperty('--lh', st.get('kat-lh', '1.4'));
   wheelLock = Date.now() + 700;            // the text size changed row heights: browser scroll events in this window are not user choices
   requestAnimationFrame(realignWheels); setTimeout(realignWheels, 150); setTimeout(realignWheels, 450);
@@ -125,7 +127,9 @@ function commitWheel(kind, v) {
 function initWheels() { DateWheel.mount(document, commitWheel); }   /* السلوك من المكوّن المشترك */
 
 /* زرار واحد لضبط الكتابة + لوحته */
-const zoomPct = () => Math.round((+st.get('kat-z', '1')) * 100) + '%';
+/* طلب أبونا ١٢ ديسمبر: إعادة معايرة المقياس — اللي كان بيتعرض ١٢٠٪ يبقى ١٠٠٪
+   بنفس الحجم المرسوم بالحرف. المعروض = الفعلي ÷ ١.٢، والمدى يترتب على كده (٥٨٪–١٢٥٪). */
+const zoomPct = () => Math.round((+st.get('kat-z', String(ZBASE))) * 100 / ZBASE) + '%';
 function syncZval() { const v = document.getElementById('zval'); if (v) v.textContent = zoomPct(); const w = document.getElementById('zp2'); if (w) w.textContent = zoomPct(); }
 function closeAap() { const p = document.getElementById('aap'); if (p) p.classList.remove('on'); document.documentElement.style.overflow = ''; }
 function openAap() {
@@ -143,13 +147,13 @@ function openAap() {
       + '<div class="zpan-r"><a class="zbtn" href="' + INDEX + '">رجوع للفهرس</a></div>'
       + '<button class="zbtn zdone" type="button" data-a="x">تم</button></div>';
     document.body.appendChild(p);
-    const zoom = k => { const z = Math.min(1.5, Math.max(.7, +(+st.get('kat-z', '1') + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); syncZval(); };
+    const zoom = k => { const z = Math.min(1.5, Math.max(.7, +(+st.get('kat-z', String(ZBASE)) + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); syncZval(); };
     p.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
       const k = b.dataset.a;
       if (k === 'x') return closeAap();
       if (k === 'zm') return zoom(-.05);
       if (k === 'zp') return zoom(.05);
-      if (k === 'zr') { st.set('kat-z', '1'); applyPrefs(); return syncZval(); }
+      if (k === 'zr') { st.set('kat-z', String(ZBASE)); applyPrefs(); return syncZval(); }
       if (k === 'dl') return smDownloadAll();
       if (k === 'lc') { const v = +st.get('kat-lh', '1.4'); const nv = v >= 2.15 ? 1.1 : +(v + 0.15).toFixed(2); st.set('kat-lh', nv); applyPrefs(); }
     });
@@ -695,10 +699,10 @@ function setFromG(g) { cur = g; st.set('kat-last', ''); render(); }
 
 function bind() {
   $('#th').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; st.set('kat-theme', t); applyPrefs(); };
-  const zoom = k => { const z = Math.min(1.5, Math.max(.7, +(+st.get('kat-z', '1') + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); syncZval(); };
+  const zoom = k => { const z = Math.min(1.5, Math.max(.7, +(+st.get('kat-z', String(ZBASE)) + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); syncZval(); };
   document.querySelectorAll('.ktools [data-z]').forEach(b => b.onclick = () => {
     const k = b.dataset.z;
-    if (k === '0') { st.set('kat-z', '1'); applyPrefs(); return syncZval(); }
+    if (k === '0') { st.set('kat-z', String(ZBASE)); applyPrefs(); return syncZval(); }
     zoom(+k / 100);
   });
   const kmore = document.querySelector('.ktools [data-more]'); if (kmore) kmore.onclick = () => openAap();
