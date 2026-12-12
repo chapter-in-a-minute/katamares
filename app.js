@@ -202,9 +202,7 @@ function renderGoal(g) {
       const posn = book ? ('تفسير القمص تادرس على ' + book + ' ' + ARe(String(e.ref_num || '').split(':')[0])) : '';
       const q = ok ? `<div class="gq" hidden><p class="gqt">«${esc(e.support.quote)}»</p><p class="gfa">${esc(e.support.father)} · ${esc(rgt)}${posn ? ' · الموضع: ' + esc(posn) : ''}</p></div>` : '';
       const tog = ok ? `<button class="gtog" type="button" aria-expanded="false">الاقتباس</button>` : '';
-      const refHtml = e.ref_num
-        ? `<span class="gref"><span class="gbook">${esc(book)}</span><bdi dir="ltr">${esc(e.ref_num)}</bdi></span>`
-        : `<span class="gref">${esc(e.ref)}</span>`;
+      const refHtml = `<span class="gref">${refHtmlOf(e.ref)}</span>`;   // نفس مُنسّق المراجع بتاع كروت القراءات
       return `<li class="gel${ok ? '' : ' nq'}"><div class="gehead"><span class="gslot">${esc(e.slot)}</span>${refHtml}${badge}${tog}</div><p class="getext">${esc(e.text)}</p>${q}</li>`;
     }).join('');
     box.innerHTML = `<p class="ggoal">${esc(d.goal)}</p><p class="gdir">${esc(d.direction)}</p><ul class="gelist">${els}</ul>`;
@@ -709,6 +707,7 @@ function refHtml(t) {
   };
   return parts.map(one).join('<span class="rfsep"> · </span>');
 }
+const refHtmlOf = refHtml;   // اسم مستعار لكروت هدف اليوم
 function secHtml(blk, c) {
   synHosted = false;
   if (!blk[2].length) return '<div class="note">لا توجد قراءات مسجلة لهذا اليوم في المصدر.</div>';
