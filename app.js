@@ -18,7 +18,9 @@ const st = { get(k, f) { try { return localStorage.getItem(k) ?? f; } catch (_) 
 
 // theme + zoom
 /* أساس مقياس التكبير: اللي كان بيتعرض ١٢٠٪ هو ١٠٠٪ (طلب أبونا ١٢ ديسمبر) */
-const ZBASE = 1.2;
+const ZBASE = 1.296;
+/* المدى والخطوة على نفس أساس المعايرة: كل رقم × ١.٠٨ (نفس المدى المعروض والخطوة اللي كان عليها) */
+const ZMIN = 0.756, ZMAX = 1.62, ZSTEP = 0.054;
 let wheelLock = 0;
 function applyPrefs() {
   const t = st.get('kat-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -128,7 +130,7 @@ function initWheels() { DateWheel.mount(document, commitWheel); }   /* السل�
 
 /* زرار واحد لضبط الكتابة + لوحته */
 /* طلب أبونا ١٢ ديسمبر: إعادة معايرة المقياس — اللي كان بيتعرض ١٢٠٪ يبقى ١٠٠٪
-   بنفس الحجم المرسوم بالحرف. المعروض = الفعلي ÷ ١.٢، والمدى يترتب على كده (٥٨٪–١٢٥٪). */
+   بنفس الحجم المرسوم بالحرف. المعروض = الفعلي ÷ ١.٢٩٦، والمدى يترتب على كده. */
 const zoomPct = () => Math.round((+st.get('kat-z', String(ZBASE))) * 100 / ZBASE) + '%';
 function syncZval() { const v = document.getElementById('zval'); if (v) v.textContent = zoomPct(); const w = document.getElementById('zp2'); if (w) w.textContent = zoomPct(); }
 function closeAap() { const p = document.getElementById('aap'); if (p) p.classList.remove('on'); document.documentElement.style.overflow = ''; }
@@ -147,12 +149,12 @@ function openAap() {
       + '<div class="zpan-r"><a class="zbtn" href="' + INDEX + '">رجوع للفهرس</a></div>'
       + '<button class="zbtn zdone" type="button" data-a="x">تم</button></div>';
     document.body.appendChild(p);
-    const zoom = k => { const z = Math.min(1.5, Math.max(.7, +(+st.get('kat-z', String(ZBASE)) + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); syncZval(); };
+    const zoom = k => { const z = Math.min(ZMAX, Math.max(ZMIN, +(+st.get('kat-z', String(ZBASE)) + k).toFixed(3))); st.set('kat-z', z); applyPrefs(); syncZval(); };
     p.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
       const k = b.dataset.a;
       if (k === 'x') return closeAap();
-      if (k === 'zm') return zoom(-.05);
-      if (k === 'zp') return zoom(.05);
+      if (k === 'zm') return zoom(-ZSTEP);
+      if (k === 'zp') return zoom(ZSTEP);
       if (k === 'zr') { st.set('kat-z', String(ZBASE)); applyPrefs(); return syncZval(); }
       if (k === 'dl') return smDownloadAll();
       if (k === 'lc') { const v = +st.get('kat-lh', '1.4'); const nv = v >= 2.15 ? 1.1 : +(v + 0.15).toFixed(2); st.set('kat-lh', nv); applyPrefs(); }
@@ -699,11 +701,11 @@ function setFromG(g) { cur = g; st.set('kat-last', ''); render(); }
 
 function bind() {
   $('#th').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; st.set('kat-theme', t); applyPrefs(); };
-  const zoom = k => { const z = Math.min(1.5, Math.max(.7, +(+st.get('kat-z', String(ZBASE)) + k).toFixed(2))); st.set('kat-z', z); applyPrefs(); syncZval(); };
+  const zoom = k => { const z = Math.min(ZMAX, Math.max(ZMIN, +(+st.get('kat-z', String(ZBASE)) + k).toFixed(3))); st.set('kat-z', z); applyPrefs(); syncZval(); };
   document.querySelectorAll('.ktools [data-z]').forEach(b => b.onclick = () => {
     const k = b.dataset.z;
     if (k === '0') { st.set('kat-z', String(ZBASE)); applyPrefs(); return syncZval(); }
-    zoom(+k / 100);
+    zoom(+k > 0 ? ZSTEP : -ZSTEP);
   });
   const kmore = document.querySelector('.ktools [data-more]'); if (kmore) kmore.onclick = () => openAap();
   const kth = document.querySelector('.ktools [data-th]'); if (kth) kth.onclick = () => { const t = $('#th'); if (t) t.click(); };
