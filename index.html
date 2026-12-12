@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-1402">
+<meta name="app-build" content="kat-metabuild-1425">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -240,8 +240,8 @@ function place(){var t=document.querySelector('.tbtn.thm,[data-theme-toggle],#th
  if(t){var r=t.getBoundingClientRect();if(r.width>0){
    var top=Math.round(r.top+(window.pageYOffset||0));
    /* طلب أبونا ١٢ ديسمبر: على الموبايل «رجوع» ينزل الصف التاني قصاد حبة «السبت» */
-   if(W<=520){var d=document.querySelector('#app .tplhead .daybtn');
-     top = d ? Math.round(d.getBoundingClientRect().top+(window.pageYOffset||0)) : top+49;}
+   var d=document.querySelector('#app .tplhead .daybtn');
+   if(d){ top = Math.round(d.getBoundingClientRect().top+(window.pageYOffset||0)); }
    p.style.setProperty('top',top+'px','important');p.style.setProperty('right','12px','important');return}}
  p.style.setProperty('top','8px','important');p.style.setProperty('right','14px','important');}
 function hideLbl(){var lbs=document.querySelectorAll('a.ib .bl,a.tbk .bl,a.bk .bl,a.ib .lbl,a.tbk .lbl');for(var i=0;i<lbs.length;i++)lbs[i].style.setProperty('display','none','important')}
@@ -309,47 +309,41 @@ body:has(#up-pill.on) #app{padding-bottom:0!important}
    وحبة اليوم + «إخفاء التاريخ» في صف تحتها. بنحط القيم inline عشان تغلب أي قاعدة تانية. */
 (function(){
   function fix(){
-    var W=document.documentElement.clientWidth||360;
     var t=document.getElementById('th');
-    if(t){
-      if(W<=520){
-        /* طلب أبونا ١٢ ديسمبر: الشمس يمين جنب «رجوع» — بنحسب مكانها من حبة الرجوع نفسها */
-        /* الشمس في مكان «رجوع» القديم فوق يمين — نفس حرف اليمين بالظبط */
-        t.style.setProperty('left','auto','important');
-        t.style.setProperty('right','0px','important');
-      } else { t.style.removeProperty('left'); t.style.removeProperty('right'); }
-    }
+    if(t){ t.style.setProperty('left','auto','important'); t.style.setProperty('right','0px','important'); }
     var h=document.querySelector('.tplhead .hdl'); if(!h) return;
-    /* كثافة: حبات اليوم والتاريخ ٣٦px ظاهرة و٤٤px لمس (inline عشان يغلب أي قاعدة) */
     var d0=h.querySelector('.daybar'), c0=h.querySelector('.chg'), b0=d0&&d0.querySelector('.daybtn');
-    if(d0){ var dh=(W<=520?'30px':'36px'); d0.style.setProperty('height',dh,'important'); d0.style.setProperty('min-height',dh,'important'); }
-    if(c0){ c0.style.setProperty('height','36px','important'); c0.style.setProperty('min-height','36px','important'); }
-    if(b0){ var bh=(W<=520?'30px':'36px'); b0.style.setProperty('height',bh,'important'); b0.style.setProperty('min-height',bh,'important'); }
-    if(W>520){ h.style.removeProperty('top'); h.style.removeProperty('left'); h.style.removeProperty('flex-direction'); h.style.removeProperty('width'); h.style.removeProperty('gap'); return; }
-    /* ٦٣px: حبة اليوم تبدأ ١٨+٣٦+١٣ = ٦٧px → الفراغ تحت «إخفاء التاريخ» ١٣px زي ما أبونا طلب */
-    /* طلب أبونا ١٢ ديسمبر (تاني): الصف ٣٠px بدل ٣٦ والعنوان يلزق تحته */
-    h.style.setProperty('top','58px','important');
-    h.style.setProperty('left','12px','important');
-    h.style.removeProperty('right');
-    h.style.setProperty('width','auto','important');
+    if(d0){ d0.style.setProperty('height','30px','important'); d0.style.setProperty('min-height','30px','important'); d0.style.setProperty('width','auto','important'); }
+    if(b0){ b0.style.setProperty('height','30px','important'); b0.style.setProperty('min-height','30px','important'); }
+    var hh=document.querySelector('.tplhead h1'), bk=document.querySelector('.tplhead>.bk');
+    /* طلب أبونا ١٢ ديسمبر: صف «السبت/رجوع» ينزل تحت العنوان — مش حاجز بين اللوجو والعنوان.
+       التخطيط flex بالترتيب: اللوجو ١ · العنوان ٢ · صف الحبايب ٣ (فيه قواعد order قديمة لازم تتغلب) */
+    if(hh && hh.nextElementSibling!==h) hh.after(h);
+    try{
+      if(bk) bk.style.setProperty('order','1','important');
+      if(hh) hh.style.setProperty('order','2','important');
+      h.style.setProperty('order','3','important');
+      void h.offsetHeight;   /* إجبار إعادة التخطيط قبل القياس */
+    }catch(e){}
+    h.style.removeProperty('top'); h.style.removeProperty('left'); h.style.removeProperty('right');
+    h.style.setProperty('position','static','important');
+    h.style.setProperty('width','100%','important');
     h.style.setProperty('display','flex','important');
     h.style.setProperty('flex-direction','row','important');
     h.style.setProperty('align-items','center','important');
+    h.style.setProperty('justify-content','flex-end','important');
     h.style.setProperty('gap','8px','important');
-    var d=h.querySelector('.daybar'), c=h.querySelector('.chg');
-    if(d) d.style.setProperty('width','auto','important');
-    /* العنوان يلزق تحت صف «السبت/رجوع» بفراغ ٣px — بنحسب الهامش من القياس الفعلي */
+    h.style.setProperty('margin-top','2px','important');
+    /* العنوان يلزق تحت اللوجو بفراغ ٣px — محسوب من القياس الفعلي */
     try{
-      var hh=document.querySelector('.tplhead h1'), bb=h.querySelector('.daybtn');
-      if(hh&&bb){
+      if(hh&&bk){
         var cs=getComputedStyle(hh), m=parseFloat(cs.marginTop)||0;
         var base=hh.getBoundingClientRect().top-m;
-        var nm=Math.max(0,Math.round(bb.getBoundingClientRect().bottom+3-base));
+        var nm=Math.round(bk.getBoundingClientRect().bottom+3-base);
         if(Math.abs(nm-m)>0.5) hh.style.setProperty('margin-top',nm+'px','important');
       }
     }catch(e){}
-    /* «إخفاء التاريخ»: العرض من الـCSS (نفس عرض حبة اليوم بالظبط) */
-    if(c){ c.style.removeProperty('width'); c.style.removeProperty('padding'); }
+    if(c0){ c0.style.removeProperty('width'); c0.style.removeProperty('padding'); }
   }
   fix(); setTimeout(fix,300); setTimeout(fix,1200);
   addEventListener('resize',fix,{passive:true});
@@ -430,42 +424,28 @@ body:has(#pk.closed) #app .tplhead h1{margin-top:19px!important}
 #app .picker .dw .whw .band{top:calc(30px*var(--z,1))!important;height:calc(30px*var(--z,1))!important}
 </style>
 <style id="hdr-theme-right">
-/* طلب أبونا ١٢ ديسمبر (صورة «عظات يومية»): الشمس تروح يمين جنب «رجوع»،
-   والشمال يرجع فيه الزرارين اللي كانوا فيه: «اليوم» + «إخفاء التاريخ».
-   الشمس مكانها inline من hdr-rows-js (left:12 !important) فالتعديل في السكربت نفسه.
-   هنا بس: نضيّق «رجوع» شوية على الموبايل عشان الشمس تلاقي مكان،
-   ونزحزح العنوان تحت صف الزرارين في الحالتين (مفتوح/مقفول) عشان مفيش قفزة في الرأس. */
-@media (max-width:520px){
-  #backPill{width:88px!important;min-width:88px!important}
-  #backPill#backPill{height:30px!important;min-height:30px!important;max-height:30px!important}
-  #backPill#backPill::after{inset:-7px!important}
-  body:has(#pk:not(.closed)) #app .tplhead h1{margin-top:19px!important}
-  /* طلب أبونا ١٢ ديسمبر: الشمس تاخد مكان «رجوع» فوق يمين، و«رجوع» ينزل الصف التاني يمين
-     قصاد «السبت» (نفس اليمين 12px، ونفس ارتفاع الصف ٦٧–١٠٣). */
-  /* مكان «رجوع» الافتراضي قبل ما سكربت المكان يقيس (يمنع أي قفزة أول تحميل) */
-  #backPill{top:62px!important}
-  /* «إخفاء التاريخ» في الفراغ اللي فوق شمال (نفس صف الأيقونة والشمس) */
-  /* «السبت» أخف: خط ١٣.٥px + padding ١٢px + ظل أهدى، وعرضه على قد كلامه (طلب أبونا ١٢ ديسمبر) */
-  /* (html prefix عشان يغلب قواعد style.css اللي فيها html #app … !important) */
-  /* طلب أبونا ١٢ ديسمبر: «السبت» يرجع على الشمال بنفس محور «إخفاء التاريخ»،
-     والحبتين بنفس المقاس بالظبط (عرض ٧٨px · ارتفاع ٣٦px · خط ١٣px · padding 0 10px). */
-  html #app .tplhead>.hdl{left:12px!important;width:auto!important;justify-content:flex-start!important}
-  html #app .tplhead>.hdl>.daybar{width:auto!important;align-items:center!important}
-  html #app .tplhead>.hdl>.daybar .daybtn,
-  html #app .tplhead>.hdl>#chg{width:calc(78px*var(--z,1))!important;min-width:0!important;height:36px!important;min-height:36px!important;
-    font-size:calc(13px*var(--z,1))!important;padding:0 10px!important;justify-content:center!important}
-  html #app .tplhead>.hdl>.daybar .daybtn{
-    box-shadow:0 2px 6px rgba(90,60,30,.14),inset 0 1px 0 rgba(255,255,255,.18)!important}
-  html #app .tplhead .daybar.daybar .daybtn::after{inset:-4px!important}
-  html[data-theme="dark"] #app .tplhead>.hdl>.daybar .daybtn,html.dark #app .tplhead>.hdl>.daybar .daybtn{
-    box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)!important}
-  #app .tplhead>.hdl>#chg{position:absolute!important;top:-49px!important;left:0!important;
-    width:max-content!important;max-width:none!important;height:36px!important;min-height:36px!important;
-    padding:0 10px!important;font-size:calc(13px*var(--z,1))!important;white-space:nowrap!important;z-index:3!important}
-}
-@media (max-width:379px){#backPill{width:78px!important;min-width:78px!important}}
-/* ٣٢٠px: المساحة بين الأيقونة و«رجوع» ٣٨px بس → «رجوع» ٦٤px عشان الشمس (٣٦px) تعدّي بفراغ ٨px */
-@media (max-width:359px){#backPill{width:64px!important;min-width:64px!important;font-size:13px!important;padding-inline:0!important}}
+/* طلب أبونا ١٢ ديسمبر (آخر نسخة): هيدر واحد متسق من ٣٢٠ للديسكتوب.
+   الصف الأول: «إخفاء التاريخ» شمال · اللوجو نص · الشمس يمين.
+   بعد اللوجو مباشرة: العنوان + السطر اللي تحته.
+   وبعدهم صف واحد: «السبت» شمال · «رجوع» يمين. ثم الخط الفاصل. */
+html #app .tplhead>.bk{display:block!important;margin-inline:auto!important;width:max-content!important;margin-top:-13px!important}
+html #app .tplhead>.hdl{position:static!important;width:100%!important;margin:2px 0 0!important;padding:0!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important}
+html #app .tplhead>.hdl>.daybar{width:auto!important;align-items:center!important}
+html #app .tplhead>.hdl>.daybar .daybtn{width:auto!important;min-width:0!important;height:30px!important;min-height:30px!important;
+  font-size:calc(13px*var(--z,1))!important;padding:0 10px!important;justify-content:center!important;
+  box-shadow:0 2px 6px rgba(90,60,30,.14),inset 0 1px 0 rgba(255,255,255,.18)!important}
+html #app .tplhead .daybar.daybar .daybtn::after{inset:-7px!important}
+html[data-theme="dark"] #app .tplhead>.hdl>.daybar .daybtn,html.dark #app .tplhead>.hdl>.daybar .daybtn{
+  box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)!important}
+/* «إخفاء التاريخ» ثابت فوق شمال (نفس مكانه) — الـhdl بقى static فبنثبّته على .tplhead */
+html #app .tplhead>.hdl>#chg{position:absolute!important;top:14px!important;left:12px!important;
+  width:calc(78px*var(--z,1))!important;min-width:0!important;height:36px!important;min-height:36px!important;
+  padding:0 10px!important;font-size:calc(13px*var(--z,1))!important;white-space:nowrap!important;z-index:3!important}
+/* «رجوع»: نفس ارتفاع الصف ٣٠px بنفس العرض ومنطقة لمس ٤٤ */
+#backPill{width:88px!important;min-width:88px!important}
+#backPill#backPill{height:30px!important;min-height:30px!important;max-height:30px!important}
+#backPill::after{inset:-7px!important}
 </style>
 <style id="daterow-level">
 /* طلب أبونا ١٢ ديسمبر: «٣ كيهك» و«١٢ ديسمبر» على نفس السطر بالظبط، وكذلك السنتين.
@@ -488,7 +468,12 @@ html #app .tplhead>.hdl>.daybar .daybtn{font-size:calc(13.5px*var(--z,1))!import
 html body #app>header.top,html body #app header.top{border-bottom:0!important;border-bottom-width:0!important}
 html #app .tplhead>h1{line-height:1.22!important}
 /* فراغات أقل في الكتلة: العنوان→الخط ٦px · الخط→الكارت ٦px · الكارت→البانل ٨px */
-html #app .tplhead::after{margin-top:4px!important}
+html #app .tplhead::after{margin-top:3px!important}
+html #app header.top>.wrap{min-height:0!important;height:auto!important;padding:0!important;margin-bottom:0!important}
+html #app header.top>.wrap::after,html #app header.top>.wrap::before{display:none!important}
+html #app .tplhead>.hdl{width:100%!important;max-width:none!important;margin-inline:0!important;margin-left:0!important;margin-right:0!important;padding:0!important}
+html #app .tplhead{margin-bottom:0!important;padding-bottom:0!important}
+
 html #app .hero{margin-top:4px!important}
 html #app .picker{margin-top:8px!important}
 html #app .picker .dw .whi{line-height:1.2!important}
