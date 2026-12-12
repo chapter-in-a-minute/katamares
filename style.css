@@ -770,9 +770,8 @@ html[data-theme="dark"] .sec.goal .gq{background:#2a2318;border-color:#3f3527}
 .sec.goal .gtog{flex:0 0 auto;height:24px;line-height:22px;padding:0 10px;font-size:11px}
 .sec.goal .secb{background:var(--paper,#f5efe3)}
 html[data-theme="dark"] .sec.goal .secb{background:#171310}
-.rd .refs bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;font-variant-numeric:tabular-nums}
-/* عزل كامل للاتجاه في المراجع الرقمية عشان المدى ما يتقلبش */
-.sec.goal .gref bdi,.rd .refs bdi{unicode-bidi:isolate-override!important;direction:ltr!important;display:inline-block;font-variant-numeric:tabular-nums}
+/* عزل LTR لكل مرجع في أي كارت (عشية/باكر/قداس/هدف اليوم): المدى يفضل تصاعدي والأرقام متقلبش */
+.rd .refs bdi,.rd .ps bdi,.sec.goal .gref bdi,.refl bdi,[class*="refs"] bdi{unicode-bidi:isolate-override!important;direction:ltr!important;display:inline-block;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sec.goal .gq,.sec.goal .gqt{max-height:none!important;overflow:visible!important}
 .sec.goal .gqt{display:block!important;-webkit-line-clamp:none!important;-webkit-box-orient:initial!important;white-space:normal!important}
 .sec.goal .gqt{font-size:13.6px!important;line-height:1.95!important;color:var(--ink2,#3b2f24)!important}
