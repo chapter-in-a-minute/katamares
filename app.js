@@ -807,9 +807,19 @@ function warmOffline() {
     if (navigator.onLine === false) return;
     /* واحد ورا التاني مش مع بعض، عشان ما نزحمش الشبكة */
     const go = async () => {
-      for (const u of ['data/verses.json', 'data/synaxarium.json']) {
+      for (const u of ['data/verses.json', 'data/synaxarium.json', 'data/sermons/index.json']) {
         try { await fetch(DB + u); } catch (_) { }
       }
+      /* عظات الأيام القريبة: أيام قليلة حوالين النهاردة تتخزن كمان،
+         فالتنقل بين الأيام أوفلاين يلاقي نص العظة مش فاضي. */
+      try {
+        const g = cur || today();
+        for (let n = -2; n <= 2; n++) {
+          const t = new Date(g.y, g.m - 1, g.d + n);
+          const k = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+          try { await fetch(DB + 'data/sermons/' + k + '.json'); } catch (_) { }
+        }
+      } catch (_) { }
     };
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 2500);
   } catch (_) { }
