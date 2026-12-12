@@ -795,35 +795,58 @@ function loadExtras() {
   smLoad(g0).then(j => { if (j) repaint(); else smPaintSerm(g0); }).then(() => { smPre(g0); katAutoSerm(); });
 }
 
-/* تسخين الأوفلاين: بعد ما الصفحة تخلص، نطلب ملفات القراءات والسنكسار بهدوء عشان
-   الـSW يخزّنها، فأول فتح أوفلاين يلاقيها. بنحترم saveData والشبكات البطيئة
-   وبنستنى وقت فراغ، فمش بيعطّل الفتح ولا بياكل نت على الفاضي. */
-function warmOffline() {
+/* تسخين الأوفلاين: بيشتغل مع **كل فتح** للتطبيق (ومع كل رجوع للتطبيق من الخلفية)،
+   مش عند التثبيت بس — طلب أبونا ١٢ ديسمبر: «التحديثات تنزل بمجرد فتح التطبيق».
+   الفتح: فهرس العظات + القراءات + السنكسار + أيام النهاردة ±٢.
+   الرجوع من الخلفية: فهرس العظات بس (٧ كيلو) + أي يوم ناقص من النافذة،
+   فمفيش نت بيتصرف على الفاضي. كله في الخلفية وبدون أي زرار. */
+let warming = false, warmDayKey = '';
+function warmOffline(opts) {
+  const resume = !!(opts && opts.resume);
   try {
     const c = navigator.connection || {};
     if (c.saveData) return;
     if (c.effectiveType && /(^|-)2g$/.test(c.effectiveType)) return;   /* 2G بس: 3G عادي جدًا على الموبايل */
     if (c.downlink && c.downlink < 0.5) return;
     if (navigator.onLine === false) return;
-    /* واحد ورا التاني مش مع بعض، عشان ما نزحمش الشبكة */
+    if (warming) return;
+    const base = today();
+    const key = base.y + '-' + String(base.m).padStart(2, '0') + '-' + String(base.d).padStart(2, '0');
+    const newDay = key !== warmDayKey;
+    const dayKeys = [];
+    for (let n = -2; n <= 2; n++) {
+      const t = new Date(base.y, base.m - 1, base.d + n);
+      dayKeys.push(t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'));
+    }
+    if (cur) { const ck = cur.y + '-' + String(cur.m).padStart(2, '0') + '-' + String(cur.d).padStart(2, '0'); if (dayKeys.indexOf(ck) < 0) dayKeys.push(ck); }
     const go = async () => {
-      for (const u of ['data/verses.json', 'data/synaxarium.json', 'data/sermons/index.json']) {
-        try { await fetch(DB + u); } catch (_) { }
-      }
-      /* عظات الأيام القريبة: أيام قليلة حوالين النهاردة تتخزن كمان،
-         فالتنقل بين الأيام أوفلاين يلاقي نص العظة مش فاضي. */
       try {
-        const g = cur || today();
-        for (let n = -2; n <= 2; n++) {
-          const t = new Date(g.y, g.m - 1, g.d + n);
-          const k = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
-          try { await fetch(DB + 'data/sermons/' + k + '.json'); } catch (_) { }
+        /* واحد ورا التاني مش مع بعض، عشان ما نزحمش الشبكة */
+        if (!resume || newDay) {
+          for (const u of ['data/verses.json', 'data/synaxarium.json']) { try { await fetch(DB + u); } catch (_) { } }
         }
-      } catch (_) { }
+        try { await fetch(DB + 'data/sermons/index.json'); } catch (_) { }
+        for (const k of dayKeys) {
+          const url = DB + 'data/sermons/' + k + '.json';
+          if (resume && !newDay) {                       /* رجوع سريع: الناقص بس */
+            try { if (await caches.match(url, { ignoreSearch: true })) continue; } catch (_) { }
+          }
+          try { await fetch(url); } catch (_) { }
+        }
+        warmDayKey = key;
+      } finally { warming = false; }
     };
-    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 2500);
-  } catch (_) { }
+    warming = true;
+    if (resume) go();
+    else if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 });
+    else setTimeout(go, 2500);
+  } catch (_) { warming = false; }
 }
+/* الرجوع للتطبيق من الخلفية (آيفون بيعمل resume مش reload) = فتح جديد */
+try {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') warmOffline({ resume: true }); });
+  window.addEventListener('pageshow', e => { if (e.persisted) warmOffline({ resume: true }); });
+} catch (_) { }
 
 /* تحميل بيانات الأيام: شبكة بمهلة ٨ ثواني، وبعدها الكاش المتخزن. الهدف إن الصفحة
    ماتفضلش على السكلتون لو الشبكة بطيئة أو واقفة — وده اللي كان بيشغّل كارت
