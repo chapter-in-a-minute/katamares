@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-1425">
+<meta name="app-build" content="kat-metabuild-1432">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -426,11 +426,14 @@ body:has(#pk.closed) #app .tplhead h1{margin-top:19px!important}
 <style id="hdr-theme-right">
 /* طلب أبونا ١٢ ديسمبر (آخر نسخة): هيدر واحد متسق من ٣٢٠ للديسكتوب.
    الصف الأول: «إخفاء التاريخ» شمال · اللوجو نص · الشمس يمين.
-   بعد اللوجو مباشرة: العنوان + السطر اللي تحته.
-   وبعدهم صف واحد: «السبت» شمال · «رجوع» يمين. ثم الخط الفاصل. */
+   «السبت» و«رجوع» طلعوا فوق تحت الأزرار العليا (عمودين على جنبي العنوان).
+   العنوان + السطر اللي تحته لازقين تحت اللوجو. ثم الخط الفاصل. */
 html #app .tplhead>.bk{display:block!important;margin-inline:auto!important;width:max-content!important;margin-top:-13px!important}
-html #app .tplhead>.hdl{position:static!important;width:100%!important;margin:2px 0 0!important;padding:0!important;
-  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important}
+/* الحاوية .hdl ما بتعملش صندوق خالص (display:contents): «السبت» و«رجوع» بيتثبتوا
+   مباشرة تحت الأزرار العليا، و#chg يفضل متعلّق بـ.tplhead زي ما هو. */
+html #app .tplhead>.hdl{display:contents!important}
+html #app .tplhead>.hdl>.daybar{position:absolute!important;top:55px!important;left:12px!important;width:auto!important;
+  height:30px!important;margin:0!important;display:flex!important;align-items:center!important;z-index:3!important}
 html #app .tplhead>.hdl>.daybar{width:auto!important;align-items:center!important}
 html #app .tplhead>.hdl>.daybar .daybtn{width:auto!important;min-width:0!important;height:30px!important;min-height:30px!important;
   font-size:calc(13px*var(--z,1))!important;padding:0 10px!important;justify-content:center!important;
