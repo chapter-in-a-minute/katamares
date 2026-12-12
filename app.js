@@ -804,10 +804,6 @@ let warming = false, warmDayKey = '';
 function warmOffline(opts) {
   const resume = !!(opts && opts.resume);
   try {
-    const c = navigator.connection || {};
-    if (c.saveData) return;
-    if (c.effectiveType && /(^|-)2g$/.test(c.effectiveType)) return;   /* 2G بس: 3G عادي جدًا على الموبايل */
-    if (c.downlink && c.downlink < 0.5) return;
     if (navigator.onLine === false) return;
     if (warming) return;
     const base = today();
@@ -848,6 +844,41 @@ try {
   window.addEventListener('pageshow', e => { if (e.persisted) warmOffline({ resume: true }); });
 } catch (_) { }
 
+/* تنزيل كل العظات في الخلفية (طلب أبونا ١٢ ديسمبر: «كل العظات تنزل مش الرقم الصغير ده»).
+   بيمشي يوم ورا يوم بهدوء، بيتخطى اللي متخزن، ولو النت قطع بيقف ويكمّل في الفتحة اللي بعدها
+   لأنه بيقرأ الكاش الأول. مفيش أي سؤال ومفيش استثناء saveData — في كل الحالات بينزّل. */
+let sermAllBusy = false;
+function sermProgLine(done, total) {
+  try {
+    let el = document.getElementById('sermprog');
+    const host = document.getElementById('app');
+    if (!host) return;
+    if (!el) { el = document.createElement('div'); el.id = 'sermprog'; el.className = 'sermprog'; host.appendChild(el); }
+    el.textContent = 'العظات أوفلاين: ' + done + ' من ' + total + ' يوم';
+    el.setAttribute('data-done', String(done)); el.setAttribute('data-total', String(total));
+  } catch (_) { }
+}
+async function sermAll() {
+  if (sermAllBusy || navigator.onLine === false) return;
+  sermAllBusy = true;
+  try {
+    const idx = await smIndex();
+    if (!idx || !idx.size) return;
+    const keys = [...idx.keys()].sort();
+    const has = async k => { try { return !!(await caches.match(DB + 'data/sermons/' + k + '.json', { ignoreSearch: true })); } catch (_) { return false; } };
+    let done = 0;
+    for (const k of keys) if (await has(k)) done++;
+    sermProgLine(done, keys.length);
+    for (const k of keys) {
+      if (navigator.onLine === false) break;
+      if (await has(k)) continue;
+      try { const r = await fetch(DB + 'data/sermons/' + k + '.json'); if (!r || !r.ok) break; } catch (_) { break; }
+      done++; sermProgLine(done, keys.length);
+      await new Promise(r => setTimeout(r, 100));          /* دفعات صغيرة: ما نزحمش الشبكة ولا الواجهة */
+    }
+  } catch (_) { } finally { sermAllBusy = false; }
+}
+
 /* تحميل بيانات الأيام: شبكة بمهلة ٨ ثواني، وبعدها الكاش المتخزن. الهدف إن الصفحة
    ماتفضلش على السكلتون لو الشبكة بطيئة أو واقفة — وده اللي كان بيشغّل كارت
    «التطبيق ما فتحش صح» عند أبونا. */
@@ -872,6 +903,7 @@ async function init() {
   render();
   loadExtras();                            /* التأملات والعظات بعد أول رسم، مش قبله */
   warmOffline();                           /* تسخين ملفات القراءات والسنكسار بهدوء بعد الفتح */
+  setTimeout(sermAll, 6000);                /* تنزيل كل العظات في الخلفية بعد ما الصفحة تستقر */
   fitDayBtn();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDayBtn);
   const sq = new URLSearchParams(location.search).get('serm');       // رابط مباشر لعظة: ?serm=3

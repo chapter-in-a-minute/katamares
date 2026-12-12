@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-2305">
+<meta name="app-build" content="kat-metabuild-2320">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -449,6 +449,12 @@ html #app .tplhead>.hdl>#chg{position:absolute!important;top:14px!important;left
 #backPill{width:88px!important;min-width:88px!important}
 #backPill#backPill{height:30px!important;min-height:30px!important;max-height:30px!important}
 #backPill::after{inset:-7px!important}
+</style>
+<style id="sermprog-style">
+/* سطر تقدّم صغير لتنزيل العظات أوفلاين — ما يزحمش الواجهة */
+html #app>#sermprog{margin:10px auto 2px;max-width:520px;text-align:center;font-family:var(--head);
+  font-size:calc(11.5px*var(--z));font-weight:600;color:#8a6a1f;opacity:.85;padding:0 12px}
+html[data-theme="dark"] #app>#sermprog,html.dark #app>#sermprog{color:#d9b36a}
 </style>
 <style id="date-smaller">
 /* طلب أبونا ١٢ ديسمبر: الرقمين والكلمة بتوعهم في بانل التاريخ يصغروا ~١١٪ —
