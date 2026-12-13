@@ -699,9 +699,9 @@ function refHtml(t) {
     let num = m[2].trim().replace(/\s*:\s*/g, ': ').replace(/\s*-\s*/g, '-').replace(/\s*[,،]\s*/g, '، ')
       .replace(/([\d٠-٩]+)-\1(?![\d٠-٩])/g, '$1');                 // «٤٠-٤٠» ← «٤٠»
     const mm = num.match(/^([\d٠-٩]+): ([\d٠-٩]+(?:، [\d٠-٩]+)*)$/);
-    if (mm) {                                                          // آيات متعددة: ترتيب تصاعدي وأرقام عربية
+    if (mm) {                                                          // آيات متعددة: أرقام عربية وفاصلة عربية، بترتيب المصدر كما هو
       const nums = mm[2].split('، ').map(x => parseInt(A2EN(x), 10)).filter(n => !isNaN(n));
-      if (nums.length > 1) num = mm[1] + ': ' + nums.sort((a, b) => a - b).map(EN2AR).join('،\u00A0');  // فاصلة عربية + مسافة غير فاصلة
+      if (nums.length > 1) num = mm[1] + ': ' + nums.map(EN2AR).join('،\u00A0');  // ممنوع أي ترتيب رقمي: ترتيب القطمارس مقصود
     }
     return (book ? esc(book) + ' ' : '') + '<bdi dir="ltr">' + esc(num) + '</bdi>';
   };
@@ -756,8 +756,11 @@ function fill(card) {
     let last = null; const seen = new Set();
     for (const [c, a, z] of parseRef(p[2])) {
       const ch = bk && bk[c]; if (!ch) continue;
-      for (const v of Object.keys(ch).map(Number).sort((x, y) => x - y)) {
-        if (v < a || v > z || seen.has(c + ':' + v)) continue;
+      const maxV = Math.max(...Object.keys(ch).map(Number));
+      const zz = z >= 999 ? maxV : z;                                  // ٩٩٩ = آخر الإصحاح
+      const order = []; for (let v = a; v <= zz; v++) order.push(v);    // ترتيب المصدر كما هو، بلا ترتيب رقمي
+      for (const v of order) {
+        if (!ch[v] || seen.has(c + ':' + v)) continue;
         seen.add(c + ':' + v);
         if (last !== null && c !== last) h += `<div class="ps">الإصحاح ${AR(c)}</div>`;
         last = c; h += `<p><sup>${AR(v)}</sup>${esc(ch[v])}</p>`;
