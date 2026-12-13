@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-0503">
+<meta name="app-build" content="kat-metabuild-0505">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -246,7 +246,9 @@ function place(){var t=document.querySelector('.tbtn.thm,[data-theme-toggle],#th
  var d=document.querySelector('#app .tplhead>.hdl>.daybar');
  if(d){var dr=d.getBoundingClientRect();if(dr.width>0){
    p.style.setProperty('top',(dr.top+window.scrollY)+'px','important');
-   p.style.setProperty('right',dr.left+'px','important');
+   var moon=document.querySelector('#app .tplhead>#th');
+   var mr=moon&&moon.getBoundingClientRect();
+   p.style.setProperty('right',(mr&&mr.width?document.documentElement.clientWidth-mr.left+8:dr.left)+'px','important');
    return;}}
  var W=document.documentElement.clientWidth||390;
  if(t){var r=t.getBoundingClientRect();if(r.width>0){
@@ -519,6 +521,39 @@ html #app .tplhead .daybar.daybar .daybtn::after,#backPill#backPill::after{inset
   /* العنوان والوصف تحت الأزرار على الشاشات الضيقة فقط. */
   html #app .tplhead>h1{padding-top:48px!important}
 }
+</style>
+<style id="daily-controls-and-readings">
+/* الوضع والرجوع على نفس صف زر اليوم. */
+html #app .tplhead>#th#th{top:55px!important}
+/* أزرار القراءات في المنتصف، بعرض زر عظات جنب تأمل. */
+html #app main :is(.sec.reading,#goalsec)>.sech{
+  width:50%!important;height:50px!important;min-height:50px!important;
+  padding:7px 22px!important;margin-inline:auto!important;
+}
+html #app main:has(.sermrow>.reflbtn) :is(.sec.reading,#goalsec)>.sech{width:calc(50% - 5px)!important}
+html #app main :is(.sec.reading,#goalsec)>.sech>.sh{font:800 calc(17px*var(--z,1))/1.35 var(--head)!important}
+html #app main :is(.sec.reading,#goalsec)>.sech>.chev{font-size:11px!important}
+</style>
+<style id="daily-goal-layout">
+/* العنوان والعدد في صفين قصيرين داخل الزر من غير تغيير النص. */
+html #app main #goalsec>.sech{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-content:center;justify-items:center;text-align:center}
+html #app main #goalsec>.sech>.sh{white-space:nowrap}
+html #app main #goalsec>.sech>.sc{font-size:10px!important;line-height:1;text-align:center;white-space:nowrap;max-width:100%}
+html #app main #goalsec>.sech>.chev{position:absolute;inset-inline-end:8px;top:0;height:100%;display:grid;align-items:center}
+/* نفس خط وألوان الأزرار؛ الهدف والاتجاه أولًا، ثم قائمة القراءات. */
+#goalsec>.secb{background:transparent}
+#goalsec .goalbody{--goal-line:rgba(176,141,63,.50);--goal-card:#fffdf8;--goal-intro:#f6ead0;--goal-ink:#7c2233;--goal-text:#3b2f24;--goal-shadow:0 2px 6px rgba(90,60,30,.10);display:grid;gap:8px;font-family:var(--head);max-width:560px}
+html[data-theme="dark"] #goalsec .goalbody{--goal-line:rgba(217,179,106,.48);--goal-card:#241d17;--goal-intro:#35291c;--goal-ink:#f2ce8d;--goal-text:#efe7da;--goal-shadow:0 2px 6px rgba(0,0,0,.35)}
+#goalsec .goalbody :is(.ggoal,.gdir,.gel,.gnone,.gload){min-width:0;border:1px solid var(--goal-line);border-radius:14px;box-shadow:var(--goal-shadow);margin:0;overflow-wrap:anywhere}
+#goalsec .ggoal{padding:10px 12px;background:var(--goal-intro);color:var(--goal-ink);font-size:calc(15px*var(--z,1));font-weight:800;line-height:1.45}
+#goalsec .gdir{padding:8px 11px;background:var(--goal-card);border-inline-start:3px solid var(--gold);color:var(--goal-text);font-size:calc(12px*var(--z,1));line-height:1.5}
+#goalsec .gelist{gap:6px}
+#goalsec .gelist>.gel{background:var(--goal-card);padding:8px 10px}
+#goalsec .gelist>.gel.nq{border-style:dashed}
+#goalsec .gehead{gap:4px 6px}
+#goalsec .gslot,#goalsec .gtog{color:var(--goal-ink)}
+#goalsec .getext{margin-top:4px;color:var(--goal-text);line-height:1.5;font-size:calc(11px*var(--z,1))}
+#goalsec .gnone,#goalsec .gload{padding:9px 11px;background:var(--goal-card);color:var(--goal-text)}
 </style>
 </body>
 </html>
