@@ -55,6 +55,23 @@ function checkRef(ref) {
   return null;
 }
 const REQ = ['slot', 'ref', 'v', 'x'];
+function legacyChecks(key, sermons, add) {
+  if (!sermons) { add('مفيش sermons ولا sel'); return; }
+  const big = sermons.length === 7 && sermons.every(s => (s.items || []).length === 7);
+  if (!big) return;   /* ملفات قديمة منشورة (٢٠ عظة × عناصر مختلفة) — بنعدّها بس */
+  sermons.forEach((s, si) => {
+    if (!s.t || !String(s.t).trim()) add('عظة بدون عنوان', { sermon: si + 1 });
+    if (!s.m || !String(s.m).trim()) add('عظة بدون فكرة (m)', { sermon: si + 1 });
+    (s.items || []).forEach((it, ii) => {
+      const slot = it.slot || it.s;
+      for (const k of ['ref', 'v', 'x']) if (!it[k] || !String(it[k]).trim()) add(`العنصر ناقص ${k}`, { sermon: si + 1, item: ii + 1 });
+      if (!slot || !String(slot).trim()) add('العنصر ناقص خانة القراءة (s/slot)', { sermon: si + 1, item: ii + 1 });
+      if (it.ref) { const e = checkRef(it.ref); if (e) add(e, { sermon: si + 1, item: ii + 1, ref: it.ref }); }
+      if (!it.gl) add('العنصر ناقص gl (عنوان الكارت)', { sermon: si + 1, item: ii + 1 });
+      if (it.s && !it.slot) add('الشكل القديم: خانة القراءة اسمها s مش slot', { sermon: si + 1, item: ii + 1 });
+    });
+  });
+}
 const problems = [];
 const seen = [];
 let v2days = 0, v1days = 0, skipped = 0, items = 0;
@@ -64,7 +81,19 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
   const j = JSON.parse(fs.readFileSync(new URL(f, DIR)));
   const sel = j.sel;
   const add = (why, extra = {}) => problems.push({ day: key, why, ...extra });
-  if (!sel || (!sel.items && !sel.sermons)) { skipped++; continue; }
+  const legacy = Array.isArray(j.sermons) ? j.sermons : null;
+  if (!sel && !legacy) { skipped++; continue; }
+  if (sel && !sel.items && !sel.sermons) {
+    add('sel موجود بس مفيهوش items ولا sermons — الشكل مش معروف');
+    skipped++;
+    continue;
+  }
+  if (!sel) {
+    // شكل قديم: عظات في sermons العلوي بس
+    legacyChecks(key, legacy, add);
+    skipped++;
+    continue;
+  }
   if (!sel.goal_key) add('مفيش goal_key');
   else if (!(sel.goal_key in (G.days || {}))) add('goal_key مش في goals.json: ' + sel.goal_key);
 
