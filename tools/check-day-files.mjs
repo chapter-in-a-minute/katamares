@@ -1,6 +1,7 @@
 // فحص ملفات الأيام في data/sermons: الشكل القديم (sel.items) والجديد (sel.sermons).
 // الاستخدام: node tools/check-day-files.mjs
-// يتحقق من: ٧ عظات · كل عظة ٧ عناصر · n = الترتيب+1 · الحقول المطلوبة · المرجع سليم وموجود في verses.json
+// يتحقق من: ٧ عظات · كل عظة ٧ عناصر · n = الترتيب+1 · الحقول المطلوبة (slot/ref/v/x) · المرجع سليم وموجود في verses.json
+// ملاحظة: gl مش مطلوب — اتشال من الشكل بقرار المالك (هدف اليوم بيظهر مرة واحدة فوق الصفحة).
 import fs from 'node:fs';
 
 const D = JSON.parse(fs.readFileSync(new URL('../data/days.json', import.meta.url)));
@@ -67,7 +68,6 @@ function legacyChecks(key, sermons, add) {
       for (const k of ['ref', 'v', 'x']) if (!it[k] || !String(it[k]).trim()) add(`العنصر ناقص ${k}`, { sermon: si + 1, item: ii + 1 });
       if (!slot || !String(slot).trim()) add('العنصر ناقص خانة القراءة (s/slot)', { sermon: si + 1, item: ii + 1 });
       if (it.ref) { const e = checkRef(it.ref); if (e) add(e, { sermon: si + 1, item: ii + 1, ref: it.ref }); }
-      if (!it.gl) add('العنصر ناقص gl (عنوان الكارت)', { sermon: si + 1, item: ii + 1 });
       if (it.s && !it.slot) add('الشكل القديم: خانة القراءة اسمها s مش slot', { sermon: si + 1, item: ii + 1 });
     });
   });
