@@ -683,15 +683,19 @@ const REF_BOOKS = ['مزامير','متى','مرقس','لوقا','يوحنا','�
 function refHtml(t) {
   const s0 = String(t || '').replace(/اعمال/g, 'أعمال').replace(/\s+/g, ' ').trim();
   /* فصل المرجعين المتلاصقين: «مزامير ٨٣: ٧مزامير ٦٥: ٢» */
-  const parts = [];
-  let rest = s0;
-  for (let i = 1; i < rest.length; i++) {
-    if (/[٠-٩0-9]/.test(rest[i - 1])) {
-      const tail = rest.slice(i);
-      if (REF_BOOKS.some(b => tail.startsWith(b))) { parts.push(rest.slice(0, i)); rest = tail; i = 0; }
+  const splitParts = (str) => {
+    const out = []; let rest = str;
+    for (let i = 1; i < rest.length; i++) {
+      if (/[٠-٩0-9]/.test(rest[i - 1])) {
+        const tail = rest.slice(i);
+        if (REF_BOOKS.some(b => tail.startsWith(b))) { out.push(rest.slice(0, i)); rest = tail; i = 0; }
+      }
     }
-  }
-  parts.push(rest);
+    out.push(rest);
+    return out;
+  };
+  /* الفاصل «·» بين مرجعين: كل جزء يتعزل لوحده، والفاصل يظهر في العرض */
+  const parts = s0.split('·').map(x => x.trim()).filter(Boolean).flatMap(splitParts);
   const one = (p) => {
     const m = p.match(/^(.*?)([\d٠-٩][\d٠-٩\s:،,\-]*)$/);          // اسم السفر ثم ذيل الأرقام
     if (!m) return esc(p);
@@ -736,7 +740,7 @@ function secHtml(blk, c) {
         const ords = FEM.indexOf(label) > -1 ? ORD_F : ORD_M;
         label = label + ' ' + (ords[i] || AR(i + 1));
       }
-      h += `<div class="rd" style="grid-column:span ${spans[ti++]}" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(label)}</span><span class="refs">${rd[2].map(p => `<span>${refHtml(passageLabel(p))}</span>`).join('')}</span></button></div>`;
+      h += `<div class="rd" style="grid-column:span ${spans[ti++]}" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(label)}</span><span class="refs">${rd[2].map(p => `<span>${refHtml(passageLabel(p))}</span>`).join('<span class="rfsep"> · </span>')}</span></button></div>`;
     }
     h += `</div><div class="rdpanel" hidden><div class="txt"></div></div>`;
     h += '</div></section>';
