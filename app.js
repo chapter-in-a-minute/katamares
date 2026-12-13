@@ -220,7 +220,7 @@ function renderGoal(g) {
     const gsec = document.getElementById('goalsec');
     let ml = document.getElementById('goalmonth');
     if (mgText && gsec) {
-      if (!ml) { gsec.insertAdjacentHTML('beforebegin', '<p class="gmonth" id="goalmonth"></p>'); ml = document.getElementById('goalmonth'); }
+      if (!ml) { box.insertAdjacentHTML('afterbegin', '<p class="gmonth" id="goalmonth"></p>'); ml = document.getElementById('goalmonth'); }
       ml.textContent = `هدف شهر ${d.month}: ${mgText}`;
     } else if (ml) { ml.remove(); }
     goalSetCount(Array.isArray(d.elements) ? d.elements.length : 0);
@@ -806,7 +806,7 @@ function secHtml(blk, c) {
     const hostSyn = secName0(sec) === 'قداس' && c;
     if (hostSyn) { synHosted = true; items.splice(Math.max(items.length - 2, 0), 0, { syn: true }); }
     const spans = tileSpans(items.length);
-    h += `<section class="sec reading"><button class="sech" aria-expanded="true"><span class="sh">${esc(secName === 'قداس' ? 'القداس' : secName)}</span><span class="chev">▾</span></button><div class="secb"><div class="tiles">`;
+    h += `<section class="sec reading"><button class="sech" aria-expanded="true" style="height:auto!important;min-height:50px!important;padding-top:8px!important;padding-bottom:8px!important;white-space:normal!important"><span class="sh" style="white-space:normal!important;line-height:1.25!important;font-size:calc(min(15px,3.6vw)*var(--z,1))!important;display:block!important;text-align:center!important">${esc(secName === 'قداس' ? 'القداس' : secName)}</span><span class="chev">▾</span></button><div class="secb"><div class="tiles">`;
     let ti = 0;
     for (const it of items) {
       if (it.syn) {

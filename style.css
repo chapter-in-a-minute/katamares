@@ -821,3 +821,7 @@ html[data-theme=dark] .pairbtn,html.dark .pairbtn{background:#1a150e;border-colo
 html[data-theme=dark] .pairbtn[aria-expanded=true],html.dark .pairbtn[aria-expanded=true]{background:#d9b36a;border-color:#d9b36a;color:#241d17}
 /* زر «عظات» الأصلي اتشال — الكبسولة بقت هي الزر */
 .sermbtn:not(.reflbtn){display:none}
+
+/* عناوين الأقسام الطويلة: الشريط يتمدد بالالتفاف بدل القطع (١٤ ديسمبر) */
+#app .sec .sech{height:auto!important;min-height:50px!important;padding-block:8px!important;white-space:normal!important;align-items:center!important}
+#app .sec .sech .sh{white-space:normal!important;line-height:1.25!important;font-size:calc(min(15px,3.6vw)*var(--z,1))!important;text-align:center!important;display:block!important}
