@@ -745,6 +745,7 @@ html #app .tplhead>.hdl>.chg{width:100%!important;height:44px!important;min-heig
 }
 
 /* ===== هدف اليوم (١٣ ديسمبر) ===== */
+.sec.goal .gmonth{font-size:12.5px;line-height:1.7;color:var(--muted,#6b5d4d);margin:0 0 9px;padding:0 0 8px;border-bottom:1px solid var(--line,#e8ddc9);font-family:inherit}
 .sec.goal .ggoal{font-family:var(--head,serif);font-size:16.5px;line-height:1.75;color:var(--ink,#2b2118);margin:0 0 6px}
 .sec.goal .gdir{font-size:13.5px;line-height:1.7;color:var(--muted,#6b5d4d);margin:0 0 12px;padding-inline-start:10px;border-inline-start:2px solid var(--gold,#b08d3f)}
 .sec.goal .gelist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}

@@ -214,7 +214,10 @@ function renderGoal(g) {
       const refHtml = `<span class="gref">${refHtmlOf(e.ref)}</span>`;   // نفس مُنسّق المراجع بتاع كروت القراءات
       return `<li class="gel${ok ? '' : ' nq'}"><div class="gehead"><span class="gslot">${esc(e.slot)}</span>${refHtml}${badge}${tog}</div><p class="getext">${esc(e.text)}</p>${q}</li>`;
     }).join('');
-    box.innerHTML = `<p class="ggoal">${esc(d.goal)}</p><p class="gdir">${esc(d.direction)}</p><ul class="gelist">${els}</ul>`;
+    /* هدف الشهر القبطي: سطر واحد فوق هدف اليوم، ويختفي تمامًا لو مفيش شهر أو مفيش هدف مكتوب للشهر */
+    const mgText = d.month && J && J.month_goals ? J.month_goals[d.month] : '';
+    const mgLine = mgText ? `<p class="gmonth">هدف شهر ${esc(d.month)}: ${esc(mgText)}</p>` : '';
+    box.innerHTML = `${mgLine}<p class="ggoal">${esc(d.goal)}</p><p class="gdir">${esc(d.direction)}</p><ul class="gelist">${els}</ul>`;
     goalSetCount(Array.isArray(d.elements) ? d.elements.length : 0);
     box.querySelectorAll('.gtog').forEach(b => b.onclick = () => {
       const q = b.closest('.gel').querySelector('.gq'); if (!q) return;
