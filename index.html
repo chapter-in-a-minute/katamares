@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-0508">
+<meta name="app-build" content="kat-metabuild-0509">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -528,10 +528,10 @@ html #app .tplhead>.hdl>#chg{box-sizing:border-box;width:calc(78px*var(--z,1))!i
 #backPill#backPill{height:36px!important;min-height:36px!important;max-height:36px!important;font-size:calc(13px*var(--z,1))!important}
 /* مساحة لمس 44px للصف الثاني من غير تداخل مع أهداف الصف الأول. */
 html #app .tplhead .daybar.daybar .daybtn::after,#backPill#backPill::after{inset:-1px -4px -7px!important}
-@media(max-width:389px){
-  /* العنوان والوصف تحت الأزرار على الشاشات الضيقة فقط. */
-  html #app .tplhead>h1{padding-top:48px!important}
-}
+/* ١٣ ديسمبر (طلب أبونا ١٢:١٧): العنوان والوصف تحت اللوجو على طول، في نفس عموده
+   ومتوسّطين على مركزه — في كل المقاسات. كان فيه دفع ٤٨px للعنوان على الشاشات
+   الأضيق من ٣٨٩px، وكان بينزّله تحت صف الأزرار. */
+html #app .tplhead>h1{padding-top:0!important}
 </style>
 <style id="daily-controls-and-readings">
 /* الوضع والرجوع على نفس صف زر اليوم. */
