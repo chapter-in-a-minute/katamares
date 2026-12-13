@@ -207,7 +207,7 @@ function renderGoal(g) {
       const ok = e.support && e.support.type === 'father';
       const badge = ok ? '<span class="gb ok">سند آبائي</span>' : '<span class="gb no">بلا سند</span>';
       const book = String(e.ref || '').replace(/[\s٠-٩0-9:،,\-]+$/, '').trim();
-      const ARe = t => String(t).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);   // مدى الاقتباس مش معروض على الشاشة
+      const ARe = t => String(t);   // قرار أبونا (٤:٤٩): أرقام المراجع لاتينية — المحوّل اتلغى
       const posn = book ? ('تفسير القمص تادرس على ' + book + ' ' + ARe(String(e.ref_num || '').split(':')[0])) : '';
       const q = ok ? `<div class="gq" hidden><p class="gqt">«${esc(e.support.quote)}»</p><p class="gfa">${esc(e.support.father)}${posn ? ' · الموضع: ' + esc(posn) : ''}</p></div>` : '';
       const tog = ok ? `<button class="gtog" type="button" aria-expanded="false">الاقتباس</button>` : '';
