@@ -1,0 +1,104 @@
+// فحص ملفات الأيام في data/sermons: الشكل القديم (sel.items) والجديد (sel.sermons).
+// الاستخدام: node tools/check-day-files.mjs
+// يتحقق من: ٧ عظات · كل عظة ٧ عناصر · n = الترتيب+1 · الحقول المطلوبة · المرجع سليم وموجود في verses.json
+import fs from 'node:fs';
+
+const D = JSON.parse(fs.readFileSync(new URL('../data/days.json', import.meta.url)));
+const V = JSON.parse(fs.readFileSync(new URL('../data/verses.json', import.meta.url)));
+const G = JSON.parse(fs.readFileSync(new URL('../data/goals.json', import.meta.url)));
+const DIR = new URL('../data/sermons/', import.meta.url);
+
+const AR = '٠١٢٣٤٥٦٧٨٩';
+const toEN = s => String(s).replace(/[٠-٩]/g, d => AR.indexOf(d));
+const norm = s => String(s).trim().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
+const nameToNum = {};
+for (const [num, name] of Object.entries(D.books)) nameToNum[norm(toEN(name))] = +num;
+function findBook(raw) {
+  const b = norm(toEN(raw));
+  if (nameToNum[b]) return nameToNum[b];
+  const m = b.match(/^([123])\s+(.+)$/);
+  if (m && nameToNum[m[1] + ' ' + m[2]]) return nameToNum[m[1] + ' ' + m[2]];
+  const m2 = b.match(/^(.+?)\s+([123])$/);
+  if (m2 && nameToNum[m2[2] + ' ' + m2[1]]) return nameToNum[m2[2] + ' ' + m2[1]];
+  return null;
+}
+function refRanges(ref) {
+  const s = toEN(String(ref)).trim().replace(/،/g, ',');
+  const m = s.match(/^(.+?)\s+([0-9].*)$/);
+  if (!m) return null;
+  const bookRaw = m[1].trim(), nums = m[2];
+  const out = []; let cur = null;
+  for (const seg of nums.split(',').map(x => x.trim()).filter(Boolean)) {
+    const cross = seg.match(/^(\d+)\s*:\s*(\d+)\s*-\s*(\d+)\s*:\s*(\d+)$/);
+    if (cross) { const [c1, v1, c2, v2] = cross.slice(1).map(Number); for (let c = c1; c <= c2; c++) out.push([c, c === c1 ? v1 : 1, c === c2 ? v2 : 999]); continue; }
+    const mm = seg.match(/^(\d+)\s*:\s*(.+)$/);
+    if (mm) { cur = +mm[1]; for (const p of mm[2].split(',').map(x => x.trim())) { const r = p.match(/^(\d+)\s*-\s*(\d+)$/); if (r) out.push([cur, +r[1], +r[2]]); else if (/^\d+$/.test(p)) out.push([cur, +p, +p]); } continue; }
+    if (cur !== null) { const r = seg.match(/^(\d+)\s*-\s*(\d+)$/); if (r) out.push([cur, +r[1], +r[2]]); else if (/^\d+$/.test(seg)) out.push([cur, +seg, +seg]); }
+  }
+  return { bookRaw, out };
+}
+function checkRef(ref) {
+  const p = refRanges(ref);
+  if (!p) return 'مرجع مش مفهوم';
+  const book = findBook(p.bookRaw);
+  if (!book) return 'اسم سفر غير معروف: ' + p.bookRaw;
+  const bd = V[String(book)];
+  if (!bd) return 'السفر مش في verses.json: ' + p.bookRaw;
+  const chapters = Object.keys(bd).length;
+  for (const [c, v1, v2] of p.out) {
+    if (c > chapters) return `إصحاح ${c} أكبر من ${chapters} في ${p.bookRaw}`;
+    const ch = bd[String(c)];
+    if (!ch) return `الإصحاح ${c} مش موجود في ${p.bookRaw}`;
+    const n = Object.keys(ch).length;
+    if (v2 !== 999 && v2 > n) return `الآية ${v2} أكبر من ${n} في ${p.bookRaw} ${c}`;
+  }
+  return null;
+}
+const REQ = ['slot', 'ref', 'v', 'x'];
+const problems = [];
+const seen = [];
+let v2days = 0, v1days = 0, skipped = 0, items = 0;
+
+for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort()) {
+  const key = f.replace('.json', '');
+  const j = JSON.parse(fs.readFileSync(new URL(f, DIR)));
+  const sel = j.sel;
+  const add = (why, extra = {}) => problems.push({ day: key, why, ...extra });
+  if (!sel || (!sel.items && !sel.sermons)) { skipped++; continue; }
+  if (!sel.goal_key) add('مفيش goal_key');
+  else if (!(sel.goal_key in (G.days || {}))) add('goal_key مش في goals.json: ' + sel.goal_key);
+
+  if (sel.sermons) {
+    v2days++;
+    if (sel.sermons.length !== 7) add(`عدد العظات ${sel.sermons.length} مش ٧`);
+    sel.sermons.forEach((s, si) => {
+      if (!s.t || !String(s.t).trim()) add('عظة بدون عنوان', { sermon: si + 1 });
+      if (s.n !== undefined && +s.n !== si + 1) add(`n=${s.n} مش ${si + 1}`, { sermon: si + 1 });
+      if (!s.m || !String(s.m).trim()) add('عظة بدون فكرة (m)', { sermon: si + 1 });
+      const its = s.items || [];
+      if (its.length !== 7) add(`عناصر العظة ${its.length} مش ٧`, { sermon: si + 1 });
+      its.forEach((it, ii) => {
+        items++;
+        for (const k of REQ) if (!it[k] || !String(it[k]).trim()) add(`العنصر ناقص ${k}`, { sermon: si + 1, item: ii + 1 });
+        if (it.ref) { const e = checkRef(it.ref); if (e) add(e, { sermon: si + 1, item: ii + 1, ref: it.ref }); }
+      });
+    });
+    seen.push(key);
+  } else {
+    v1days++;
+    if (sel.items.length !== 7) add(`عدد العناصر ${sel.items.length} مش ٧`);
+    sel.items.forEach((it, ii) => {
+      items++;
+      for (const k of REQ) if (!it[k] || !String(it[k]).trim()) add(`العنصر ناقص ${k}`, { item: ii + 1 });
+      if (it.ref) { const e = checkRef(it.ref); if (e) add(e, { item: ii + 1, ref: it.ref }); }
+    });
+    seen.push(key);
+  }
+}
+console.log(`ملفات: ${v1days} بالشكل القديم · ${v2days} بالشكل الجديد · ${skipped} من غير عظات · عناصر ${items}`);
+if (problems.length) {
+  for (const p of problems.slice(0, 40)) console.log('✗', JSON.stringify(p));
+  console.log(`\n${problems.length} مشكلة ❌`);
+  process.exit(1);
+}
+console.log('كل ملفات الأيام سليمة ✅');

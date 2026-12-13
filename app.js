@@ -473,7 +473,7 @@ function applySermParam() {
   const b = $('.sermbtn:not(.reflbtn)');
   const bx = b && b.nextElementSibling;                 /* الرابط المباشر يفتح الصندوق نفسه، مش يعتمد على onclick */
   if (b && bx && b.getAttribute('aria-expanded') !== 'true') { b.setAttribute('aria-expanded', 'true'); bx.classList.add('open'); }
-  const card = document.querySelector('.sermcard[data-i="' + (parseInt(sq, 10) || 0) + '"]');
+  const card = document.querySelector('.sermcard[data-i="' + (parseInt(sq, 10) || 0) + '"], .selcard[data-i="' + (parseInt(sq, 10) || 0) + '"]');
   if (card) card.click();
 }
 
@@ -540,7 +540,38 @@ function sermSource(s, className) {
    sel.items[]: slot القراءة · k المسمى الكنسي · v الآية · x الشرح · gl خدمة هدف اليوم
    و q + fa لقول آبائي حرفي من الكوربس، و from سجل: من أنهي عظة اتاخد العنصر وليه. */
 const sermOpenParam = () => { try { return new URLSearchParams(location.search).has('serm'); } catch (e) { return false; } };
+/* الشكل الجديد (sel.v = 2): ٧ كروت، كل كارت عنوان عظة، وبيفتح فكرتها + عناصرها السبعة.
+   الحقول: sel.sermons[].t العنوان · .m الفكرة · .items[] = slot/ref/v/gl/x (+q/fa اختياريين).
+   الشهور القديمة (sel.v = 1) لسه بترندر من sel.items — تفريع، مفيش ترحيل. */
+function selHtml2(d) {
+  const op = sermOpenParam();
+  const sers = (d.sel && d.sel.sermons) || [];
+  const cards = sers.map((s, i) =>
+    `<button class="selcard" data-i="${i}"><span class="sn">${i + 1}</span><span class="st">${esc(s.t || '')}</span></button>`
+  ).join('');
+  return `<button class="sermbtn" aria-expanded="${op ? 'true' : 'false'}"><span class="sh">عظات</span><span class="chev">▾</span></button>
+    <div class="sermbox${op ? ' open' : ''}"><p class="sermline">سبع عظات مختارة من قراءات اليوم</p>
+    <div class="selgrid">${cards}</div><div class="sermpanel" hidden></div></div>`;
+}
+function fillSelSerm(panel, s) {
+  const its = (s && s.items) || [];
+  const body = its.map(it => {
+    const q = it.q ? `<div class="sq"><p class="sqt">«${esc(it.q)}»</p><p class="sfa">${esc(it.fa || '')}</p></div>` : '';
+    const gl = it.gl ? `<p class="sgl">${esc(it.gl)}</p>` : '';
+    return `<article class="sel">
+      <div class="selhead"><p class="selk">${esc(it.slot || '')}</p><p class="selmeta">${it.ref ? `<span class="sref">${refHtmlOf(it.ref)}</span>` : ''}</p></div>
+      ${gl}<p class="sv">${esc(it.v || '')}</p>
+      <p class="sx">${esc(it.x || '')}</p>${q}</article>`;
+  }).join('');
+  panel.innerHTML = `<div class="sermhead"><button class="sermclose" aria-label="إغلاق">✕</button></div>
+    <h3 class="sermt">${esc((s && s.t) || '')}</h3><p class="sermm">${esc((s && s.m) || '')}</p><div class="sels">${body}</div>`;
+  panel.hidden = false;
+  const cl = $('.sermclose', panel);
+  if (cl) cl.onclick = () => { panel.hidden = true; panel.innerHTML = ''; };
+  panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
 function selHtml(d) {
+  if (d.sel && d.sel.sermons && d.sel.sermons.length) return selHtml2(d);
   const op = sermOpenParam();
   const its = d.sel.items || [];
   const body = its.map(it => {
@@ -552,7 +583,7 @@ function selHtml(d) {
       <p class="sx">${esc(it.x)}</p>${q}</article>`;
   }).join('');
   return `<button class="sermbtn" aria-expanded="${op ? 'true' : 'false'}"><span class="sh">عظات</span><span class="chev">▾</span></button>
-    <div class="sermbox${op ? ' open' : ''}"><p class="sermline">${its.length} عظات لقراءات اليوم، واحدة لكل قراءة</p><div class="sels">${body}</div></div>`;
+    <div class="sermbox${op ? ' open' : ''}"><p class="sermline">سبع عظات مختارة من قراءات اليوم</p><div class="sels">${body}</div></div>`;
 }
 function sermBlock(g) {
   const d0 = daySerm(g);
@@ -603,7 +634,7 @@ function fillSerm(panel, s) {
 }
 /* بنفتكر آخر كارت عظة اتفتح عشان لما اليوم يتحدّث نرجّع نفس العظة معروضة */
 document.addEventListener('click', function (e) {
-  const c = e.target && e.target.closest ? e.target.closest('.sermcard') : null;
+  const c = e.target && e.target.closest ? e.target.closest('.sermcard, .selcard') : null;
   if (!c) return;
   const box = c.closest('.sermbox'), panel = box && box.querySelector('.sermpanel');
   if (panel) panel.dataset.i = c.dataset.i;
@@ -616,6 +647,7 @@ function bindSerm() {
   const d = daySerm(cur), panel = $('.sermpanel');
   if (d && panel) {
     document.querySelectorAll('.sermcard').forEach(c => c.onclick = () => fillSerm(panel, d.sermons[+c.dataset.i]));
+    document.querySelectorAll('.selcard').forEach(c => c.onclick = () => fillSelSerm(panel, d.sel.sermons[+c.dataset.i]));
   }
   const go = $('.sermgo');
   if (go) go.onclick = () => { const p = go.dataset.d.split('-').map(Number); setFromG({ y: p[0], m: p[1], d: p[2] }); };
@@ -647,6 +679,7 @@ function smPaintSerm(g) {
   if (d && nbox) {
     const panel = nbox.querySelector('.sermpanel');
     nbox.querySelectorAll('.sermcard').forEach(c => c.onclick = () => fillSerm(panel, d.sermons[+c.dataset.i]));
+    nbox.querySelectorAll('.selcard').forEach(c => c.onclick = () => fillSelSerm(panel, d.sel.sermons[+c.dataset.i]));
   }
   const go = nbox && nbox.querySelector('.sermgo');
   if (go) go.onclick = () => { const p2 = go.dataset.d.split('-').map(Number); setFromG({ y: p2[0], m: p2[1], d: p2[2] }); };
