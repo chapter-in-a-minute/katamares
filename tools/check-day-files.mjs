@@ -2,6 +2,7 @@
 // الاستخدام: node tools/check-day-files.mjs
 // يتحقق من: ٧ عظات · كل عظة ٥-٨ عناصر (عدد قراءات اليوم) · مفيش خانة فاضية · بنود كل عظة بترتيب خانات اليوم · n = الترتيب+1 · الحقول المطلوبة (slot/ref/v/x) · المرجع سليم وموجود في verses.json
 // ملاحظة (قرار المالك ١٣ ديسمبر): مش شرط كل عظات اليوم يبقوا بنفس عدد البنود — بنود كل عظة هي بنود عظة الكوربس نفسها، والكوربس مش دايمًا متساوي.
+// ملاحظة (قرار المالك ١٣ ديسمبر): أيام البصخة ٢٦–٣٠ أبريل ٢٠٢٧ عدد البنود مفتوح (بالساعات)، والحد الأدنى ٥ بس.
 // ملاحظة: gl مش مطلوب — اتشال من الشكل بقرار المالك (هدف اليوم بيظهر مرة واحدة فوق الصفحة).
 import fs from 'node:fs';
 
@@ -57,6 +58,7 @@ function checkRef(ref) {
   return null;
 }
 const REQ = ['slot', 'ref', 'v', 'x'];
+const OPEN_COUNT = new Set(['2027-04-26', '2027-04-27', '2027-04-28', '2027-04-29', '2027-04-30']);   /* أيام البصخة: عدد البنود مفتوح */
 function legacyChecks(key, sermons, add) {
   if (!sermons) { add('مفيش sermons ولا sel'); return; }
   const big = sermons.length === 7 && sermons.every(s => (s.items || []).length === 7);
@@ -108,7 +110,9 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
       if (!s.m || !String(s.m).trim()) add('عظة بدون فكرة (m)', { sermon: si + 1 });
       const its = s.items || [];
       /* عدد العناصر = عدد قراءات اليوم (٥ لـ٨)، مش رقم ثابت: أيام الصيام مفيهاش عشية فتبقى ٦ */
-      if (its.length < 5 || its.length > 8) add(`عناصر العظة ${its.length} بره المدى ٥-٨`, { sermon: si + 1 });
+      if (OPEN_COUNT.has(key)) {
+        if (its.length < 5) add(`عناصر العظة ${its.length} أقل من ٥`, { sermon: si + 1 });
+      } else if (its.length < 5 || its.length > 8) add(`عناصر العظة ${its.length} بره المدى ٥-٨`, { sermon: si + 1 });
       const slots = its.map(it => String(it.slot || '').trim());
       if (new Set(slots).size !== slots.length) add('خانة مكررة جوه العظة', { sermon: si + 1 });
       seqs.push({ sermon: si + 1, slots });
