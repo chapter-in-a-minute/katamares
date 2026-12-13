@@ -114,8 +114,11 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
         if (its.length < 5) add(`عناصر العظة ${its.length} أقل من ٥`, { sermon: si + 1 });
       } else if (its.length < 4 || its.length > 8) add(`عناصر العظة ${its.length} بره المدى ٤-٨`, { sermon: si + 1 });
       const slots = its.map(it => String(it.slot || '').trim());
-      if (new Set(slots).size !== slots.length) add('خانة مكررة جوه العظة', { sermon: si + 1 });
-      seqs.push({ sermon: si + 1, slots });
+      /* أيام البصخة: الساعة الواحدة فيها أكتر من قراءة بنفس اسم الخانة، فالتكرار مقصود ومش بنفحصه */
+      if (!OPEN_COUNT.has(key)) {
+        if (new Set(slots).size !== slots.length) add('خانة مكررة جوه العظة', { sermon: si + 1 });
+        seqs.push({ sermon: si + 1, slots });
+      }
       its.forEach((it, ii) => {
         items++;
         for (const k of REQ) if (!it[k] || !String(it[k]).trim()) add(`العنصر ناقص ${k}`, { sermon: si + 1, item: ii + 1 });
