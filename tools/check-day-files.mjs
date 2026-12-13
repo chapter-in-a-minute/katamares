@@ -1,6 +1,7 @@
 // فحص ملفات الأيام في data/sermons: الشكل القديم (sel.items) والجديد (sel.sermons).
 // الاستخدام: node tools/check-day-files.mjs
-// يتحقق من: ٧ عظات · كل عظة ٥-٨ عناصر (عدد قراءات اليوم) · n = الترتيب+1 · الحقول المطلوبة (slot/ref/v/x) · المرجع سليم وموجود في verses.json
+// يتحقق من: ٧ عظات · كل عظة ٥-٨ عناصر (عدد قراءات اليوم) · مفيش خانة فاضية · بنود كل عظة بترتيب خانات اليوم · n = الترتيب+1 · الحقول المطلوبة (slot/ref/v/x) · المرجع سليم وموجود في verses.json
+// ملاحظة (قرار المالك ١٣ ديسمبر): مش شرط كل عظات اليوم يبقوا بنفس عدد البنود — بنود كل عظة هي بنود عظة الكوربس نفسها، والكوربس مش دايمًا متساوي.
 // ملاحظة: gl مش مطلوب — اتشال من الشكل بقرار المالك (هدف اليوم بيظهر مرة واحدة فوق الصفحة).
 import fs from 'node:fs';
 
@@ -100,7 +101,7 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
   if (sel.sermons) {
     v2days++;
     if (sel.sermons.length !== 7) add(`عدد العظات ${sel.sermons.length} مش ٧`);
-    const counts = new Set();
+    const seqs = [];
     sel.sermons.forEach((s, si) => {
       if (!s.t || !String(s.t).trim()) add('عظة بدون عنوان', { sermon: si + 1 });
       if (s.n !== undefined && +s.n !== si + 1) add(`n=${s.n} مش ${si + 1}`, { sermon: si + 1 });
@@ -108,7 +109,9 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
       const its = s.items || [];
       /* عدد العناصر = عدد قراءات اليوم (٥ لـ٨)، مش رقم ثابت: أيام الصيام مفيهاش عشية فتبقى ٦ */
       if (its.length < 5 || its.length > 8) add(`عناصر العظة ${its.length} بره المدى ٥-٨`, { sermon: si + 1 });
-      counts.add(its.length);
+      const slots = its.map(it => String(it.slot || '').trim());
+      if (new Set(slots).size !== slots.length) add('خانة مكررة جوه العظة', { sermon: si + 1 });
+      seqs.push({ sermon: si + 1, slots });
       its.forEach((it, ii) => {
         items++;
         for (const k of REQ) if (!it[k] || !String(it[k]).trim()) add(`العنصر ناقص ${k}`, { sermon: si + 1, item: ii + 1 });
@@ -116,7 +119,26 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
         if (it.ref) { const e = checkRef(it.ref); if (e) add(e, { sermon: si + 1, item: ii + 1, ref: it.ref }); }
       });
     });
-    if (counts.size > 1) add(`عدد عناصر مختلف بين العظات: ${[...counts].join('/')}`);
+    /* ترتيب الخانات: كل عظة لازم تمشي بنفس ترتيب خانات اليوم. لو عظتين اختلفوا في الترتيب بيظهر تعارض (دايرة) */
+    const edges = new Map();
+    for (const { slots } of seqs) for (let i = 0; i + 1 < slots.length; i++) {
+      if (!edges.has(slots[i])) edges.set(slots[i], new Set());
+      edges.get(slots[i]).add(slots[i + 1]);
+    }
+    const state = new Map();  /* 1 = في الطريق · 2 = خلص */
+    let cycle = null;
+    const walk = (n, trail) => {
+      if (cycle) return;
+      state.set(n, 1);
+      for (const m of edges.get(n) || []) {
+        if (state.get(m) === 1) { cycle = [...trail, n, m]; return; }
+        if (!state.get(m)) walk(m, [...trail, n]);
+        if (cycle) return;
+      }
+      state.set(n, 2);
+    };
+    for (const n of edges.keys()) { if (!state.get(n)) walk(n, []); if (cycle) break; }
+    if (cycle) add(`ترتيب الخانات متعارض بين العظات: ${cycle.join(' ← ')}`);
     seen.push(key);
   } else {
     v1days++;
