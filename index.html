@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-0502">
+<meta name="app-build" content="kat-metabuild-0503">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -243,6 +243,11 @@ html[data-theme=dark] #app .picker .seg>#hm,html.dark #app .picker .seg>#hm{back
 <script>/* مكان الحبة: تحت زر الوضع الداكن على اليمين، ولو مفيش زر وضع تبقى يمين فوق */
 (function(){var p=document.getElementById('backPill');if(!p)return;
 function place(){var t=document.querySelector('.tbtn.thm,[data-theme-toggle],#thm,.thm');
+ var d=document.querySelector('#app .tplhead>.hdl>.daybar');
+ if(d){var dr=d.getBoundingClientRect();if(dr.width>0){
+   p.style.setProperty('top',(dr.top+window.scrollY)+'px','important');
+   p.style.setProperty('right',dr.left+'px','important');
+   return;}}
  var W=document.documentElement.clientWidth||390;
  if(t){var r=t.getBoundingClientRect();if(r.width>0){
    var top=Math.round(r.top+(window.pageYOffset||0));
@@ -320,9 +325,7 @@ body:has(#up-pill.on) #app{padding-bottom:0!important}
     var t=document.getElementById('th');
     if(t){ t.style.setProperty('left','auto','important'); t.style.setProperty('right','0px','important'); }
     var h=document.querySelector('.tplhead .hdl'); if(!h) return;
-    var d0=h.querySelector('.daybar'), c0=h.querySelector('.chg'), b0=d0&&d0.querySelector('.daybtn');
-    if(d0){ d0.style.setProperty('height','30px','important'); d0.style.setProperty('min-height','30px','important'); d0.style.setProperty('width','auto','important'); }
-    if(b0){ b0.style.setProperty('height','30px','important'); b0.style.setProperty('min-height','30px','important'); }
+    var c0=h.querySelector('.chg');
     var hh=document.querySelector('.tplhead h1'), bk=document.querySelector('.tplhead>.bk');
     /* طلب أبونا ١٢ ديسمبر: صف «السبت/رجوع» ينزل تحت العنوان — مش حاجز بين اللوجو والعنوان.
        التخطيط flex بالترتيب: اللوجو ١ · العنوان ٢ · صف الحبايب ٣ (فيه قواعد order قديمة لازم تتغلب) */
@@ -503,6 +506,19 @@ html #app .picker .dw .wh{height:calc(80px*var(--z,1))!important}
 html #app .picker .dw .whs{height:calc(27px*var(--z,1))!important}
 html #app .picker .dw .whi{height:calc(27px*var(--z,1))!important;min-height:calc(27px*var(--z,1))!important}
 html #app .picker .dw .whw .band{top:calc(27px*var(--z,1))!important;height:calc(27px*var(--z,1))!important}
+</style>
+<style id="daily-header-alignment">
+/* زرا التاريخ واليوم بنفس المقاس، والرجوع على يمين صف اليوم. */
+html #app .tplhead>.hdl>.daybar{height:36px!important;min-height:36px!important}
+html #app .tplhead>.hdl>.daybar .daybtn,
+html #app .tplhead>.hdl>#chg{box-sizing:border-box;width:calc(78px*var(--z,1))!important;height:36px!important;min-height:36px!important;padding:0 10px!important;font:700 calc(13px*var(--z,1))/1.25 var(--head)!important}
+#backPill#backPill{height:36px!important;min-height:36px!important;max-height:36px!important;font-size:calc(13px*var(--z,1))!important}
+/* مساحة لمس 44px للصف الثاني من غير تداخل مع أهداف الصف الأول. */
+html #app .tplhead .daybar.daybar .daybtn::after,#backPill#backPill::after{inset:-1px -4px -7px!important}
+@media(max-width:389px){
+  /* العنوان والوصف تحت الأزرار على الشاشات الضيقة فقط. */
+  html #app .tplhead>h1{padding-top:48px!important}
+}
 </style>
 </body>
 </html>
