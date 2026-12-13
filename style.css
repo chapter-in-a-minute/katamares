@@ -812,13 +812,12 @@ html[data-theme="dark"] .sec.goal .secb{background:#171310}
 :root[data-theme=dark] .selk{color:#8fd0e2}
 :root[data-theme=dark] .sgk{color:var(--gold)}
 
-/* كبسولتا «هدف اليوم» و«عظات» في صف واحد (طلب أبونا ١٣ ديسمبر ٨:٠٣) — شكل زر «باكر» بحجم أصغر */
+/* كبسولتا «هدف اليوم» و«عظات» في صف واحد (طلب أبونا ١٣ ديسمبر ٨:٠٣) — بنفس شكل كبسولات القراءات */
 .pairrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0 0}
-.pairbtn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 10px;border-radius:999px;border:1.5px solid #b08d3f;background:#f7ecd6;color:#7c2233;font-family:var(--head);font-weight:800;font-size:calc(15px*var(--z));line-height:1.3;box-shadow:0 2px 8px rgba(90,60,30,.12);cursor:pointer;white-space:nowrap;max-width:100%}
+.pairbtn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;height:50px;padding:7px 12px;border-radius:999px;border:1.5px solid #b08d3f;background:#d3bc94;color:#7c2233;font-family:var(--head);font-weight:800;font-size:calc(17px*var(--z));line-height:1.35;box-shadow:0 2px 8px rgba(90,60,30,.12);cursor:pointer;white-space:nowrap;max-width:100%}
+.pairbtn:active{background:#c9b189}
 .pairbtn[aria-expanded=true]{background:#7c2233;border-color:#7c2233;color:#fffdf7}
-html[data-theme=dark] .pairbtn,html.dark .pairbtn{background:#2f261d;border-color:#d9b36a;color:#efe7da}
+html[data-theme=dark] .pairbtn,html.dark .pairbtn{background:#1a150e;border-color:#d9b36a;color:#efe7da}
 html[data-theme=dark] .pairbtn[aria-expanded=true],html.dark .pairbtn[aria-expanded=true]{background:#d9b36a;border-color:#d9b36a;color:#241d17}
-/* رأسا القسمين اتشالوا: الكبسولتان بقتا الأزرار */
-.sec.goal > .sech{display:none}
+/* زر «عظات» الأصلي اتشال — الكبسولة بقت هي الزر */
 .sermbtn:not(.reflbtn){display:none}
-.sec.goal{margin-top:10px}

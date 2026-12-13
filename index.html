@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-2010">
+<meta name="app-build" content="kat-metabuild-2015">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -552,6 +552,8 @@ html[data-theme="dark"] #app main :is(.sec.reading,#goalsec)>.sech,html.dark #ap
 html #app main :is(.sec.reading,#goalsec)>.sech:active{background-color:#c9b189!important}
 </style>
 <style id="daily-goal-layout">
+/* طلب أبونا ١٣ ديسمبر ٨:٠٣: رأس «هدف اليوم» اتشال — كبسولة «هدف اليوم» الجديدة جنب «عظات» بقت الزر */
+html #app main #goalsec>.sech{display:none!important}
 /* العنوان والعدد في صفين قصيرين داخل الزر من غير تغيير النص. */
 html #app main #goalsec>.sech{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-content:center;justify-items:center;text-align:center}
 html #app main #goalsec>.sech>.sh{white-space:nowrap}
