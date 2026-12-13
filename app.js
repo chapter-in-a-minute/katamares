@@ -587,9 +587,9 @@ function selHtml(d) {
 }
 function sermBlock(g) {
   const d0 = daySerm(g);
-  const d = d0 ? Object.assign({}, d0, { sermons: SLIM ? d0.sermons.slice(0, SLIM) : d0.sermons }) : null;
-  if (d && d.sel && d.sel.items && d.sel.items.length) return selHtml(d);
-  const n = d ? d.sermons.length : 0;
+  const d = d0 ? Object.assign({}, d0, { sermons: SLIM && d0.sermons ? d0.sermons.slice(0, SLIM) : d0.sermons }) : null;
+  if (d && d.sel && ((d.sel.sermons && d.sel.sermons.length) || (d.sel.items && d.sel.items.length))) return selHtml(d);
+  const n = d && d.sermons ? d.sermons.length : 0;
   const line = d
     ? (n === 1 ? 'عظة واحدة لقراءات اليوم' : n + ' عظة لقراءات اليوم، كل عظة تفتح عناصرها')
     : 'لم تُكتب عظات هذا اليوم بعد';
