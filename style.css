@@ -798,9 +798,8 @@ html[data-theme="dark"] .sec.goal .secb{background:#171310}
 .sq{margin:8px 0 0;border-inline-start:2px solid var(--gold);padding-inline-start:10px}
 .sqt{margin:0;font-size:calc(15.5px*var(--z));line-height:1.6;color:var(--ink)}
 .sfa{margin:4px 0 0;font-size:calc(12.5px*var(--z));color:var(--ink2)}
-.sgl{margin:10px 0 0;padding:6px 10px;border-radius:10px;background:var(--selbg);border:1px dashed var(--gold);font-size:calc(13px*var(--z));line-height:1.6;color:var(--ink2)}
+.sgl{margin:6px 0;padding:0;border:0;background:none;border-radius:0;font-family:var(--head);font-weight:700;font-size:calc(18px*var(--z));line-height:1.45;text-align:right;color:var(--ink)}
 .sgk{font-family:var(--head);font-weight:800;color:var(--gold);margin-inline-end:6px}
 :root[data-theme=dark] .sel{box-shadow:0 1px 3px rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.28)}
 :root[data-theme=dark] .selk{color:#8fd0e2}
-:root[data-theme=dark] .sgl{background:#0f2027;border-color:rgba(229,189,106,.45)}
 :root[data-theme=dark] .sgk{color:var(--gold)}
