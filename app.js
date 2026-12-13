@@ -194,7 +194,7 @@ function goalSetCount(n) {
   sc.textContent = 'اتجاه واحد' + (n > 0 ? ' · ' + goalCount(n) : '');
 }
 function goalHtml() {
-  return `<section class="sec goal" id="goalsec"><button class="sech" aria-expanded="true"><span class="sh">هدف اليوم</span><span class="sc">اتجاه واحد</span><span class="chev">▾</span></button><div class="secb"><div class="goalbody"><p class="gload">جارٍ تحميل هدف اليوم…</p></div></div></section>`;
+  return `<section class="sec goal closed" id="goalsec"><button class="sech" aria-expanded="false"><span class="sh">هدف اليوم</span><span class="sc">اتجاه واحد</span><span class="chev">▾</span></button><div class="secb"><div class="goalbody"><p class="gload">جارٍ تحميل هدف اليوم…</p></div></div></section>`;
 }
 function renderGoal(g) {
   const box = document.querySelector('#goalsec .goalbody'); if (!box) return;
@@ -295,7 +295,7 @@ function loadSyn() {
   return synP;
 }
 function synSection(c) {
-  return `<section class="sec"><button class="sech" aria-expanded="true"><span class="sh">السنكسار</span><span class="sc">سير القديسين</span><span class="chev">▾</span></button><div class="secb">
+  return `<section class="sec closed"><button class="sech" aria-expanded="false"><span class="sh">السنكسار</span><span class="sc">سير القديسين</span><span class="chev">▾</span></button><div class="secb">
     <div class="rd syn" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">سنكسار اليوم</span><span class="refs"><span>سير قديسي اليوم</span></span><span class="chev">▾</span></button><div class="txt"></div></div>
     <button class="xbtn srcbtn" aria-expanded="false"><span class="srct">المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي.</span><span class="chev">▾</span></button>
     <div class="srcbox">
