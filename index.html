@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-0506">
+<meta name="app-build" content="kat-metabuild-0507">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -249,9 +249,17 @@ function place(){var t=document.querySelector('.tbtn.thm,[data-theme-toggle],#th
  var d=document.querySelector('#app .tplhead>.hdl>.daybar');
  if(d){var dr=d.getBoundingClientRect();if(dr.width>0){
    p.style.setProperty('top',(dr.top+window.scrollY)+'px','important');
+   p.style.setProperty('right','12px','important');
+   /* طلب أبونا ١٣ ديسمبر: القمر يطلع فوق «رجوع» وفي منتصفه أفقيًا */
    var moon=document.querySelector('#app .tplhead>#th');
-   var mr=moon&&moon.getBoundingClientRect();
-   p.style.setProperty('right',(mr&&mr.width?document.documentElement.clientWidth-mr.left+8:dr.left)+'px','important');
+   var th=document.querySelector('#app .tplhead');
+   if(moon&&th){var pr=p.getBoundingClientRect(),tr=th.getBoundingClientRect(),mr=moon.getBoundingClientRect();
+     if(mr.width&&pr.width){
+       moon.style.setProperty('position','absolute','important');
+       moon.style.setProperty('left',Math.round(pr.left-tr.left+(pr.width-mr.width)/2)+'px','important');
+       moon.style.setProperty('top',Math.round(pr.top-tr.top-mr.height-6)+'px','important');
+       moon.style.setProperty('right','auto','important');
+     }}
    return;}}
  var W=document.documentElement.clientWidth||390;
  if(t){var r=t.getBoundingClientRect();if(r.width>0){
@@ -536,6 +544,12 @@ html #app main :is(.sec.reading,#goalsec)>.sech{
 html #app main:has(.sermrow>.reflbtn) :is(.sec.reading,#goalsec)>.sech{width:calc(50% - 5px)!important}
 html #app main :is(.sec.reading,#goalsec)>.sech>.sh{font:800 calc(17px*var(--z,1))/1.35 var(--head)!important}
 html #app main :is(.sec.reading,#goalsec)>.sech>.chev{font-size:11px!important}
+/* طلب أبونا ١٣ ديسمبر: أزرار القراءات و«هدف اليوم» تاخد نفس شكل زر «عظات» بالظبط.
+   الفرق كان استدارة ١٢px بدل كبسولة كاملة، وخلفية #f7ecd6 بدل #d3bc94 (ونظيرتها الليلية). */
+html #app main :is(.sec.reading,#goalsec)>.sech{border-radius:999px!important;background-color:#d3bc94!important}
+html[data-theme="dark"] #app main :is(.sec.reading,#goalsec)>.sech,html.dark #app main :is(.sec.reading,#goalsec)>.sech{background-color:#1a150e!important}
+/* نفس حالة الضغط بتاعة «عظات» (#c9b189) بدل #f3e6c4 */
+html #app main :is(.sec.reading,#goalsec)>.sech:active{background-color:#c9b189!important}
 </style>
 <style id="daily-goal-layout">
 /* العنوان والعدد في صفين قصيرين داخل الزر من غير تغيير النص. */

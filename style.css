@@ -787,10 +787,12 @@ html[data-theme="dark"] .sec.goal .secb{background:#171310}
 .sermline{margin:0 0 10px;font-family:var(--head);font-size:calc(13.5px*var(--z));color:var(--ink2);line-height:1.5;text-align:start}
 .sels{display:flex;flex-direction:column;gap:10px}
 .sel{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(20,40,50,.05),0 6px 16px rgba(20,40,50,.05);padding:12px 14px;border-inline-start:3px solid var(--gold);text-align:start}
-.selhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
-.selk{font-family:var(--head);font-size:calc(12.5px*var(--z));font-weight:800;color:var(--brand);background:var(--goldsoft);border:1px solid var(--gold);border-radius:999px;padding:1px 10px;line-height:1.6;white-space:nowrap}
-.sslot{font-family:var(--head);font-size:calc(12.5px*var(--z));font-weight:700;color:var(--gold)}
-.sref{font-size:calc(12px*var(--z));color:var(--ink2)}
+/* المسمى الكنسي عنوان فوق الآية (طلب أبونا ١٣ ديسمبر): عنوان واضح، وتحته اسم القراءة والمرجع */
+.selhead{margin:0 0 10px;padding:0 0 7px;border-bottom:1px solid var(--line)}
+.selk{font-family:var(--head);font-size:calc(19px*var(--z));font-weight:800;color:var(--brand2);margin:0;line-height:1.35}
+.selmeta{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;margin:3px 0 0}
+.sslot{font-family:var(--head);font-size:calc(13.5px*var(--z));font-weight:700;color:var(--gold);line-height:1.4}
+.sref{font-size:calc(13px*var(--z));color:var(--ink2);line-height:1.4}
 .sv{margin:0;font-size:calc(17px*var(--z));line-height:1.55;color:var(--verse);font-weight:600}
 .sx{margin:6px 0 0;font-size:calc(16.5px*var(--z));line-height:var(--lh);color:var(--ink)}
 .sq{margin:8px 0 0;border-inline-start:2px solid var(--gold);padding-inline-start:10px}
@@ -799,6 +801,6 @@ html[data-theme="dark"] .sec.goal .secb{background:#171310}
 .sgl{margin:10px 0 0;padding:6px 10px;border-radius:10px;background:var(--selbg);border:1px dashed var(--gold);font-size:calc(13px*var(--z));line-height:1.6;color:var(--ink2)}
 .sgk{font-family:var(--head);font-weight:800;color:var(--gold);margin-inline-end:6px}
 :root[data-theme=dark] .sel{box-shadow:0 1px 3px rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.28)}
-:root[data-theme=dark] .selk{color:var(--gold);background:#2a2615;border-color:rgba(229,189,106,.55)}
+:root[data-theme=dark] .selk{color:#8fd0e2}
 :root[data-theme=dark] .sgl{background:#0f2027;border-color:rgba(229,189,106,.45)}
 :root[data-theme=dark] .sgk{color:var(--gold)}

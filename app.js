@@ -547,7 +547,7 @@ function selHtml(d) {
     const q = it.q ? `<div class="sq"><p class="sqt">«${esc(it.q)}»</p><p class="sfa">${esc(it.fa || '')}</p></div>` : '';
     const gl = it.gl ? `<p class="sgl"><span class="sgk">هدف اليوم</span>${esc(it.gl)}</p>` : '';
     return `<article class="sel">
-      <div class="selhead"><span class="selk">${esc(it.k)}</span><span class="sslot">${esc(it.slot)}</span>${it.ref ? `<span class="sref">${refHtmlOf(it.ref)}</span>` : ''}</div>
+      <div class="selhead"><p class="selk">${esc(it.k)}</p><p class="selmeta"><span class="sslot">${esc(it.slot)}</span>${it.ref ? `<span class="sref">${refHtmlOf(it.ref)}</span>` : ''}</p></div>
       <p class="sv">${esc(it.v)}</p>
       <p class="sx">${esc(it.x)}</p>${q}${gl}</article>`;
   }).join('');
