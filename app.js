@@ -705,7 +705,10 @@ function refHtml(t) {
       const nums = mm[2].split('، ').map(x => parseInt(A2EN(x), 10)).filter(n => !isNaN(n));
       if (nums.length > 1) num = mm[1] + ': ' + nums.map(EN2AR).join('،\u00A0');  // ممنوع أي ترتيب رقمي: ترتيب القطمارس مقصود
     }
-    return (book ? esc(book) + ' ' : '') + '<bdi dir="ltr">' + esc(num) + '</bdi>';
+    // كل رقم في bdi لوحده والأرقام تتدفق RTL: الإصحاح أقصى اليمين والآيات بتتقرأ من اليمين للشمال
+    const toks = num.split(/(\s*[:،]\s*)/).filter(x => x !== '');
+    const inner = toks.map(x => /[٠-٩0-9]/.test(x) ? '<bdi dir="ltr">' + esc(x.trim()) + '</bdi>' : x).join('');
+    return (book ? esc(book) + ' ' : '') + inner;
   };
   return parts.map(one).join('<span class="rfsep"> · </span>');
 }

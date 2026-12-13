@@ -778,4 +778,5 @@ html[data-theme="dark"] .sec.goal .secb{background:#171310}
 .sec.goal .gq{padding:11px 13px!important}
 .rd .refs .rfsep{opacity:.65}
 
-.sec.goal .gref bdi{margin-inline-start:.3em}
+.sec.goal .gref bdi{margin-inline-start:0}
+.sec.goal .gref bdi:first-of-type{margin-inline-start:.3em}
