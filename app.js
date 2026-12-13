@@ -195,12 +195,10 @@ function renderGoal(g) {
     const els = d.elements.map(e => {
       const ok = e.support && e.support.type === 'father';
       const badge = ok ? '<span class="gb ok">سند آبائي</span>' : '<span class="gb no">بلا سند</span>';
-      const book = String(e.ref || '').replace(/[\s٠-٩0-9:,\-]+$/, '').trim();
-      const rg = String(e.support ? e.support.range : '');
-      const ARe = t => String(t).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
-      const rgt = rg.includes('-') ? ('الآيات ' + ARe(rg.split('-')[0]) + ' إلى ' + ARe(rg.split('-')[1])) : ('الآية ' + ARe(rg));
+      const book = String(e.ref || '').replace(/[\s٠-٩0-9:،,\-]+$/, '').trim();
+      const ARe = t => String(t).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);   // مدى الاقتباس مش معروض على الشاشة
       const posn = book ? ('تفسير القمص تادرس على ' + book + ' ' + ARe(String(e.ref_num || '').split(':')[0])) : '';
-      const q = ok ? `<div class="gq" hidden><p class="gqt">«${esc(e.support.quote)}»</p><p class="gfa">${esc(e.support.father)} · ${esc(rgt)}${posn ? ' · الموضع: ' + esc(posn) : ''}</p></div>` : '';
+      const q = ok ? `<div class="gq" hidden><p class="gqt">«${esc(e.support.quote)}»</p><p class="gfa">${esc(e.support.father)}${posn ? ' · الموضع: ' + esc(posn) : ''}</p></div>` : '';
       const tog = ok ? `<button class="gtog" type="button" aria-expanded="false">الاقتباس</button>` : '';
       const refHtml = `<span class="gref">${refHtmlOf(e.ref)}</span>`;   // نفس مُنسّق المراجع بتاع كروت القراءات
       return `<li class="gel${ok ? '' : ' nq'}"><div class="gehead"><span class="gslot">${esc(e.slot)}</span>${refHtml}${badge}${tog}</div><p class="getext">${esc(e.text)}</p>${q}</li>`;
