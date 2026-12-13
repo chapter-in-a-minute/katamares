@@ -182,8 +182,19 @@ function loadGoals() {
   return goalsP;
 }
 const goalKey = g => g.y + '-' + String(g.m).padStart(2, '0') + '-' + String(g.d).padStart(2, '0');
+/* عدد العناصر بالعربي: عنصر واحد · عنصرين · ٣ عناصر · ١١ عنصرًا */
+function goalCount(n) {
+  if (n === 1) return 'عنصر واحد';
+  if (n === 2) return 'عنصرين';
+  if (n >= 3 && n <= 10) return AR(n) + ' عناصر';
+  return AR(n) + ' عنصرًا';
+}
+function goalSetCount(n) {
+  const sc = document.querySelector('#goalsec .sc'); if (!sc) return;
+  sc.textContent = 'اتجاه واحد' + (n > 0 ? ' · ' + goalCount(n) : '');
+}
 function goalHtml() {
-  return `<section class="sec goal" id="goalsec"><button class="sech" aria-expanded="true"><span class="sh">هدف اليوم</span><span class="sc">اتجاه واحد · ثمانية عناصر</span><span class="chev">▾</span></button><div class="secb"><div class="goalbody"><p class="gload">جارٍ تحميل هدف اليوم…</p></div></div></section>`;
+  return `<section class="sec goal" id="goalsec"><button class="sech" aria-expanded="true"><span class="sh">هدف اليوم</span><span class="sc">اتجاه واحد</span><span class="chev">▾</span></button><div class="secb"><div class="goalbody"><p class="gload">جارٍ تحميل هدف اليوم…</p></div></div></section>`;
 }
 function renderGoal(g) {
   const box = document.querySelector('#goalsec .goalbody'); if (!box) return;
@@ -191,7 +202,7 @@ function renderGoal(g) {
   loadGoals().then(J => {
     const d = J && J.days && J.days[k];
     if (!box.isConnected) return;
-    if (!d) { box.innerHTML = '<p class="gnone">هدف اليوم لسه ما اتكتبش — بيتكتب يومًا بيوم على قراءات اليوم نفسه.</p>'; return; }
+    if (!d) { box.innerHTML = '<p class="gnone">هدف اليوم لسه ما اتكتبش — بيتكتب يومًا بيوم على قراءات اليوم نفسه.</p>'; goalSetCount(0); return; }
     const els = d.elements.map(e => {
       const ok = e.support && e.support.type === 'father';
       const badge = ok ? '<span class="gb ok">سند آبائي</span>' : '<span class="gb no">بلا سند</span>';
@@ -204,6 +215,7 @@ function renderGoal(g) {
       return `<li class="gel${ok ? '' : ' nq'}"><div class="gehead"><span class="gslot">${esc(e.slot)}</span>${refHtml}${badge}${tog}</div><p class="getext">${esc(e.text)}</p>${q}</li>`;
     }).join('');
     box.innerHTML = `<p class="ggoal">${esc(d.goal)}</p><p class="gdir">${esc(d.direction)}</p><ul class="gelist">${els}</ul>`;
+    goalSetCount(Array.isArray(d.elements) ? d.elements.length : 0);
     box.querySelectorAll('.gtog').forEach(b => b.onclick = () => {
       const q = b.closest('.gel').querySelector('.gq'); if (!q) return;
       const open = q.hidden; q.hidden = !open;
