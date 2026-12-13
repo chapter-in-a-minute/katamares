@@ -1,6 +1,6 @@
 // فحص ملفات الأيام في data/sermons: الشكل القديم (sel.items) والجديد (sel.sermons).
 // الاستخدام: node tools/check-day-files.mjs
-// يتحقق من: ٧ عظات · كل عظة ٧ عناصر · n = الترتيب+1 · الحقول المطلوبة (slot/ref/v/x) · المرجع سليم وموجود في verses.json
+// يتحقق من: ٧ عظات · كل عظة ٥-٨ عناصر (عدد قراءات اليوم) · n = الترتيب+1 · الحقول المطلوبة (slot/ref/v/x) · المرجع سليم وموجود في verses.json
 // ملاحظة: gl مش مطلوب — اتشال من الشكل بقرار المالك (هدف اليوم بيظهر مرة واحدة فوق الصفحة).
 import fs from 'node:fs';
 
@@ -100,18 +100,23 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
   if (sel.sermons) {
     v2days++;
     if (sel.sermons.length !== 7) add(`عدد العظات ${sel.sermons.length} مش ٧`);
+    const counts = new Set();
     sel.sermons.forEach((s, si) => {
       if (!s.t || !String(s.t).trim()) add('عظة بدون عنوان', { sermon: si + 1 });
       if (s.n !== undefined && +s.n !== si + 1) add(`n=${s.n} مش ${si + 1}`, { sermon: si + 1 });
       if (!s.m || !String(s.m).trim()) add('عظة بدون فكرة (m)', { sermon: si + 1 });
       const its = s.items || [];
-      if (its.length !== 7) add(`عناصر العظة ${its.length} مش ٧`, { sermon: si + 1 });
+      /* عدد العناصر = عدد قراءات اليوم (٥ لـ٨)، مش رقم ثابت: أيام الصيام مفيهاش عشية فتبقى ٦ */
+      if (its.length < 5 || its.length > 8) add(`عناصر العظة ${its.length} بره المدى ٥-٨`, { sermon: si + 1 });
+      counts.add(its.length);
       its.forEach((it, ii) => {
         items++;
         for (const k of REQ) if (!it[k] || !String(it[k]).trim()) add(`العنصر ناقص ${k}`, { sermon: si + 1, item: ii + 1 });
+        if (!String(it.slot || '').trim()) add('العنصر بخانة فاضية', { sermon: si + 1, item: ii + 1 });
         if (it.ref) { const e = checkRef(it.ref); if (e) add(e, { sermon: si + 1, item: ii + 1, ref: it.ref }); }
       });
     });
+    if (counts.size > 1) add(`عدد عناصر مختلف بين العظات: ${[...counts].join('/')}`);
     seen.push(key);
   } else {
     v1days++;
