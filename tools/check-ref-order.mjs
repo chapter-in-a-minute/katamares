@@ -71,7 +71,7 @@ const blockPassages = date => {
   })(id === undefined ? null : D.blocks[String(id)]);
   return out;
 };
-const versesOf = body => (body.match(/\d+/g) || []).map(Number);
+const versesOf = body => { const t = (toEN(body).match(/\d+/g) || []).map(Number); return t.filter((v, i) => i === 0 || v !== t[i - 1]); };   // «٤٠-٤٠» = ٤٠
 const passageSegs = (book, ref) => {
   const segs = [];
   let r = toEN(ref);
@@ -143,8 +143,48 @@ for (const [date, day] of Object.entries(G.days)) {
 const blockMatch = { checked: checkedRefs, matched: matchedRefs, unmatched: unmatched.length };
 if (unmatched.length) { blockMatch.unmatched_list = unmatched; }
 
+// ===== كل مرجع لازم يطابق صف القراءة في البلوك: نفس عدد المقاطع، نفس الأعداد، نفس الترتيب =====
+// صف القراءة = مصفوفة مقاطع [كتاب، إصحاح، "أعداد"] جوه البلوك (مثال: [44,16,"16:40"],[44,17,"17:1-7"]).
+// ممنوع المرجع ياخد أول مقطع ويسيب الباقي، وممنوع ياخد المقطع التاني بس.
+const blockRows = x => {
+  const out = [];
+  (function walk(v) {
+    if (!v || typeof v !== 'object') return;
+    if (Array.isArray(v) && v.length && v.every(t => Array.isArray(t) && t.length === 3 && typeof t[0] === 'number' && typeof t[2] === 'string')) {
+      out.push(v.map(t => ({ book: t[0], ch: t[1], ref: t[2] })));
+      return;
+    }
+    for (const k of Object.keys(v)) walk(v[k]);
+  })(x);
+  return out;
+};
+const versesOfRef = s => { const t = (toEN(s).match(/\d+/g) || []).map(Number).slice(1); return t.filter((v, i) => i === 0 || v !== t[i - 1]); };   // بعد الإصحاح، والمدى المكرر «٤٠-٤٠» = ٤٠
+const seqProblems = [];
+for (const [date, day] of Object.entries(G.days)) {
+  const idx = dayIndex(date);
+  const R = blockRows(D.days[idx] === undefined ? null : D.blocks[D.days[idx]]);
+  for (const el of day.elements) {
+    if (el.slot === 'السنكسار' || !/[٠-٩0-9]/.test(el.ref || '')) continue;
+    const mine = refSegs(el.ref);
+    if (!mine.length) continue;
+    const row = R.find(r => r.some(p => p.book === mine[0].book && p.ch === mine[0].ch && sameList(versesOfRef(p.ref), mine[0].verses)));
+    if (!row) { seqProblems.push({ date, slot: el.slot, ref: el.ref, why: 'مفيش صف في البلوك بيبدأ بالمقطع ده' }); continue; }
+    const okLen = row.length === mine.length;
+    const okSeg = row.every((p, i) => mine[i] && p.book === mine[i].book && p.ch === mine[i].ch && sameList(versesOfRef(p.ref), mine[i].verses));
+    if (!okLen || !okSeg) {
+      seqProblems.push({ date, slot: el.slot, ref: el.ref, why: 'المرجع مش مطابق لصف القراءة', block: row.map(p => p.book + ' ' + p.ch + ':' + p.ref) });
+    }
+  }
+}
+if (seqProblems.length) {
+  console.error('فشل: ' + seqProblems.length + ' مرجع مش مطابق لصف القراءة في البلوك (ناقص مقطع أو زيادة أو ترتيب مختلف)');
+  console.error(JSON.stringify(seqProblems.slice(0, 12), null, 1));
+  process.exit(1);
+}
+
 const out = {
   block_match: blockMatch,
+  seq_match: { checked: Object.values(G.days).reduce((n, d) => n + d.elements.filter(e => e.slot !== 'السنكسار' && /[٠-٩0-9]/.test(e.ref || '')).length, 0), problems: 0 },
   refs_with_digits: refs,
   glued_refs: glued,
   non_ascending_count: nonAsc.length,
