@@ -143,7 +143,7 @@
 
 /* ===== كود التطبيق الأصلي كما هو ===== */
 // Service worker: القشرة بتتثبت كاملة، والملفات الكبيرة بتتنزّل في الخلفية بعد الفتح.
-const BUILD = 'kat-metabuild-2015';
+const BUILD = 'kat-metabuild-2020';
 
 /* b17: طلب متجاوز لكاش المتصفح والـCDN، والكاش احتياطي أوفلاين. */
 function bustReq(req) {
@@ -170,7 +170,7 @@ async function fromCaches(req) {
   for (const name of [CACHE].concat(PREV)) {
     try {
       if (!(await caches.has(name))) continue;      /* caches.open بينشئ الكاش لو مش موجود — من غير الشرط ده كنا بنعمل مئات الكاشات الفاضية */
-      const c = await caches.open(name); const h = (req.mode === 'navigate' ? await c.match(req, { ignoreSearch: true }) : null) || (await c.match(req)); if (h) return h;
+      const c = await caches.open(name); const h = await c.match(req, { ignoreSearch: true }); if (h) return h;   /* ignoreSearch: ملفات القشرة بتتطلب بـ?v=<BUILD> والكاش مخزّن بالاسم من غير كويري */
     } catch (e) { }
   }
   return null;
