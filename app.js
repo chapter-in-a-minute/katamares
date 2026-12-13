@@ -471,7 +471,8 @@ function applySermParam() {
   const sq = new URLSearchParams(location.search).get('serm');
   if (sq === null) return;
   const b = $('.sermbtn:not(.reflbtn)');
-  if (b && b.getAttribute('aria-expanded') !== 'true') b.click();
+  const bx = b && b.nextElementSibling;                 /* الرابط المباشر يفتح الصندوق نفسه، مش يعتمد على onclick */
+  if (b && bx && b.getAttribute('aria-expanded') !== 'true') { b.setAttribute('aria-expanded', 'true'); bx.classList.add('open'); }
   const card = document.querySelector('.sermcard[data-i="' + (parseInt(sq, 10) || 0) + '"]');
   if (card) card.click();
 }
@@ -535,15 +536,35 @@ function sermSource(s, className) {
   const src = s.src;
   return typeof src === 'string' && src.trim() ? `<span class="${className}">${esc(src)}</span>` : '';
 }
+/* ===== العظات المختارة: سبع عظات لقراءات اليوم، واحدة لكل قراءة (١٣ ديسمبر، طلب أبونا) =====
+   sel.items[]: slot القراءة · k المسمى الكنسي · v الآية · x الشرح · gl خدمة هدف اليوم
+   و q + fa لقول آبائي حرفي من الكوربس، و from سجل: من أنهي عظة اتاخد العنصر وليه. */
+const sermOpenParam = () => { try { return new URLSearchParams(location.search).has('serm'); } catch (e) { return false; } };
+function selHtml(d) {
+  const op = sermOpenParam();
+  const its = d.sel.items || [];
+  const body = its.map(it => {
+    const q = it.q ? `<div class="sq"><p class="sqt">«${esc(it.q)}»</p><p class="sfa">${esc(it.fa || '')}</p></div>` : '';
+    const gl = it.gl ? `<p class="sgl"><span class="sgk">هدف اليوم</span>${esc(it.gl)}</p>` : '';
+    return `<article class="sel">
+      <div class="selhead"><span class="selk">${esc(it.k)}</span><span class="sslot">${esc(it.slot)}</span>${it.ref ? `<span class="sref">${refHtmlOf(it.ref)}</span>` : ''}</div>
+      <p class="sv">${esc(it.v)}</p>
+      <p class="sx">${esc(it.x)}</p>${q}${gl}</article>`;
+  }).join('');
+  return `<button class="sermbtn" aria-expanded="${op ? 'true' : 'false'}"><span class="sh">عظات</span><span class="chev">▾</span></button>
+    <div class="sermbox${op ? ' open' : ''}"><p class="sermline">${its.length} عظات لقراءات اليوم، واحدة لكل قراءة</p><div class="sels">${body}</div></div>`;
+}
 function sermBlock(g) {
   const d0 = daySerm(g);
   const d = d0 ? Object.assign({}, d0, { sermons: SLIM ? d0.sermons.slice(0, SLIM) : d0.sermons }) : null;
+  if (d && d.sel && d.sel.items && d.sel.items.length) return selHtml(d);
   const n = d ? d.sermons.length : 0;
   const line = d
     ? (n === 1 ? 'عظة واحدة لقراءات اليوم' : n + ' عظة لقراءات اليوم، كل عظة تفتح عناصرها')
     : 'لم تُكتب عظات هذا اليوم بعد';
-  let h = `<button class="sermbtn" aria-expanded="false"><span class="sh">عظات</span><span class="chev">▾</span></button>
-    <div class="sermbox">`;
+  const op = sermOpenParam();
+  let h = `<button class="sermbtn" aria-expanded="${op ? 'true' : 'false'}"><span class="sh">عظات</span><span class="chev">▾</span></button>
+    <div class="sermbox${op ? ' open' : ''}">`;
   if (!d) {
     if (smPending(g)) {
       h += `<p class="sermnone">بيحمّل عظات هذا اليوم…</p>`;
@@ -629,6 +650,7 @@ function smPaintSerm(g) {
   }
   const go = nbox && nbox.querySelector('.sermgo');
   if (go) go.onclick = () => { const p2 = go.dataset.d.split('-').map(Number); setFromG({ y: p2[0], m: p2[1], d: p2[2] }); };
+  applySermParam();   /* الرابط المباشر ?serm=N يتطبّق بعد ما اليوم يوصل وزراير الكروت تتظبط */
 }
 addEventListener('online', () => { smFail.clear(); softRepaint(); });
 
@@ -864,6 +886,7 @@ function bind() {
     panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
   bindSerm();
+  applySermParam();   /* الرابط المباشر ?serm=N يتطبّق بعد كل رسم، مش مرة واحدة */
   document.querySelectorAll('.secb>.rd.syn>button').forEach(b => b.onclick = async () => {
     const card = b.parentElement, open = !card.classList.contains('open');
     if (open) { await fillSyn(card); }

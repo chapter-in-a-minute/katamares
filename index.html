@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-0505">
+<meta name="app-build" content="kat-metabuild-0506">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -171,6 +171,9 @@ html.lite body header.top .bk{pointer-events:none}
 #app .sermrow>.sermbtn.reflbtn{grid-column:2;grid-row:1}
 #app .sermrow>.sermbox{grid-column:1/-1;grid-row:2}
 #app .sermrow>.sermbox.reflbox{grid-row:3}
+/* العظات المختارة (١٣ ديسمبر): الصندوق يفتح بعرض الصفحة كامل تحت الزرين، مش مضغوط جنبهم */
+html #app main .sermrow{flex-wrap:wrap!important}
+html #app main .sermrow>.sermbox{flex:1 1 100%!important;width:100%!important;min-width:0!important;order:3}
 /* لو «تأمل» مش موجود (يوم من غير نقاط تأمل): «عظات» ترجع نص العرض في النص زي الأول */
 .sermrow:not(:has(.reflbtn)){grid-template-columns:1fr}
 #app .sermrow:not(:has(.reflbtn))>.sermbtn:not(.reflbtn){grid-column:1/-1;width:50%!important;justify-self:center}
