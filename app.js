@@ -275,8 +275,11 @@ function render() {
   if (!has) {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${MIN} إلى ${MAX} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
   } else {
-    /* الترتيب المطلوب (طلب أبونا ١٣ ديسمبر): تأمل ← هدف اليوم ← عظات ← عن التطبيق */
-    h += secHtml(blk, c) + `<div class="sermrow">` + reflBlock(blk) + `</div>` + goalHtml(g) + (synHosted ? '' : synSection(c));
+    /* الترتيب (طلب أبونا): تأمل ← ثم كبسولتا «هدف اليوم» و«عظات» جنب بعض ← عن التطبيق.
+       الكبسولتان بديل رأس القسم: المحتوى بيتفتح تحتهما بعرض الشاشة زي ما هو. */
+    h += secHtml(blk, c) + `<div class="sermrow">` + reflBlock(blk) + `</div>`;
+    h += `<div class="pairrow"><button class="pairbtn" type="button" data-pair="goal" aria-expanded="false">هدف اليوم</button><button class="pairbtn" type="button" data-pair="serm" aria-expanded="false">عظات</button></div>`;
+    h += goalHtml(g) + (synHosted ? '' : synSection(c));
     h += `<div class="sermrow">` + sermBlock(g) + `</div>`;
   }
   h += footBlock() + indexPill() + `</main>`;
@@ -904,6 +907,13 @@ function bind() {
   document.querySelectorAll('.sech').forEach(b => b.onclick = () => {
     const sec = b.closest('.sec'), o = b.getAttribute('aria-expanded') !== 'true';
     b.setAttribute('aria-expanded', o); sec.classList.toggle('closed', !o);
+  });
+  /* كبسولتا «هدف اليوم» و«عظات»: بيفتحوا الأقسام اللي رؤوسها اتشالت، والمحتوى بيفضل بعرض الشاشة */
+  document.querySelectorAll('.pairbtn').forEach(b => b.onclick = () => {
+    const src = b.dataset.pair === 'goal' ? document.querySelector('#goalsec .sech') : document.querySelector('.sermbtn:not(.reflbtn)');
+    if (!src) return;
+    src.click();
+    b.setAttribute('aria-expanded', src.getAttribute('aria-expanded') === 'true' ? 'true' : 'false');
   });
   document.querySelectorAll('.xbtn').forEach(b => b.onclick = () => {
     const o = b.getAttribute('aria-expanded') !== 'true';
