@@ -32,6 +32,12 @@ function applyPrefs() {
   wheelLock = Date.now() + 700;            // the text size changed row heights: browser scroll events in this window are not user choices
   requestAnimationFrame(realignWheels); setTimeout(realignWheels, 150); setTimeout(realignWheels, 450);
 }
+/* الوضع الليلي التلقائي: يتبع النظام وقت التشغيل، ولا يمس أي اختيار محفوظ */
+try {
+  const _mq = matchMedia('(prefers-color-scheme: dark)');
+  const _onSys = () => { if (!st.get('kat-theme')) applyPrefs(); };
+  if (_mq.addEventListener) _mq.addEventListener('change', _onSys); else if (_mq.addListener) _mq.addListener(_onSys);
+} catch (_) {}
 const rowH = el => el.getBoundingClientRect().height || el.offsetHeight || 46;   // fractional height: offsetHeight rounds, and the rounding error piles up over 300 rows
 /* عرض ثابت لزر اسم اليوم: نقيس أطول اسم ممكن مرة واحدة، فالزر ما يتغيّرش مقاسه ولا مكانه */
 function fitDayBtn() {
