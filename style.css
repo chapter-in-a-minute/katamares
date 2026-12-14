@@ -843,3 +843,13 @@ html[data-theme=dark] .pairbtn[aria-expanded=true],html.dark .pairbtn[aria-expan
   .selcard .sn,.sermcard .sn{font-size:10.5px!important}
   .sermcard .ss{font-size:10px!important;line-height:1.35!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
+
+/* سطر «سنكسار» تحتيه اسم أول قديس في اليوم (طلب أبونا ١٤ ديسمبر):
+   في السطر العريض اسم واحد بنقط لو طال، وفي البلاطة الضيقة سطرين وبعدهم نقط */
+.rd .refs{min-width:0}
+.rd .refs .synsub{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiles .rd.syn{overflow:hidden}
+.tiles .rd.syn .refs{max-width:100%}
+.tiles .rd.syn .synsub{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+/* فاصل واضح بين تذكار وتذكار جوه نص سنكسار اليوم */
+.rd .txt hr.synsep,.rdpanel .txt hr.synsep{border:0;border-top:1.5px solid var(--line);margin:16px 0 2px}

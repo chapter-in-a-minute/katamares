@@ -288,6 +288,7 @@ function render() {
   $('#app').innerHTML = h;
   bind();
   if (has) renderGoal(g);
+  if (has) synLabel();
 }
 
 const medKey = p => p[0] + '|' + p[2];
@@ -300,9 +301,34 @@ function loadSyn() {
   if (!synP) synP = fetch(DB + 'data/synaxarium.json').then(r => r.json()).then(j => (SYN = j)).catch(() => { synP = null; return null; });
   return synP;
 }
+
+/* سطر «سنكسار» بيعرض اسم أول قديس في سنكسار اليوم — الاسم من بيانات تطبيق «قديسي اليوم»
+   المهيكلة (saints/*-d-mM.json)، والباقي زي ما هو جوه نص اليوم. مفيش حقل «الأشهر» في
+   البيانات، فبناخد الأول بترتيب الملف — من غير أي اختراع لمنطق شهرة. */
+const SAINT_F = { 1: '5-d-m1.json', 2: '6-d-m2.json', 3: '7-d-m3.json', 4: '8-d-m4.json', 5: '9-d-m5.json', 6: '10-d-m6.json', 7: '11-d-m7.json', 8: '12-d-m8.json', 9: '13-d-m9.json', 10: '14-d-m10.json', 11: '15-d-m11.json', 12: '16-d-m12.json', 13: '17-d-m13.json' };
+const SD = {};
+function loadSaintMonth(m) {
+  const f = SAINT_F[m];
+  if (!f) return Promise.resolve(null);
+  if (SD[m]) return Promise.resolve(SD[m]);
+  const url = '/saints/' + f;
+  return fetch(url).then(r => r.json()).then(j => (SD[m] = j)).catch(() => null);
+}
+async function synLabel() {
+  for (const card of document.querySelectorAll('.rd.syn[data-cm]')) {
+    if (card.dataset.sl) continue;
+    card.dataset.sl = '1';
+    const m = +card.dataset.cm, d = +card.dataset.cd;
+    const j = await loadSaintMonth(m);
+    if (!j) continue;
+    const row = j.find(x => x.day === m + '-' + d);
+    const sp = card.querySelector('.synsub');
+    if (row && row.name && sp) sp.textContent = row.name;   /* مفيش مدخل؟ السطر يفضل «سير قديسي اليوم» */
+  }
+}
 function synSection(c) {
   return `<section class="sec closed"><button class="sech" aria-expanded="false"><span class="sh">السنكسار</span><span class="sc">سير القديسين</span><span class="chev">▾</span></button><div class="secb">
-    <div class="rd syn" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">سنكسار اليوم</span><span class="refs"><span>سير قديسي اليوم</span></span><span class="chev">▾</span></button><div class="txt"></div></div>
+    <div class="rd syn" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">سنكسار اليوم</span><span class="refs"><span class="synsub">سير قديسي اليوم</span></span><span class="chev">▾</span></button><div class="txt"></div></div>
     <button class="xbtn srcbtn" aria-expanded="false"><span class="srct">المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي.</span><span class="chev">▾</span></button>
     <div class="srcbox">
       <p>النص منقول كما هو من الصفحة المنشورة على موقع مركز بوباسطس للتاريخ القبطي، وهي تنسبه إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢. النسبة هنا كما وردت في المصدر، ولم يصل إلينا من جهة كنسية ما يؤكدها.</p>
@@ -320,7 +346,10 @@ async function fillSyn(card) {
   if (!d) { box.innerHTML = '<p class="intro">لا يوجد مدخل لهذا اليوم في السنكسار.</p>'; box.dataset.done = 1; return; }
   let h = `<p class="intro">${esc(d.t)}</p>`;
   d.c.forEach((cm, i) => {                      // العنوان ثم فقراته بترتيبها كما نُشرت
-    if (!(i === 0 && cm[0] === d.t)) h += `<h3 class="synh">${esc(cm[0])}</h3>`;   // لا نكرر عنوان اليوم نفسه
+    if (!(i === 0 && cm[0] === d.t)) {          // لا نكرر عنوان اليوم نفسه
+      if (i > 0) h += '<hr class="synsep">';    // فاصل واضح بين تذكار وتذكار (طلب أبونا ١٤ ديسمبر)
+      h += `<h3 class="synh">${esc(cm[0])}</h3>`;
+    }
     for (const t of cm[1]) h += `<p class="synp">${esc(t)}</p>`;
   });
   box.innerHTML = h; box.dataset.done = 1;
@@ -820,7 +849,7 @@ function secHtml(blk, c) {
     let ti = 0;
     for (const it of items) {
       if (it.syn) {
-        h += `<div class="rd syn" style="grid-column:span ${spans[ti++]}" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">السنكسار</span><span class="refs"><span>سير قديسي اليوم</span></span></button></div>`;
+        h += `<div class="rd syn" style="grid-column:span ${spans[ti++]}" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">السنكسار</span><span class="refs"><span class="synsub">سير قديسي اليوم</span></span></button></div>`;
         continue;
       }
       const id = n++, rd = it.rd;
