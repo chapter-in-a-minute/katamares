@@ -1054,6 +1054,11 @@ function warmOffline(opts) {
           try { await fetch(url); } catch (_) { }
         }
         warmDayKey = key;
+        /* الأوفلاين الكامل: بعد نافذة اليوم ±٢ ننزّل أيام نافذة السنتين في الخلفية.
+           ده اللي كان ناقص: sermAll موجودة من ١٢ ديسمبر بس مفيش حاجة بتنادي عليها،
+           فأي يوم بره ±٢ كان بيفتح فاضي أوفلاين (بلاغ أبونا ١٤ ديسمبر). */
+        const cn = navigator.connection || {};
+        if (!cn.saveData && !/(^|-)2g$/.test(cn.effectiveType || '')) setTimeout(() => { sermAll(); }, 1500);
       } finally { warming = false; }
     };
     warming = true;
@@ -1079,7 +1084,10 @@ async function sermAll() {
   try {
     const idx = await smIndex();
     if (!idx || !idx.size) return;
-    const keys = [...idx.keys()].sort();
+    /* نطاق السنتين المتدحرج بس (قاعدة أبونا ١٤ ديسمبر): السنة الحالية + الجاية.
+       الأقدم من كده يفضل على المصدر ويتفتح وقت الطلب من الأرشيف. */
+    const Y = new Date().getFullYear();
+    const keys = [...idx.keys()].sort().filter(k => { const y = +String(k).slice(0, 4); return y === Y || y === Y + 1; });
     const has = async k => { try { return !!(await caches.match(DB + 'data/sermons/' + k + '.json', { ignoreSearch: true })); } catch (_) { return false; } };
     let done = 0;
     for (const k of keys) if (await has(k)) done++;
