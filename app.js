@@ -268,14 +268,16 @@ function render() {
   <div class="picker${pkOpen ? '' : ' closed'}" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
   if (mode === 'g') {
     const nd = new Date(g.y, g.m, 0).getDate();
-    h += `<div class="fields dw">${wheelHTML('gd', 'اليوم', range(1, nd), g.d, String)}${wheelHTML('gm', 'الشهر', range(1, 12), g.m, i => GM[i - 1])}${wheelHTML('gy', 'السنة', range(MIN, MAX), g.y, String)}</div>`;
+    h += `<div class="fields dw">${wheelHTML('gd', 'اليوم', range(1, nd), g.d, String)}${wheelHTML('gm', 'الشهر', range(1, 12), g.m, i => GM[i - 1])}${wheelHTML('gy', 'السنة', range(GY_MIN, GY_MAX), g.y, String)}</div>`;
   } else {
     const ml = C.monthLength(c.y, c.m);
-    h += `<div class="fields dw">${wheelHTML('cd', 'اليوم', range(1, ml), c.d, String)}${wheelHTML('cm', 'الشهر', range(1, 13), c.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}${wheelHTML('cy', 'السنة القبطية', range(CY0, CY1), c.y, String)}</div>`;
+    h += `<div class="fields dw">${wheelHTML('cd', 'اليوم', range(1, ml), c.d, String)}${wheelHTML('cm', 'الشهر', range(1, 13), c.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}${wheelHTML('cy', 'السنة القبطية', range(CY_MIN, CY_MAX), c.y, String)}</div>`;
   }
   h += `</div>`;   /* ١١ ديسمبر (طلب أبونا): زر «اليوم» اللي تحت البكرات اتشال نهائيًا */
   if (!has) {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${MIN} إلى ${MAX} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
+    /* بره مدى القراءات: مفيش قراءات، بس العظات بتتجاب من أرشيف السنة المطابقة (طلب أبونا ١٤ ديسمبر) */
+    h += `<div class="sermrow">` + sermBlock(g) + `</div>`;
   } else {
     /* الترتيب (طلب أبونا): تأمل ← ثم كبسولتا «هدف اليوم» و«عظات» جنب بعض ← عن التطبيق.
        الكبسولتان بديل رأس القسم: المحتوى بيتفتح تحتهما بعرض الشاشة زي ما هو. */
@@ -386,8 +388,23 @@ const smFromKey = k => ({ y: +k.slice(0, 4), m: +k.slice(5, 7), d: +k.slice(8, 1
 const smShift = (g, n) => { const t = new Date(g.y, g.m - 1, g.d + n); return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() }; };
 const smPending = g => !!(g && smP.has(iso(g)));
 const smNoDay = new Set();        // أيام مش موجودة في المصدر (مفيش عظات عليها)
-/* أرشيف السنة المطابقة: نفس اليوم والشهر قبلها بسنتين (٢٠٢٨ ← ٢٠٢٦) */
-const smArchKey = k => (parseInt(String(k).slice(0, 4), 10) - 2) + String(k).slice(4);
+/* أرشيف السنة المطابقة: نفس اليوم القبطي (الشهر واليوم) في أقرب سنة قبطية من نفس النوع
+   (الزوجية تاخد من الزوجية والفردية من الفردية)، في الاتجاهين، بخطوات سنتين. */
+const smArchChain = k => {
+  const y = +String(k).slice(0, 4), m = +String(k).slice(5, 7), d = +String(k).slice(8, 10);
+  const c = C.gregorianToCoptic(y, m, d);
+  if (!c) return [];
+  const out = [];
+  for (let step = 1; step <= 12; step++) {
+    for (const dir of [1, -1]) {
+      const cy = c.y + 2 * step * dir;
+      const g = C.copticToGregorian(cy, c.m, c.d);      // ٦ النسيء مش موجود في غير السنة الكبيسة → null
+      if (!g) continue;
+      out.push({ key: g.y + '-' + String(g.m).padStart(2, '0') + '-' + String(g.d).padStart(2, '0'), cy: cy });
+    }
+  }
+  return out;
+};
 const smStripArch = o => { if (!o || !o.__arch) return o; const c = Object.assign({}, o); delete c.__arch; return c; };
 let smIdx = null;                 // فهرس التواريخ → مراجعة اليوم (null = الفهرس مش بيبعت مراجعات)
 function smIndex() {
@@ -480,8 +497,8 @@ async function smLoad(g, keep) {
     /* مفيش ملف عظة لليوم ده: بندوّر على نفس اليوم والشهر في أرشيف السنة المطابقة (قبلها بسنتين) */
     let arch = null;
     if (idx && idx.size && !idx.has(k)) {
-      const ak = smArchKey(k);
-      if (idx.has(ak)) arch = ak; else { smNoDay.add(k); return null; }
+      for (const cand of smArchChain(k)) { if (idx.has(cand.key)) { arch = cand; break; } }
+      if (!arch) { smNoDay.add(k); return null; }
     }
     const want = idx && idx.has(k) ? idx.get(k) : null;   // null = الفهرس مش بيبعت مراجعة
     const saved = await smIdbGet(k);
@@ -502,7 +519,7 @@ async function smLoad(g, keep) {
       return data;
     }
     let j = await smFetchDay(k);
-    if (j === null && arch) { const ja = await smFetchDay(arch); if (ja) j = Object.assign({}, ja, { __arch: arch }); }
+    if (j === null && arch) { const ja = await smFetchDay(arch.key); if (ja) j = Object.assign({}, ja, { __arch: arch.key, __arcy: arch.cy }); }
     if (j === null) {
       /* مفيش شبكة: بنرجع المحفوظ القديم بدل ما نعرض «مفيش عظات» */
       if (data) { if (keep) { SM.days = SM.days || {}; SM.days[k] = data; } return data; }
@@ -650,7 +667,7 @@ function sermBlock(g) {
   const d = d0 ? Object.assign({}, d0, { sermons: SLIM && d0.sermons ? d0.sermons.slice(0, SLIM) : d0.sermons }) : null;
   const archFrom = d0 && d0.__arch ? String(d0.__arch) : '';
   const archNote = archFrom
-    ? `<p class="sermnote">مفيش عظات مكتوبة لليوم ده، ودي عظات نفس اليوم من أرشيف سنة ${AR(archFrom.slice(0, 4))}.</p>`
+    ? `<p class="sermnote">مفيش عظات مكتوبة لليوم ده، ودي عظات نفس اليوم القبطي من أرشيف سنة ${AR(d0.__arcy || '')} ق. <a class="serma" href="?d=${archFrom}&serm=0">العظة الأصلية</a></p>`
     : '';
   if (d && d.sel && ((d.sel.sermons && d.sel.sermons.length) || (d.sel.items && d.sel.items.length))) return archNote + selHtml(d);
   const n = d && d.sermons ? d.sermons.length : 0;
@@ -664,7 +681,7 @@ function sermBlock(g) {
     if (smPending(g)) {
       h += `<p class="sermnone">بيحمّل عظات هذا اليوم…</p>`;
     } else if (smNoDay.has(iso(g))) {
-      h += `<p class="sermnone">لم تُكتب عظات هذا اليوم بعد، ومفيش عظة مطابقة في أرشيف السنة اللي قبلها بسنتين.</p>`;
+      h += `<p class="sermnone">لم تُكتب عظات هذا اليوم بعد، ومفيش عظة مطابقة في أرشيف السنوات اللي من نفس نوع سنته.</p>`;
     } else if (smFail.has(iso(g))) {
       h += `<p class="sermnone">عظات هذا اليوم مش متاحة أوفلاين. اتصل بالإنترنت مرة واحدة وهتنزل وتفضل محفوظة.</p>`;
     } else if (g.y <= 2027) {   // زر المقترح التجريبي بيودّي لـ٤ ديسمبر ٢٠٢٦: مالوش معنى برّه سنين العظات
