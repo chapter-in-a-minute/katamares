@@ -832,3 +832,14 @@ html[data-theme=dark] .pairbtn[aria-expanded=true],html.dark .pairbtn[aria-expan
 
 /* قاعدة أبونا (١٤ ديسمبر ٢٠٢٦): ٣ أعمدة دائمًا — كروت وأزرار وأقسام، موبايل وآيباد وكمبيوتر */
 .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+
+/* قاعدة أبونا (١٤ ديسمبر ٢٠٢٦): ٣ أعمدة دائمًا — شبكات الأقسام والعظات (المحددات الحقيقية: .selgrid و .sermgrid) */
+.selgrid,.sermgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+@media(min-width:700px){.selgrid,.sermgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}}
+@media(max-width:430px){
+  .selgrid,.sermgrid{gap:7px!important}
+  .selcard,.sermcard{padding:7px 6px!important;min-height:0!important;border-radius:12px!important;gap:2px!important}
+  .selcard .st,.sermcard .st{font-size:12px!important;line-height:1.4!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .selcard .sn,.sermcard .sn{font-size:10.5px!important}
+  .sermcard .ss{font-size:10px!important;line-height:1.35!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
