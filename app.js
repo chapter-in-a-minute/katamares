@@ -449,7 +449,11 @@ async function smLoad(g, keep) {
     const want = idx && idx.has(k) ? idx.get(k) : null;   // null = الفهرس مش بيبعت مراجعة
     const saved = await smIdbGet(k);
     const data = smData(saved);
-    if (data) {
+    /* سجل بصيغة قديمة (sel.v = 1، بلاطة واحدة في الصف): بنتجاهله ونقرأ من الشبكة.
+       اللي فتح اليوم قبل التحويل كان بيفضل شايف الشكل القديم حتى بعد مسح الكاش،
+       لأن العظة محفوظة في IndexedDB اسمه kat-sermons. */
+    const legacy = !!(data && data.sel && !(Array.isArray(data.sel.sermons) && data.sel.sermons.length));
+    if (data && !legacy) {
       if (keep) { SM.days = SM.days || {}; SM.days[k] = data; }
       /* أوفلاين: بنرجّع المحفوظ على طول، ومفيش أي محاولة شبكة — نفس السلوك القديم */
       const known = want && smRev(saved) !== undefined && String(smRev(saved)) === String(want);
@@ -461,7 +465,11 @@ async function smLoad(g, keep) {
       return data;
     }
     const j = await smFetchDay(k);
-    if (j === null) { smFail.add(k); return null; }
+    if (j === null) {
+      /* مفيش شبكة: بنرجع المحفوظ القديم بدل ما نعرض «مفيش عظات» */
+      if (data) { if (keep) { SM.days = SM.days || {}; SM.days[k] = data; } return data; }
+      smFail.add(k); return null;
+    }
     if (keep) { SM.days = SM.days || {}; SM.days[k] = j; }
     smSaveDay(k, want, j, keep);
     return j;
