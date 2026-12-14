@@ -829,3 +829,6 @@ html[data-theme=dark] .pairbtn[aria-expanded=true],html.dark .pairbtn[aria-expan
 /* سطر المصدر تحت الاقتباس الآبائي */
 .gsrc{margin:.3rem 0 0;font-size:.76rem;color:#8a7a5c}
 .gsrc a{color:inherit;text-decoration:underline}
+
+/* قاعدة أبونا (١٤ ديسمبر ٢٠٢٦): ٣ أعمدة دائمًا — كروت وأزرار وأقسام، موبايل وآيباد وكمبيوتر */
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
