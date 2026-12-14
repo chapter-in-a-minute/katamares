@@ -386,6 +386,9 @@ const smFromKey = k => ({ y: +k.slice(0, 4), m: +k.slice(5, 7), d: +k.slice(8, 1
 const smShift = (g, n) => { const t = new Date(g.y, g.m - 1, g.d + n); return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() }; };
 const smPending = g => !!(g && smP.has(iso(g)));
 const smNoDay = new Set();        // أيام مش موجودة في المصدر (مفيش عظات عليها)
+/* أرشيف السنة المطابقة: نفس اليوم والشهر قبلها بسنتين (٢٠٢٨ ← ٢٠٢٦) */
+const smArchKey = k => (parseInt(String(k).slice(0, 4), 10) - 2) + String(k).slice(4);
+const smStripArch = o => { if (!o || !o.__arch) return o; const c = Object.assign({}, o); delete c.__arch; return c; };
 let smIdx = null;                 // فهرس التواريخ → مراجعة اليوم (null = الفهرس مش بيبعت مراجعات)
 function smIndex() {
   if (smIdx) return Promise.resolve(smIdx);
@@ -461,7 +464,7 @@ async function smRevalidate(k, want, saved, keep) {
   if (j === null) return;
   const data = smData(saved), have = smRev(saved);
   if (want !== null && want !== undefined && have !== undefined && String(have) === String(want)) return;
-  if ((want === null || want === undefined) && data && JSON.stringify(data) === JSON.stringify(j)) return;
+  if ((want === null || want === undefined) && data && JSON.stringify(smStripArch(data)) === JSON.stringify(smStripArch(j))) return;
   await smSaveDay(k, (want === undefined ? null : want), j, keep);
   if (keep) smRepaintDay(k);
 }
@@ -474,7 +477,12 @@ async function smLoad(g, keep) {
   if (smP.has(k)) return smP.get(k);
   const p = (async () => {
     const idx = await smIndex();
-    if (idx && idx.size && !idx.has(k)) { smNoDay.add(k); return null; }
+    /* مفيش ملف عظة لليوم ده: بندوّر على نفس اليوم والشهر في أرشيف السنة المطابقة (قبلها بسنتين) */
+    let arch = null;
+    if (idx && idx.size && !idx.has(k)) {
+      const ak = smArchKey(k);
+      if (idx.has(ak)) arch = ak; else { smNoDay.add(k); return null; }
+    }
     const want = idx && idx.has(k) ? idx.get(k) : null;   // null = الفهرس مش بيبعت مراجعة
     const saved = await smIdbGet(k);
     const data = smData(saved);
@@ -493,7 +501,8 @@ async function smLoad(g, keep) {
       }
       return data;
     }
-    const j = await smFetchDay(k);
+    let j = await smFetchDay(k);
+    if (j === null && arch) { const ja = await smFetchDay(arch); if (ja) j = Object.assign({}, ja, { __arch: arch }); }
     if (j === null) {
       /* مفيش شبكة: بنرجع المحفوظ القديم بدل ما نعرض «مفيش عظات» */
       if (data) { if (keep) { SM.days = SM.days || {}; SM.days[k] = data; } return data; }
@@ -639,7 +648,11 @@ function selHtml(d) {
 function sermBlock(g) {
   const d0 = daySerm(g);
   const d = d0 ? Object.assign({}, d0, { sermons: SLIM && d0.sermons ? d0.sermons.slice(0, SLIM) : d0.sermons }) : null;
-  if (d && d.sel && ((d.sel.sermons && d.sel.sermons.length) || (d.sel.items && d.sel.items.length))) return selHtml(d);
+  const archFrom = d0 && d0.__arch ? String(d0.__arch) : '';
+  const archNote = archFrom
+    ? `<p class="sermnote">مفيش عظات مكتوبة لليوم ده، ودي عظات نفس اليوم من أرشيف سنة ${AR(archFrom.slice(0, 4))}.</p>`
+    : '';
+  if (d && d.sel && ((d.sel.sermons && d.sel.sermons.length) || (d.sel.items && d.sel.items.length))) return archNote + selHtml(d);
   const n = d && d.sermons ? d.sermons.length : 0;
   const line = d
     ? (n === 1 ? 'عظة واحدة لقراءات اليوم' : n + ' عظة لقراءات اليوم، كل عظة تفتح عناصرها')
@@ -651,7 +664,7 @@ function sermBlock(g) {
     if (smPending(g)) {
       h += `<p class="sermnone">بيحمّل عظات هذا اليوم…</p>`;
     } else if (smNoDay.has(iso(g))) {
-      h += `<p class="sermnone">لم تُكتب عظات هذا اليوم بعد.</p>`;
+      h += `<p class="sermnone">لم تُكتب عظات هذا اليوم بعد، ومفيش عظة مطابقة في أرشيف السنة اللي قبلها بسنتين.</p>`;
     } else if (smFail.has(iso(g))) {
       h += `<p class="sermnone">عظات هذا اليوم مش متاحة أوفلاين. اتصل بالإنترنت مرة واحدة وهتنزل وتفضل محفوظة.</p>`;
     } else if (g.y <= 2027) {   // زر المقترح التجريبي بيودّي لـ٤ ديسمبر ٢٠٢٦: مالوش معنى برّه سنين العظات
