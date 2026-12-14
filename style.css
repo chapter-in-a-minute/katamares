@@ -825,3 +825,7 @@ html[data-theme=dark] .pairbtn[aria-expanded=true],html.dark .pairbtn[aria-expan
 /* عناوين الأقسام الطويلة: الشريط يتمدد بالالتفاف بدل القطع (١٤ ديسمبر) */
 #app .sec .sech{height:auto!important;min-height:50px!important;padding-block:8px!important;white-space:normal!important;align-items:center!important}
 #app .sec .sech .sh{white-space:normal!important;line-height:1.25!important;font-size:calc(min(15px,3.6vw)*var(--z,1))!important;text-align:center!important;display:block!important}
+
+/* سطر المصدر تحت الاقتباس الآبائي */
+.gsrc{margin:.3rem 0 0;font-size:.76rem;color:#8a7a5c}
+.gsrc a{color:inherit;text-decoration:underline}

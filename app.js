@@ -207,9 +207,11 @@ function renderGoal(g) {
       const ok = e.support && e.support.type === 'father';
       const badge = ok ? '<span class="gb ok">سند آبائي</span>' : '<span class="gb no">بلا سند</span>';
       const book = String(e.ref || '').replace(/[\s٠-٩0-9:،,\-]+$/, '').trim();
-      const ARe = t => String(t);   // قرار أبونا (٤:٤٩): أرقام المراجع لاتينية — المحوّل اتلغى
-      const posn = book ? ('تفسير القمص تادرس على ' + book + ' ' + ARe(String(e.ref_num || '').split(':')[0])) : '';
-      const q = ok ? `<div class="gq" hidden><p class="gqt">«${esc(e.support.quote)}»</p><p class="gfa">${esc(e.support.father)}${posn ? ' · الموضع: ' + esc(posn) : ''}</p></div>` : '';
+      /* سطر الموضع يتبني من العمل الحقيقي في الداتا (support.work) — ممنوع أي اسم أب ثابت هنا */
+      const work = ok ? String(e.support.work || '').trim() : '';
+      const src = ok ? String(e.support.source || '').trim() : '';
+      const srcHost = src ? src.replace(/^https?:\/\/([^\/]+).*$/, '$1') : '';
+      const q = ok ? `<div class="gq" hidden><p class="gqt">«${esc(e.support.quote)}»</p><p class="gfa">${esc(e.support.father)}${work ? ' · ' + esc(work) : ''}</p>${src ? `<p class="gsrc">المصدر: <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">${esc(srcHost)}</a></p>` : ''}</div>` : '';
       const tog = ok ? `<button class="gtog" type="button" aria-expanded="false">الاقتباس</button>` : '';
       const refHtml = `<span class="gref">${refHtmlOf(e.ref)}</span>`;   // نفس مُنسّق المراجع بتاع كروت القراءات
       return `<li class="gel${ok ? '' : ' nq'}"><div class="gehead"><span class="gslot">${esc(e.slot)}</span>${refHtml}${badge}${tog}</div><p class="getext">${esc(e.text)}</p>${q}</li>`;
