@@ -758,6 +758,7 @@ html[data-theme="dark"] .gmonth{color:#e6dccd;border-bottom-color:#3a2f24}
 .sec.goal .gb{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;line-height:1.6}
 .sec.goal .gb.ok{color:#7c2233;background:#f7e9c8;border:1px solid #b08d3f}
 .sec.goal .gb.no{color:#8a7f72;background:transparent;border:1px dashed #b9ab96}
+.sec.goal .gb.wr{color:#2f4a3a;background:#e8f0e6;border:1px solid #8aa98f}
 .sec.goal .gtog{font:inherit;font-size:11px;font-weight:700;color:var(--acc,#7C2233);background:transparent;border:1px solid var(--line,#e2d6c2);border-radius:999px;padding:2px 9px;line-height:1.5;cursor:pointer}
 .sec.goal .getext{font-size:13.5px;line-height:1.8;color:var(--ink2,#3b2f24);margin:6px 0 0}
 .sec.goal .gq{margin-top:8px;padding:9px 11px;border-radius:12px;background:var(--goldsoft,#f7f1e3);border:1px solid var(--line,#e6d9bf)}
@@ -767,6 +768,7 @@ html[data-theme="dark"] .gmonth{color:#e6dccd;border-bottom-color:#3a2f24}
 html[data-theme="dark"] .sec.goal .gel{background:#241d17;border-color:#3a2f24}
 html[data-theme="dark"] .sec.goal .gb.ok{background:#2f2a18;border-color:#d9b36a;color:#e5bd6a}
 html[data-theme="dark"] .sec.goal .gb.no{color:#9a8f80;border-color:#4a3f33}
+html[data-theme="dark"] .sec.goal .gb.wr{color:#bcd6bf;border-color:#4c6a51}
 html[data-theme="dark"] .sec.goal .gref{background:#2f2a18;color:#c9b48c}
 html[data-theme="dark"] .sec.goal .gq{background:#2a2318;border-color:#3f3527}
 /* المرجع: اسم السفر عربي، والأرقام معزولة LTR عشان متتقلبش (١٣ ديسمبر، ملاحظة أبونا) */

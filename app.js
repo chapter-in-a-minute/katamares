@@ -210,8 +210,13 @@ function renderGoal(g) {
     if (!box.isConnected) return;
     if (!d) { box.innerHTML = '<p class="gnone">هدف اليوم لسه ما اتكتبش — بيتكتب يومًا بيوم على قراءات اليوم نفسه.</p>'; goalSetCount(0); return; }
     const els = d.elements.map(e => {
-      const ok = e.support && e.support.type === 'father';
-      const badge = ok ? '<span class="gb ok">سند آبائي</span>' : '<span class="gb no">بلا سند</span>';
+      const sup = e.support || {};
+      const isFather = sup.type === 'father';
+      const isWriter = sup.type === 'writer';
+      const ok = isFather || isWriter;
+      const badge = isFather ? '<span class="gb ok">سند آبائي</span>'
+        : isWriter ? '<span class="gb wr">من كتّاب كنيستنا</span>'
+        : '<span class="gb no">بلا سند</span>';
       const book = String(e.ref || '').replace(/[\s٠-٩0-9:،,\-]+$/, '').trim();
       /* سطر الموضع يتبني من العمل الحقيقي في الداتا (support.work) — ممنوع أي اسم أب ثابت هنا */
       const work = ok ? String(e.support.work || '').trim() : '';
