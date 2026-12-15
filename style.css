@@ -858,3 +858,7 @@ html[data-theme=dark] .pairbtn[aria-expanded=true],html.dark .pairbtn[aria-expan
 /* ابيض صريح للاسطح نهاري + خطوط +20% على الاساس - الليلي متلمسش */
 html{font-size:120%!important}
 :root{--surface:#FFFFFF}
+/* سند آبائي متعدد (قرار أبونا ١٦ ديسمبر): سندين ظاهرين، والباقي مقفول */
+.sec.goal .gqmore{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.sec.goal .gqmore[hidden]{display:none!important}
+.sec.goal .gtog{margin-top:6px}

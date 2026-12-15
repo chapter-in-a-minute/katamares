@@ -210,22 +210,28 @@ function renderGoal(g) {
     if (!box.isConnected) return;
     if (!d) { box.innerHTML = '<p class="gnone">هدف اليوم لسه ما اتكتبش — بيتكتب يومًا بيوم على قراءات اليوم نفسه.</p>'; goalSetCount(0); return; }
     const els = d.elements.map(e => {
-      const sup = e.support || {};
-      const isFather = sup.type === 'father';
-      const isWriter = sup.type === 'writer';
-      const ok = isFather || isWriter;
-      const badge = isFather ? '<span class="gb ok">سند آبائي</span>'
-        : isWriter ? '<span class="gb wr">من كتّاب كنيستنا</span>'
-        : '<span class="gb no">بلا سند</span>';
+      /* السند بقى مصفوفة (قرار أبونا ١٦ ديسمبر): بنقبل الكائن القديم والمصفوفة الجديدة، صفر ترحيل. */
+      const supList = Array.isArray(e.support) ? e.support : (e.support ? [e.support] : []);
+      const sups = supList.filter(s => s && (s.type === 'father' || s.type === 'writer'));
+      const ok = sups.length > 0;
+      const badge = !ok ? '<span class="gb no">بلا سند</span>'
+        : sups[0].type === 'father' ? '<span class="gb ok">سند آبائي</span>'
+        : '<span class="gb wr">من كتّاب كنيستنا</span>';
       const book = String(e.ref || '').replace(/[\s٠-٩0-9:،,\-]+$/, '').trim();
       /* سطر الموضع يتبني من العمل الحقيقي في الداتا (support.work) — ممنوع أي اسم أب ثابت هنا */
-      const work = ok ? String(e.support.work || '').trim() : '';
-      const src = ok ? String(e.support.source || '').trim() : '';
-      const srcHost = src ? src.replace(/^https?:\/\/([^\/]+).*$/, '$1') : '';
-      const q = ok ? `<div class="gq" hidden><p class="gqt">«${esc(e.support.quote)}»</p><p class="gfa">${esc(e.support.father)}${work ? ' · ' + esc(work) : ''}</p>${src ? `<p class="gsrc">المصدر: <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">${esc(srcHost)}</a></p>` : ''}</div>` : '';
-      const tog = ok ? `<button class="gtog" type="button" aria-expanded="false">الاقتباس</button>` : '';
+      const qOf = sup => {
+        const work = String(sup.work || '').trim();
+        const src = String(sup.source || '').trim();
+        const srcHost = src ? src.replace(/^https?:\/\/([^\/]+).*$/, '$1') : '';
+        return `<div class="gq"><p class="gqt">«${esc(sup.quote || '')}»</p><p class="gfa">${esc(sup.father || '')}${work ? ' · ' + esc(work) : ''}</p>${src ? `<p class="gsrc">المصدر: <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">${esc(srcHost)}</a></p>` : ''}</div>`;
+      };
+      /* سندين ظاهرين، والباقي مقفول ورا زر «اقتباس آخر» — الصفحة تفضل مقروءة على الموبايل */
+      const shown = sups.slice(0, 2).map(qOf).join('');
+      const extra = sups.slice(2).map(qOf).join('');
+      const more = extra ? `<div class="gqmore" hidden>${extra}</div>` : '';
+      const tog = extra ? `<button class="gtog" type="button" aria-expanded="false">اقتباس آخر${sups.length > 3 ? ' (' + AR(sups.length - 2) + ')' : ''}</button>` : '';
       const refHtml = `<span class="gref">${refHtmlOf(e.ref)}</span>`;   // نفس مُنسّق المراجع بتاع كروت القراءات
-      return `<li class="gel${ok ? '' : ' nq'}"><div class="gehead"><span class="gslot">${esc(e.slot)}</span>${refHtml}${badge}${tog}</div><p class="getext">${esc(e.text)}</p>${q}</li>`;
+      return `<li class="gel${ok ? '' : ' nq'}"><div class="gehead"><span class="gslot">${esc(e.slot)}</span>${refHtml}${badge}${tog}</div><p class="getext">${esc(e.text)}</p>${shown}${more}</li>`;
     }).join('');
     box.innerHTML = `<p class="ggoal">${esc(d.goal)}</p><p class="gdir">${esc(d.direction)}</p><ul class="gelist">${els}</ul>`;
     /* هدف الشهر القبطي: سطر تمهيدي فوق شريط «هدف اليوم» بالكامل، ويختفي من غير فراغ لو مفيش شهر أو هدف للشهر */
@@ -238,10 +244,10 @@ function renderGoal(g) {
     } else if (ml) { ml.remove(); }
     goalSetCount(Array.isArray(d.elements) ? d.elements.length : 0);
     box.querySelectorAll('.gtog').forEach(b => b.onclick = () => {
-      const q = b.closest('.gel').querySelector('.gq'); if (!q) return;
-      const open = q.hidden; q.hidden = !open;
+      const qbox = b.closest('.gel').querySelector('.gqmore'); if (!qbox) return;
+      const open = qbox.hidden; qbox.hidden = !open;
       b.setAttribute('aria-expanded', open ? 'true' : 'false');
-      b.textContent = open ? 'إخفاء' : 'الاقتباس';
+      b.textContent = open ? 'إخفاء' : 'اقتباس آخر';
     });
   });
 }
