@@ -16,13 +16,21 @@ const toEN = s => String(s).replace(/[٠-٩]/g, d => AR.indexOf(d));
 const norm = s => String(s).trim().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
 const nameToNum = {};
 for (const [num, name] of Object.entries(D.books)) nameToNum[norm(toEN(name))] = +num;
+/* 2026-12-16 · إصلاح جدول أسماء الأسفار: المراجع في البيانات بتكتب «العدد» و«اللاويين»
+   بينما days.json.books فيها «عدد» و«لاويين» من غير «ال»، فالمقارنة كانت بتفشل
+   على أسماء سليمة عربيًا (٨ مراجع العدد + ١ اللاويين). التغيير: المقارنة بتجرّب
+   الاسم زي ما هو، وبعدين من غير «ال» البادئة. البيانات نفسها ما اتلمستش. */
 function findBook(raw) {
-  const b = norm(toEN(raw));
-  if (nameToNum[b]) return nameToNum[b];
-  const m = b.match(/^([123])\s+(.+)$/);
-  if (m && nameToNum[m[1] + ' ' + m[2]]) return nameToNum[m[1] + ' ' + m[2]];
-  const m2 = b.match(/^(.+?)\s+([123])$/);
-  if (m2 && nameToNum[m2[2] + ' ' + m2[1]]) return nameToNum[m2[2] + ' ' + m2[1]];
+  const b0 = norm(toEN(raw));
+  const variants = [b0];
+  if (b0.startsWith('ال')) variants.push(b0.slice(2));
+  for (const b of variants) {
+    if (nameToNum[b]) return nameToNum[b];
+    const m = b.match(/^([123])\s+(.+)$/);
+    if (m && nameToNum[m[1] + ' ' + m[2]]) return nameToNum[m[1] + ' ' + m[2]];
+    const m2 = b.match(/^(.+?)\s+([123])$/);
+    if (m2 && nameToNum[m2[2] + ' ' + m2[1]]) return nameToNum[m2[2] + ' ' + m2[1]];
+  }
   return null;
 }
 function refRanges(ref) {
