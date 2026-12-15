@@ -858,3 +858,6 @@ html[data-theme=dark] .pairbtn[aria-expanded=true],html.dark .pairbtn[aria-expan
 /* ابيض صريح للاسطح نهاري + خطوط +20% على الاساس - الليلي متلمسش */
 html{font-size:120%!important}
 :root{--surface:#FFFFFF}
+
+/* عزل اتجاه المرجع: الارقام الهندية او اللاتينية تتدفق LTR جوه سطر عربي — نطاقات زي ٤٢-٤٧ ما تنعكسش */
+.sref bdi,.gref bdi,.sref,.gref{unicode-bidi:isolate-override!important;direction:ltr!important;display:inline-block;white-space:nowrap}
