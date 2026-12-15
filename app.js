@@ -230,7 +230,7 @@ function renderGoal(g) {
       const extra = sups.slice(2).map(qOf).join('');
       const more = extra ? `<div class="gqmore" hidden>${extra}</div>` : '';
       const tog = extra ? `<button class="gtog" type="button" aria-expanded="false">اقتباس آخر${sups.length > 3 ? ' (' + AR(sups.length - 2) + ')' : ''}</button>` : '';
-      const refHtml = `<span class="gref">${refHtmlOf(e.ref)}</span>`;   // نفس مُنسّق المراجع بتاع كروت القراءات
+      const refHtml = `<span class="gref">${refHtmlOf(e.ref)}${e.ref_note ? ` (${esc(e.ref_note)})` : ''}</span>`;   // نفس مُنسّق المراجع بتاع كروت القراءات
       return `<li class="gel${ok ? '' : ' nq'}"><div class="gehead"><span class="gslot">${esc(e.slot)}</span>${refHtml}${badge}${tog}</div><p class="getext">${esc(e.text)}</p>${shown}${more}</li>`;
     }).join('');
     box.innerHTML = `<p class="ggoal">${esc(d.goal)}</p><p class="gdir">${esc(d.direction)}</p><ul class="gelist">${els}</ul>`;
