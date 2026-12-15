@@ -75916,6 +75916,20 @@
        "father": null,
        "range": null,
        "source": null
+      },
+      {
+       "type": "writer",
+       "kind": "من كتّاب كنيستنا",
+       "quote": "بالمقارنة العكسية إذ يعلمنا الرب أنه \"ينبغي أن يُصلي كل حين ولا يمل\" يضيف قائلًا: \"ولكن متى جاء ابن الإنسان ألعله يجد الإيمان على الأرض؟!\" إن سقط الإيمان بطلت الصلاة، لأنه من يصلي لمن لا يؤمن به؟",
+       "father": "القمص تادرس يعقوب ملطي",
+       "work": "نقلًا عن تفسير القمص تادرس يعقوب ملطي",
+       "loc": "1-13",
+       "range": "1-13",
+       "source": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/03-Enjil-Loka/Tafseer-Angil-Luca__01-Chapter-18.html",
+       "matched_verse": 8,
+       "matched_ref": "لوقا ١٨: ١",
+       "ref": "لوقا ١٨: ١",
+       "ref_fixed_from": "لوقا ١٨: ٨"
       }
      ],
      "ref_num": "٣٩: ١٢"
