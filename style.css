@@ -5,7 +5,6 @@
 @font-face{font-family:"BCX Naskh";src:url(fonts/naskh.woff) format("woff");font-weight:400 700;font-display:swap}
 @font-face{font-family:"BCX Kufi";src:url(fonts/kufi.woff) format("woff");font-weight:100 900;font-display:swap}
 :root{--z:1;--lh:1.4;--bg:#f5efe3;--surface:#FFFFFF;--ink:#1c2a2f;--ink2:#5b686c;--line:#e4dbc7;--brand:#0e3440;--brand2:#14566a;--gold:#a97b22;--goldsoft:#f3e6c4;--chip:#ece3cf;--shadow:0 1px 2px rgba(20,40,50,.06),0 8px 22px rgba(20,40,50,.06);--r:18px;--h:200;
-html{font-size:120%!important}
 --body:"BCX Amiri","BCX Naskh","Geeza Pro","Noto Naskh Arabic","Segoe UI",Tahoma,serif;--head:"BCX Amiri","BCX Kufi","Geeza Pro","Segoe UI",Tahoma,sans-serif;--ease:cubic-bezier(.2,.7,.2,1)}
 :root[data-theme=dark]{--bg:#0c171c;--surface:#13242b;--ink:#ece8dc;--ink2:#9fb1b6;--line:#243e48;--brand:#0a2530;--brand2:#7fc1d3;--gold:#e5bd6a;--goldsoft:#2f2a18;--chip:#1d343d;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.25)}
 .tn{--e:hsl(var(--h) 46% 30%);--e2:hsl(var(--h) 48% 40%);--es:hsl(var(--h) 45% 93%);--et:hsl(var(--h) 50% 34%)}
@@ -854,3 +853,6 @@ html[data-theme=dark] .pairbtn[aria-expanded=true],html.dark .pairbtn[aria-expan
 .tiles .rd.syn .synsub{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
 /* فاصل واضح بين تذكار وتذكار جوه نص سنكسار اليوم */
 .rd .txt hr.synsep,.rdpanel .txt hr.synsep{border:0;border-top:1.5px solid var(--line);margin:16px 0 2px}
+/* ابيض صريح للاسطح نهاري + خطوط +20% على الاساس - الليلي متلمسش */
+html{font-size:120%!important}
+:root{--surface:#FFFFFF}
