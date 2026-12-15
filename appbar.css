@@ -91,7 +91,7 @@ html .appbar-chip .appbar-back{
   display:none;align-items:center;justify-content:center;gap:4px;
   min-height:44px;min-width:44px;padding:0 14px 0 12px;
   border:1.5px solid var(--appbar-line);border-radius:999px;
-  background:var(--card,var(--surface,#fffdf8));color:var(--acc,#800020);
+  background:var(--card,var(--surface,#FFFFFF));color:var(--acc,#800020);
   font-family:inherit;font-weight:700;font-size:14px;line-height:1;text-decoration:none;
   box-shadow:0 2px 8px -4px rgba(60,35,10,.4);
   -webkit-tap-highlight-color:transparent;cursor:pointer;
