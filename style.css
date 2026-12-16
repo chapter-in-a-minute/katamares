@@ -867,3 +867,14 @@ html{font-size:120%!important}
 .sec.goal .gqmore{margin-top:8px;display:flex;flex-direction:column;gap:8px}
 .sec.goal .gqmore[hidden]{display:none!important}
 .sec.goal .gtog{margin-top:6px}
+
+/* ===== عرض v3 للعظات: عنصر مرقّم + سطر سند (١٦ ديسمبر) ===== */
+.sel{position:relative;border-radius:18px!important}
+.selhead{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
+.selnum{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:calc(26px*var(--z,1));height:calc(26px*var(--z,1));border-radius:999px;background:var(--gold,#b08d3f);color:#fffdf7;font-family:var(--head);font-weight:800;font-size:calc(13px*var(--z,1));line-height:1}
+.selk{font-size:calc(17px*var(--z,1))!important;margin:0!important}
+.selmeta{margin:0!important}
+.ssup{margin:10px 0 0;padding:8px 10px;border-radius:12px;background:var(--goldsoft,#f6ecd8);border:1px solid rgba(176,141,63,.35);font-size:calc(13px*var(--z,1));line-height:1.6;color:var(--ink2,#3b2f24)}
+.ssupfa{font-family:var(--head);font-weight:800;color:var(--brand2,#7c2233)}
+.ssupsrc{opacity:.85}
+html[data-theme="dark"] .ssup{background:#2a2118;border-color:#4a3a22;color:#e6dcc9}

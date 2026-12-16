@@ -654,18 +654,25 @@ function selHtml2(d) {
     `<button class="selcard" data-i="${i}"><span class="sn">${i + 1}</span><span class="st">${esc(s.t || '')}</span></button>`
   ).join('');
   return `<button class="sermbtn" aria-expanded="${op ? 'true' : 'false'}"><span class="sh">عظات</span><span class="chev">▾</span></button>
-    <div class="sermbox${op ? ' open' : ''}"><p class="sermline">سبع عظات مختارة من قراءات اليوم</p>
+    <div class="sermbox${op ? ' open' : ''}"><p class="sermline">${AR(sers.length)} عظات مختارة من قراءات اليوم</p>
     <div class="selgrid">${cards}</div><div class="sermpanel" hidden></div></div>`;
 }
 function fillSelSerm(panel, s) {
   const its = (s && s.items) || [];
-  const body = its.map(it => {
-    const q = it.q ? `<div class="sq"><p class="sqt">«${esc(it.q)}»</p><p class="sfa">${esc(it.fa || '')}</p></div>` : '';
+  const body = its.map((it, i) => {
+    /* سطر السند: يظهر بس لو type مش none وفيه أب + اقتباس + مصدر — مفيش سطر فاضي ولا «غير متوفر» */
+    const sp0 = (it.support && typeof it.support === 'object') ? it.support : {};
+    const fa = String(sp0.father || it.fa || '').trim(), qq = String(sp0.quote || it.q || '').trim();
+    const src = String(sp0.source || it.src || it.work || '').trim();
+    const hasSup = (sp0.type ? sp0.type !== 'none' : true) && fa && qq && src;
+    const sup = hasSup ? `<p class="ssup"><span class="ssupfa">${esc(fa)}</span> · «${esc(qq)}» · <span class="ssupsrc">${esc(src)}</span></p>` : '';
     const gl = it.gl ? `<p class="sgl">${esc(it.gl)}</p>` : '';
+    const ttl = String(it.title || it.slot || '').trim();
+    const verse = String(it.v || '').trim();          /* عظة السنكسار من غير آية: مفيش مربع فاضي */
     return `<article class="sel">
-      <div class="selhead"><p class="selk">${esc(it.slot || '')}</p><p class="selmeta">${it.ref ? `<span class="sref">${refHtmlOf(it.ref)}</span>` : ''}</p></div>
-      ${gl}<p class="sv">${esc(it.v || '')}</p>
-      <p class="sx">${esc(it.x || '')}</p>${q}</article>`;
+      <div class="selhead"><span class="selnum" aria-hidden="true">${i + 1}</span><p class="selk">${esc(ttl)}</p><p class="selmeta">${it.ref ? `<span class="sref">${refHtmlOf(it.ref)}</span>` : ''}</p></div>
+      ${gl}${verse ? `<p class="sv">${esc(verse)}</p>` : ''}
+      <p class="sx">${esc(it.x || '')}</p>${sup}</article>`;
   }).join('');
   panel.innerHTML = `<div class="sermhead"><button class="sermclose" aria-label="إغلاق">✕</button></div>
     <h3 class="sermt">${esc((s && s.t) || '')}</h3><p class="sermm">${esc((s && s.m) || '')}</p><div class="sels">${body}</div>`;
