@@ -39,11 +39,19 @@ def main(days):
             txt = ' '.join(it['x'] for it in s['items'])
             if txt.count('ليس') > 2: bad(day, 'قالب-ليس', 'عظة %d: %d' % (s['n'], txt.count('ليس')))
             if txt.count('فمن') > 1: bad(day, 'قالب-فمن', 'عظة %d: %d' % (s['n'], txt.count('فمن')))
+            starts = {}
+            for it in s['items']:
+                pt = [q.strip() for q in re.split(r'[.؟!]', it['x']) if q.strip()]
+                key = ' '.join(pt[-1].split()[:2]) if pt else ''
+                starts[key] = starts.get(key, 0) + 1
+            for key, c in starts.items():
+                if c >= 3: bad(day, 'ختام-مكرر', 'عظة %d: «%s» × %d' % (s['n'], key, c))
             ops = [re.match(r'^«(.+?)»', it['x']).group(1) for it in s['items'] if re.match(r'^«(.+?)»', it['x'])]
             if len(ops) != len(set(ops)): bad(day, 'افتتاح-مكرر-داخل-العظة', 'عظة %d' % s['n'])
             if len(s['items']) != len(slots): bad(day, 'عدد-الخانات', 'عظة %d: %d' % (s['n'], len(s['items'])))
             for k, it in enumerate(s['items']):
-                if it['x'].count('لأن') > 1: bad(day, 'قالب-لأن-مكرر', 'عظة %d · %s' % (s['n'], it['ref']))
+                body = re.sub(r'«[^»]*»', '', it['x'])   # الاقتباس الحرفي مش كلام الشارح
+                if len(re.findall(r'(?<![\u0621-\u064A])لأن', body)) > 1: bad(day, 'قالب-لأن-مكرر', 'عظة %d · %s' % (s['n'], it['ref']))
                 if len(re.findall(r'(?:^|[.؟!:]\s*)وال\S', it['x'])) > 1: bad(day, 'قالب-وال-مكرر', 'عظة %d · %s' % (s['n'], it['ref']))
                 refs[(k, it['ref'])] = refs.get((k, it['ref']), 0) + 1
                 # المرجع: آية واحدة بأرقام عربية
