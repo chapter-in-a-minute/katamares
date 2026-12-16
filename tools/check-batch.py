@@ -74,8 +74,14 @@ def main(days):
                     q = CORPUS.get(key)
                     if not q: bad(day, 'سند-مش-في-الكوربس', it['ref'])
                     elif q['quote'] != sp.get('quote'): bad(day, 'سند-مختلف-عن-الكوربس', it['ref'])
-                    if 'St-Takla' in sp.get('source','') or sp.get('father','') in sp.get('source',''):
-                        bad(day, 'مصدر-قبيح', sp.get('source'))
+                    src = sp.get('source','') or ''
+                    f = sp.get('father','') or ''
+                    if re.search(r'https?://|www\.|St-Takla|st-takla|\.org|\.com|\.net', src):
+                        bad(day, 'مصدر-قبيح', 'اسم موقع أو رابط: ' + src)
+                    if f and src.count(f) > 1:
+                        bad(day, 'مصدر-مكرر', src)
+                    if f and not src.startswith(f):
+                        bad(day, 'مصدر-بلا-اسم', src)
         # الآية المكررة: تفشل لو الكوربس عنده أكتر من اقتباسين في مدى الخانة (يعني التوزيع ممكن)،
         # وتبقى ملاحظة لو الكوربس عنده اقتباس واحد (قيد كوربس، مش اختيارنا).
         for (k, ref), n in refs.items():
