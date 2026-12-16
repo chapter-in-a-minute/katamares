@@ -771,25 +771,30 @@ html[data-theme="dark"] .sec.goal .gb.no{color:#9a8f80;border-color:#4a3f33}
 html[data-theme="dark"] .sec.goal .gb.wr{color:#bcd6bf;border-color:#4c6a51}
 html[data-theme="dark"] .sec.goal .gref{background:#2f2a18;color:#c9b48c}
 html[data-theme="dark"] .sec.goal .gq{background:#2a2318;border-color:#3f3527}
-/* المرجع: اسم السفر عربي، والأرقام معزولة LTR عشان متتقلبش (١٣ ديسمبر، ملاحظة أبونا) */
+/* المرجع: اسم السفر عربي، والأرقام عربي-هندي بترتيب RTL طبيعي (RULE.md) */
 .sec.goal .gref{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted,#6b5d4d);background:var(--goldsoft,#f6ecd8);border-radius:999px;padding:1px 8px;direction:rtl}
-.sec.goal .gref bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.sec.goal .gref{font-variant-numeric:tabular-nums}
 .sec.goal .goalbody{max-width:640px;margin:0 auto}
 .sec.goal .gelist,.sec.goal .gelist>li{list-style:none!important}
 .sec.goal .gelist>li::marker{content:none!important}
 .sec.goal .gtog{flex:0 0 auto;height:24px;line-height:22px;padding:0 10px;font-size:11px}
 .sec.goal .secb{background:var(--paper,#f5efe3)}
 html[data-theme="dark"] .sec.goal .secb{background:#171310}
-/* عزل LTR لكل مرجع في أي كارت (عشية/باكر/قداس/هدف اليوم): المدى يفضل تصاعدي والأرقام متقلبش */
-.rd .refs bdi,.rd .ps bdi,.sec.goal .gref bdi,.refl bdi,[class*="refs"] bdi{unicode-bidi:isolate-override!important;direction:ltr!important;display:inline-block;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* قاعدة الشواهد (RULE.md): ممنوع أي override — الأرقام عربي-هندي وبتترتب RTL طبيعي زي المطبوع */
+.rd .refs,.rd .ps,.sec.goal .gref,.refl .rh span{font-variant-numeric:tabular-nums}
+/* جزء أرقام الشاهد بس هو اللي ما يتلفّش؛ اسم السفر ينفع يتلف لوحده (طلب أبونا ١٦ ديسمبر) */
+.vnum{white-space:nowrap}
+/* شارة الطقس ما تتقصش: النص يلف جوه الشارة بدل ما يطلع بره (١٦ ديسمبر) */
+.hero .pill{white-space:normal;max-width:100%;text-align:center}
+.hero .tags{max-width:100%;justify-content:center}
+/* خط دفاع أخير: أي طفح لأي سبب يتقص جوه الكارت مش بره */
+.rd,.rd .refs,.sec.goal .gref,.refl .rh,.sermpanel .selhead{overflow:hidden}
 .sec.goal .gq,.sec.goal .gqt{max-height:none!important;overflow:visible!important}
 .sec.goal .gqt{display:block!important;-webkit-line-clamp:none!important;-webkit-box-orient:initial!important;white-space:normal!important}
 .sec.goal .gqt{font-size:13.6px!important;line-height:1.95!important;color:var(--ink2,#3b2f24)!important}
 .sec.goal .gq{padding:11px 13px!important}
 .rd .refs .rfsep{opacity:.65}
 
-.sec.goal .gref bdi{margin-inline-start:0}
-.sec.goal .gref bdi:first-of-type{margin-inline-start:.3em}
 
 /* ===== العظات المختارة: مسمى كنسي + آية حمراء + شرح + خدمة هدف اليوم (١٣ ديسمبر، طلب أبونا) ===== */
 :root{--verse:#a5341f;--selbg:#fbf6ea}

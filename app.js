@@ -91,12 +91,22 @@ function lxx(n) {                          // Hebrew psalm number -> Greek (LXX)
   if ((n >= 11 && n <= 113) || (n >= 117 && n <= 146)) return n - 1;
   return null;                              // 9-10, 114-116, 147: split or merged in the Greek numbering
 }
+/* جزء الأرقام: كل مقطع بين الفواصل في span.vnum لوحده — القطع مسموح عند «،» بس */
+const vnumHtml = (num) => { const a = String(num).split(/\s*،\s*/).filter(Boolean);
+  return a.map((x, i) => '<span class="vnum">' + esc(x) + (i < a.length - 1 ? '،' : '') + '</span>').join(' '); };
+/* نفس الشاهد بس HTML: اسم السفر نص عادي وجزء الأرقام في span.vnum ما يتلفّش */
+function passageHtml(p) {
+  const t = passageLabel(p);
+  const m = t.match(/^(.*?)([\d٠-٩].*)$/);
+  return m ? esc(m[1]) + vnumHtml(m[2]) : esc(t);
+}
 function passageLabel(p) {
-  let t = `${D.books[p[0]] || ''} ${AR(p[2])}`.replace(/:/g, ': ');
-  if (p[0] === 19 && /^\d+:/.test(p[2]) && !/-\d+:/.test(p[2])) {
-    
-  }
-  return t;
+  /* قاعدة الشواهد (RULE.md): أرقام الشاهد عربي-هندي، ومسافة بعد النقطتين بس «ف: آية»،
+     ورقم الجزء اللاتيني في اسم السفر («1 يوحنا») بيبقى عربي — من غير أي override */
+  let t = `${D.books[p[0]] || ''} ${AR(p[2])}`.replace(/[:\uFF1A]/g, ': ')
+    .replace(/\s*[,،]\s*/g, '، ').replace(/\s*([-–])\s*/g, '$1');
+  t = t.replace(/^([0-9]+)\s*/, (x, d) => EN2AR(d) + ' ');
+  return t.replace(/\s+/g, ' ').trim();
 }
 
 
@@ -794,7 +804,7 @@ function reflBlock(blk) {
     for (const sub of sec[1]) for (const rd of sub[1]) {
       const t = medOf(rd); if (!t) continue;
       n++;
-      rows += `<div class="refl"><div class="rh"><b>${esc(rdLabel(sub, rd) || 'قراءة')}</b><span>${esc(rd[2].map(passageLabel).join('، '))}</span></div>${t.map(x => `<p>${esc(x)}</p>`).join('')}</div>`;
+      rows += `<div class="refl"><div class="rh"><b>${esc(rdLabel(sub, rd) || 'قراءة')}</b><span>${rd[2].map(passageHtml).join('، ')}</span></div>${t.map(x => `<p>${esc(x)}</p>`).join('')}</div>`;
     }
     if (rows) { const nm = secName0(sec); body += `<h4 class="rsec">${esc(nm === 'قداس' ? 'القداس' : nm)}</h4>${rows}`; }
   }
@@ -837,12 +847,12 @@ function tileSpans(n) {                      // صفوف من ثلاثة مرب�
   return out;
 }
 let synHosted = false;
-/* مرجع القراءة: اسم السفر عربي والأرقام معزولة LTR عشان متتقلبش */
+/* مرجع القراءة (RULE.md): اسم السفر عربي، والأرقام عربي-هندي، ومسافة حوالين النقطتين،
+   وترتيب RTL طبيعي زي المطبوع — ممنوع bdi أو أي override، والآيات بترتيب المصدر كما هو */
 const ARD = d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)];
 const EN2AR = t => String(t).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
 const A2EN = t => String(t).replace(/[٠-٩]/g, ARD);
 const REF_BOOKS = ['مزامير','متى','مرقس','لوقا','يوحنا','أعمال','اعمال','رومية','كورنثوس','غلاطية','افسس','فيلبي','كولوسي','تسالونيكي','تيموثاوس','تيطس','فليمون','عبرانيين','يعقوب','بطرس','يهوذا','رؤيا'];
-/* مرجع القراءة: اسم السفر عربي، والأرقام معزولة LTR عشان متتقلبش، والآيات بترتيب تصاعدي، والمكرر المتلاصق بيتفصل */
 function refHtml(t) {
   const s0 = String(t || '').replace(/اعمال/g, 'أعمال').replace(/\s+/g, ' ').trim();
   /* فصل المرجعين المتلاصقين: «مزامير ٨٣: ٧مزامير ٦٥: ٢» */
@@ -857,23 +867,26 @@ function refHtml(t) {
     out.push(rest);
     return out;
   };
-  /* الفاصل «·» بين مرجعين: كل جزء يتعزل لوحده، والفاصل يظهر في العرض */
+  /* الفاصل «·» بين مرجعين: كل جزء يتعرض لوحده، والفاصل يظهر في العرض */
   const parts = s0.split('·').map(x => x.trim()).filter(Boolean).flatMap(splitParts);
   const one = (p) => {
-    const m = p.match(/^(.*?)([\d٠-٩][\d٠-٩\s:،,\-]*)$/);          // اسم السفر ثم ذيل الأرقام
+    const m = p.match(/^(.*?)([\d٠-٩][\d٠-٩\s:،,؛;\-]*)$/);          // اسم السفر ثم ذيل الأرقام
     if (!m) return esc(p);
     let book = m[1].trim().replace(/^([0-9]+)\s*/, (x, d) => EN2AR(d) + ' ');  // «1 كورنثوس» ← «١ كورنثوس»
-    let num = m[2].trim().replace(/\s*:\s*/g, ': ').replace(/\s*-\s*/g, '-').replace(/\s*[,،]\s*/g, '، ')
-      .replace(/([\d٠-٩]+)-\1(?![\d٠-٩])/g, '$1');                 // «٤٠-٤٠» ← «٤٠»
+    let num = m[2].trim()
+      .replace(/\s*[:\uFF1A]\s*/g, ': ')                            // مسافة حوالين النقطتين (RULE.md §٢)
+      .replace(/\s*([-–])\s*/g, '$1')
+      .replace(/\s*[,،]\s*/g, '، ')
+      .replace(/\s*[؛;]\s*/g, '؛ ')
+      .replace(/([\d٠-٩]+)-\1(?![\d٠-٩])/g, '$1');                    // «٤٠-٤٠» ← «٤٠»
+    num = EN2AR(num);                                                    // أي رقم لاتيني فاضل في الشاهد يبقى عربي
     const mm = num.match(/^([\d٠-٩]+): ([\d٠-٩]+(?:، [\d٠-٩]+)*)$/);
-    if (mm) {                                                          // آيات متعددة: أرقام عربية وفاصلة عربية، بترتيب المصدر كما هو
+    if (mm) {                                                            // آيات متعددة: بترتيب المصدر كما هو
       const nums = mm[2].split('، ').map(x => parseInt(A2EN(x), 10)).filter(n => !isNaN(n));
-      if (nums.length > 1) num = mm[1] + ': ' + nums.map(EN2AR).join('،\u00A0');  // ممنوع أي ترتيب رقمي: ترتيب القطمارس مقصود
+      if (nums.length > 1) num = mm[1] + ': ' + nums.map(EN2AR).join('،\u00A0');
     }
-    // كل رقم في bdi لوحده والأرقام تتدفق RTL: الإصحاح أقصى اليمين والآيات بتتقرأ من اليمين للشمال
-    const toks = num.split(/(\s*[:،]\s*)/).filter(x => x !== '');
-    const inner = toks.map(x => /[٠-٩0-9]/.test(x) ? '<bdi dir="ltr">' + esc(x.trim()) + '</bdi>' : x).join('');
-    return (book ? esc(book) + ' ' : '') + inner;
+    /* أرقام عربي-هندي في سياق RTL بتترتب لوحدها زي المطبوع: الإصحاح يمين والعدد شمال */
+    return (book ? esc(book) + ' ' : '') + vnumHtml(num);
   };
   return parts.map(one).join('<span class="rfsep"> · </span>');
 }
@@ -921,7 +934,7 @@ function fill(card) {
   let h = '';
   if (card.dataset.in) h += `<p class="intro">${esc(str(+card.dataset.in))}</p>`;
   for (const p of rs) {
-    h += `<div class="ps">${esc(passageLabel(p))}</div>`;
+    h += `<div class="ps">${passageHtml(p)}</div>`;
     const bk = V && V[p[0]];
     let last = null; const seen = new Set();
     for (const [c, a, z] of parseRef(p[2])) {
@@ -1187,3 +1200,138 @@ init();
 })();
 
 function closeAa() { const p = document.getElementById('aap'); if (p) p.classList.remove('on'); const a = document.getElementById('aa'); if (a) a.setAttribute('aria-expanded', 'false'); }
+
+/* ===== قاعدة الشواهد (RULE.md) على الصفحة الحيّة =====
+   الشاهد: أرقام عربي-هندي + مسافة بعد النقطتين بس «ف: آية» + ترتيب RTL طبيعي بلا أي override.
+   كل مقطع لاتيني جوه نص عربي بيتعزل LRI…PDI، والتحويل idempotent وبيتابع characterData كمان.
+   الأرقام اللي مش شواهد (سنين، أعداد، تواريخ، أرقام صفحات) بتفضل إنجليزي زي ما هي. */
+(function () {
+  'use strict';
+  var LRI = '\u2066', PDI = '\u2069';
+  var CTRL = /[\u202A-\u202E\u2066-\u2069]/g;
+  var ARD = '٠١٢٣٤٥٦٧٨٩';
+  var toAR = function (s) { return s.replace(/[0-9]/g, function (d) { return ARD[+d]; }); };
+  /* أسماء وأختصارات الأسفار اللي بييجي قبلها رقم جزء لاتيني («1 بط» · «2كو») */
+  var BOOKS = ['تكوين','خروج','لاويين','عدد','تثنية','يشوع','قضاة','راعوث','صموئيل','ملوك','أخبار','عزرا','نحميا','أستير','أيوب','مزامير','مزمور','أمثال','جامعة','نشيد','إشعياء','إرميا','مراثي','حزقيال','دانيال','هوشع','يوئيل','عاموس','عوبديا','يونان','ميخا','ناحوم','حبقوق','صفنيا','حجي','زكريا','ملاخي','متى','مرقس','لوقا','يوحنا','أعمال','رومية','كورنثوس','غلاطية','أفسس','فيلبي','كولوسي','تسالونيكي','تيموثاوس','تيطس','فليمون','عبرانيين','يعقوب','بطرس','يهوذا','رؤيا',
+    'مت','مر','لو','يو','أع','اع','رو','كو','غل','أف','اف','في','تس','تي','عب','يع','بط','رؤ','تك','خر','لا','عد','تث','يش','قض','را','صم','مل','أخ','عز','نح','أس','أي','أى','مز','أم','جا','نش','إش','إر','حز','دا','هو','عا','يون','مي','نا','حب','صف','حج','زك','ملا','كو','أف'];
+  var reEsc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+  var BOOK_ALT = BOOKS.slice().sort(function (a, b) { return b.length - a.length; }).map(reEsc).join('|');
+  /* شاهد: «ف:آية» + مدى/قائمة، ومدى بين إصحاحين «8:19-9:24» */
+  var REF = /[0-9٠-٩]{1,3}[\s ]*[:：][\s ]*[0-9٠-٩]{1,3}(?:[\s ]*[-–][\s ]*[0-9٠-٩]{1,3}[\s ]*[:：][\s ]*[0-9٠-٩]{1,3}|[\s ]*[-–,،؛;][\s ]*[0-9٠-٩]{1,3}(?:[\s ]*[:：][\s ]*[0-9٠-٩]{1,3})?|[\s ]*(?:ل|و|إلى|إلي|الي)[\s ]*[0-9٠-٩]{1,3})*/g;
+  /* رقم جزء لاتيني قبل اسم سفر معروف + شاهد (بقى عربي بعد الخطوة الأولى) */
+  var PART = new RegExp('(^|[^0-9\u0660-\u0669])' + '([1-3])' + '([\\s\u00A0]*)' + '(' + BOOK_ALT + ')' + '([\\s\u00A0]*[\u0660-\u0669]{1,3}[\\s\u00A0]*:)', 'g');
+  var LAT = /[A-Za-z][A-Za-z0-9 '"()\[\]=.,:_\-\/&%+@~]*/g;
+
+  function trimRun(s) {                       // بنشيل الفراغ وعلامات الترقيم اللي في آخر المقطع اللاتيني
+    var t = s.replace(/[\s,;:.=+&%\-_]+$/, '');
+    for (var i = 0; i < 6 && /[)\]"]$/.test(t); i++) {
+      var o = (t.match(/[(\[]/g) || []).length, c = (t.match(/[)\]]/g) || []).length;
+      if (c > o) t = t.slice(0, -1).replace(/[\s,;:.=+&%\-_]+$/, ''); else break;
+    }
+    return t;
+  }
+  function fixRefs(seg) {                     // نص عربي (خارج المقاطع اللاتينية)
+    seg = seg.replace(REF, function (m) {
+      return toAR(m.replace(/[\s\u00A0]*[:\uFF1A][\s\u00A0]*/g, ': ')
+        .replace(/[\s\u00A0]*([-–])[\s\u00A0]*/g, '$1')
+        .replace(/[\s\u00A0]+/g, ' '));
+    });
+    seg = seg.replace(PART, function (m, pre, d, sp, bk, tail) { return pre + toAR(d) + ' ' + bk + tail; });
+    /* «يوحنا 16: العدد 33» — أرقام الشاهد عربي والكلام زي ما هو بالحرف (قرار أبونا ١٦ ديسمبر) */
+    seg = seg.replace(/[0-9]{1,3}[\s ]*[:：][\s ]*(?:العدد|الأعداد)[\s ]*[0-9]{1,3}(?:[\s ]*(?:إلى|إلي|و|،)[\s ]*[0-9]{1,3})*/g, function (m) { return toAR(m); });
+    /* رقم جزء الكتاب قبل اسم سفر («تفسير 2كورنثوس» ← «تفسير ٢ كورنثوس») */
+    seg = seg.replace(new RegExp('(^|[^0-9٠-٩])([1-3])[\s ]*(' + BOOK_ALT + ')', 'g'),
+      function (m, pre, d, bk) { return pre + toAR(d) + ' ' + bk; });
+    return seg;
+  }
+  function vrefText(s) {
+    var t = String(s).replace(CTRL, '');      // بنشيل أي عزل قديم الأول عشان التحويل يبقى idempotent
+    var out = '', last = 0, m;
+    LAT.lastIndex = 0;
+    while ((m = LAT.exec(t))) {
+      var run = trimRun(m[0]);
+      if (!run) { continue; }
+      if (m.index > last) out += fixRefs(t.slice(last, m.index));
+      out += LRI + run + PDI;
+      last = m.index + run.length;
+      LAT.lastIndex = last;
+    }
+    out += fixRefs(t.slice(last));
+    return out;
+  }
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, OPTION: 1, TITLE: 1, NOSCRIPT: 1 };
+  /* جزء أرقام الشاهد بس هو اللي عليه nowrap؛ اسم السفر يفضل نص عادي ينفع يتلف لوحده */
+  function wrapNums(node, text) {
+    var frag = document.createDocumentFragment(), last = 0, m, any = false;
+    REF.lastIndex = 0;
+    while ((m = REF.exec(text))) {
+      if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var bits = m[0].split(/\s*،\s*/);
+      for (var bi = 0; bi < bits.length; bi++) {
+        if (!bits[bi]) continue;
+        if (bi) frag.appendChild(document.createTextNode(' '));
+        var sp = document.createElement('span');
+        sp.className = 'vnum';
+        sp.textContent = bits[bi] + (bi < bits.length - 1 ? '،' : '');
+        frag.appendChild(sp);
+      }
+      last = m.index + m[0].length;
+      any = true;
+    }
+    REF.lastIndex = 0;
+    if (!any) return;
+    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+  }
+  function vrefNode(node) {
+    var s = node.nodeValue;
+    if (!s || !/[0-9\u0660-\u0669\u2066\u2069]/.test(s)) return;
+    var t = vrefText(s);
+    var p = node.parentNode;
+    if (p && p.className === 'vnum') { if (t !== s) node.nodeValue = t; return; }
+    if (t !== s) node.nodeValue = t;
+    REF.lastIndex = 0;
+    var has = REF.test(t);
+    REF.lastIndex = 0;
+    if (has && p) wrapNums(node, t);
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { vrefNode(root); return; }
+    if (root.nodeType !== 1) return;
+    if (SKIP[root.nodeName]) return;
+    var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode;
+        if (!p || SKIP[p.nodeName]) return NodeFilter.FILTER_REJECT;
+        return /[0-9\u0660-\u0669\u2066\u2069]/.test(n.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var n; while ((n = tw.nextNode())) vrefNode(n);
+  }
+  var pending = [], raf = 0, applying = false;
+  function queue(n) { if (!n) return; pending.push(n); if (!raf) raf = requestAnimationFrame(flush); }
+  function flush() {
+    raf = 0;
+    var list = pending; pending = [];
+    applying = true;
+    for (var i = 0; i < list.length; i++) { try { walk(list[i]); } catch (e) { } }
+    applying = false;
+  }
+  function boot() {
+    walk(document.body);
+    try {
+      new MutationObserver(function (muts) {
+        if (applying) return;
+        for (var i = 0; i < muts.length; i++) {
+          var mu = muts[i];
+          if (mu.type === 'characterData') queue(mu.target);
+          else for (var j = 0; j < mu.addedNodes.length; j++) queue(mu.addedNodes[j]);
+        }
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    } catch (e) { }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.__vrefText = vrefText;               // للتأكد الآلي في الفحوص
+})();
