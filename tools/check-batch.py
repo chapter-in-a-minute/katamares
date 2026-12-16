@@ -16,6 +16,40 @@ for f in os.listdir('/downloads'):
             if r.get('quotes'):
                 CORPUS.setdefault(r['key'], r['quotes'][0])
 M = {d['date']: d for d in json.load(open(REPO + '/data/readings-map.json'))['days']}
+# مسار السند التاني: merged-multi (صفحات book|chapter بمقاطع بالآية)
+MULTI = {}
+MULTI_SRC = ''
+for mp in ('/downloads/merged-multi.json', '/downloads/عظات/merged-multi.json', REPO + '/data/merged-multi.json'):
+    if os.path.exists(mp):
+        d = json.load(open(mp))
+        pages = d.get('pages', d) if isinstance(d, dict) else d
+        if isinstance(pages, dict):
+            for k, v in pages.items(): MULTI[str(k)] = v
+        else:
+            for pg in pages:
+                MULTI['%s|%s' % (pg.get('book'), pg.get('chapter'))] = pg
+        MULTI_SRC = mp
+        break
+
+def multi_ok(book, ch, verse, sp):
+    """مسار merged-multi: صفحة الكتاب/الأصحاح · مقطع يغطي الآية · نصه حرفي في الصفحة · verified"""
+    if not MULTI: return False
+    pg = MULTI.get('%s|%s' % (book, ch)) or MULTI.get('%s|%s' % (book, str(ch)))
+    if not pg: return False
+    if not (pg.get('verified') or sp.get('verified')): return False
+    page = pg.get('text') or pg.get('content') or pg.get('body') or ''
+    for seg in (pg.get('segments') or []):
+        r = str(seg.get('verse_range') or seg.get('range') or '').strip()
+        m = re.match(r'^(\d+)(?:\s*[-–]\s*(\d+))?$', to_en(r))
+        if not m: continue
+        a = int(m.group(1)); z = int(m.group(2) or a)
+        if not (a <= verse <= z): continue
+        q = seg.get('quote') or seg.get('text') or ''
+        mine = sp.get('quote') or ''
+        if not q or strip_d(q) not in strip_d(page): continue
+        if mine and strip_d(mine) != strip_d(q): continue   # الاقتباس المذكور لازم يكون نص المقطع نفسه
+        return True
+    return False
 fails = []
 notes = []
 AR2BOOK = {'متى':'40','مرقس':'41','لوقا':'42','يوحنا':'43','أعمال':'44','رومية':'45','مزامير':'19','مز':'19'}
@@ -72,16 +106,24 @@ def main(days):
                 if sp.get('type') == 'father':
                     key = slots[k]['keys'][0] if k < len(slots) else None
                     q = CORPUS.get(key)
-                    if not q: bad(day, 'سند-مش-في-الكوربس', it['ref'])
-                    elif q['quote'] != sp.get('quote'): bad(day, 'سند-مختلف-عن-الكوربس', it['ref'])
+                    bk = key.split('|')[0] if key else ''
+                    verse_no = nums[1] if len(nums) > 1 else 0
+                    okA = bool(q) and q['quote'] == sp.get('quote')
+                    okB = multi_ok(bk, nums[0] if nums else 0, verse_no, sp)
+                    if not (okA or okB): bad(day, 'سند-مش-في-الكوربس', it['ref'])
                     src = sp.get('source','') or ''
                     f = sp.get('father','') or ''
                     if re.search(r'https?://|www\.|St-Takla|st-takla|\.org|\.com|\.net', src):
                         bad(day, 'مصدر-قبيح', 'اسم موقع أو رابط: ' + src)
                     if f and src.count(f) > 1:
                         bad(day, 'مصدر-مكرر', src)
+                    BASE = 'القمص تادرس يعقوب ملطي'
                     if f and not src.startswith(f):
                         bad(day, 'مصدر-بلا-اسم', src)
+                    if f and f != BASE and not src.startswith(BASE):
+                        bad(day, 'مصدر-بلا-اسم', src)
+                    if f and f != BASE and 'نقلًا عن' not in src:
+                        bad(day, 'مصدر-بلا-نقل', src)
         # الآية المكررة: تفشل لو الكوربس عنده أكتر من اقتباسين في مدى الخانة (يعني التوزيع ممكن)،
         # وتبقى ملاحظة لو الكوربس عنده اقتباس واحد (قيد كوربس، مش اختيارنا).
         for (k, ref), n in refs.items():
