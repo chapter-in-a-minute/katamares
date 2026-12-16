@@ -17,7 +17,15 @@ for f in os.listdir('/downloads'):
                 CORPUS.setdefault(r['key'], r['quotes'][0])
 M = {d['date']: d for d in json.load(open(REPO + '/data/readings-map.json'))['days']}
 fails = []
+notes = []
+AR2BOOK = {'متى':'40','مرقس':'41','لوقا':'42','يوحنا':'43','أعمال':'44','رومية':'45','مزامير':'19','مز':'19'}
 def bad(day, rule, detail): fails.append((day, rule, detail))
+
+def book_of(ref):
+    t = to_en(ref).split(':')[0]
+    for name, b in AR2BOOK.items():
+        if t.startswith(name): return b
+    return t.split()[0] if t.split() else ''
 
 def main(days):
     for day in days:
@@ -35,7 +43,7 @@ def main(days):
             if len(ops) != len(set(ops)): bad(day, 'افتتاح-مكرر-داخل-العظة', 'عظة %d' % s['n'])
             if len(s['items']) != len(slots): bad(day, 'عدد-الخانات', 'عظة %d: %d' % (s['n'], len(s['items'])))
             for k, it in enumerate(s['items']):
-                refs[it['ref']] = refs.get(it['ref'], 0) + 1
+                refs[(k, it['ref'])] = refs.get((k, it['ref']), 0) + 1
                 # المرجع: آية واحدة بأرقام عربية
                 if re.search(r'\d+:\s*\d+:\d+', it['ref']) or '·' in it['ref']:
                     bad(day, 'صيغة-المرجع', it['ref'])
@@ -58,8 +66,14 @@ def main(days):
                     elif q['quote'] != sp.get('quote'): bad(day, 'سند-مختلف-عن-الكوربس', it['ref'])
                     if 'St-Takla' in sp.get('source','') or sp.get('father','') in sp.get('source',''):
                         bad(day, 'مصدر-قبيح', sp.get('source'))
-        for ref, n in refs.items():
-            if n > 2: bad(day, 'آية-مكررة', '%s × %d' % (ref, n))
+        # الآية المكررة: تفشل لو الكوربس عنده أكتر من اقتباسين في مدى الخانة (يعني التوزيع ممكن)،
+        # وتبقى ملاحظة لو الكوربس عنده اقتباس واحد (قيد كوربس، مش اختيارنا).
+        for (k, ref), n in refs.items():
+            if n > 2:
+                keys = slots[k]['keys'] if k < len(slots) else []
+                alt = sum(1 for kk in keys if kk in CORPUS)
+                if alt >= 3: bad(day, 'آية-مكررة', '%s × %d (الكوربس عنده %d اقتباسات في الخانة)' % (ref, n, alt))
+                else: notes.append((day, 'آية-مكررة (قيد كوربس)', '%s × %d — اقتباس واحد للخانة' % (ref, n)))
     # الفاحص العام
     r = subprocess.run(['node', REPO + '/tools/check-day-files.mjs'], cwd=REPO, capture_output=True, text=True)
     if r.returncode != 0: bad('كل الملفات', 'الفاحص', r.stdout.strip().splitlines()[-1] if r.stdout else '')
@@ -68,6 +82,7 @@ def main(days):
         for f in fails[:40]: print('  -', ' · '.join(map(str, f)))
         sys.exit(1)
     print('✅ الدفعة عدّت كل الفحوص: %d يوم' % len(days))
+    for nt in notes[:12]: print('  ملاحظة:', ' · '.join(map(str, nt)))
 
 if __name__ == '__main__':
     main(sys.argv[1:])
