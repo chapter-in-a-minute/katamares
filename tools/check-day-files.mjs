@@ -110,7 +110,8 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
 
   if (sel.sermons) {
     v2days++;
-    if (sel.sermons.length !== 7) add(`عدد العظات ${sel.sermons.length} مش ٧`);
+    /* عدد العظات المسموح ٧ إلى ١٠: الأيام القديمة ٧، والشكل الجديد المعتمد ١٠ */
+    if (sel.sermons.length < 7 || sel.sermons.length > 10) add(`عدد العظات ${sel.sermons.length} برّه المدى ٧–١٠`);
     const seqs = [];
     sel.sermons.forEach((s, si) => {
       if (!s.t || !String(s.t).trim()) add('عظة بدون عنوان', { sermon: si + 1 });
