@@ -143,7 +143,7 @@
 
 /* ===== كود التطبيق الأصلي كما هو ===== */
 // Service worker: القشرة بتتثبت كاملة، والملفات الكبيرة بتتنزّل في الخلفية بعد الفتح.
-const BUILD = 'kat-metabuild-2693';
+const BUILD = 'kat-metabuild-2694';
 
 /* b17: طلب متجاوز لكاش المتصفح والـCDN، والكاش احتياطي أوفلاين. */
 function bustReq(req) {
@@ -296,7 +296,11 @@ self.addEventListener('fetch', e => {
           return res;
         }
       } catch (_) { }
-      const cached = await fromCaches(r);
+      /* الأوفلاين: ملفات الكود بتتاخد من كاش البيلد الحالي بس، عشان مايحصلش خلط
+         نسخة جديدة من index.html مع app.js قديم من كاش بيلد سابق. */
+      let cached = null;
+      try { const c = await caches.open(CACHE); cached = await c.match(r, { ignoreSearch: true }); } catch (err) { }
+      if (!cached) cached = await fromCaches(r);
       return cached || offline();
     }
     const hit = await fromCaches(r);

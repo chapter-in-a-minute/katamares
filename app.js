@@ -1187,7 +1187,26 @@ async function init() {
   applySermParam();
 if ('serviceWorker' in navigator) {
     var swBase = (window.LITE && window.LITE.base) ? window.LITE.base : '';
-    navigator.serviceWorker.register(swBase + 'sw.js', { updateViaCache: 'none' }).then(function (r) { try { r.update(); } catch (e) { } return r; }).catch(() => {});
+    /* نسخة جديدة خدت المكان (skipWaiting + clients.claim في sw.js): تحديث واحد للصفحة
+       عشان أبونا يشوف الشكل الجديد من غير ما يمسح أي حاجة بإيده. */
+    var hadCtl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadCtl || window.__swReloaded) return;
+      window.__swReloaded = 1;
+      location.reload();
+    });
+    navigator.serviceWorker.register(swBase + 'sw.js', { updateViaCache: 'none' }).then(function (r) {
+      try { r.update(); } catch (e) { }
+      if (r.waiting) { try { r.waiting.postMessage('skip'); } catch (e) { } }
+      r.addEventListener('updatefound', function () {
+        var nw = r.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function () {
+          if (nw.state === 'installed') { try { nw.postMessage('skip'); } catch (e) { } }
+        });
+      });
+      return r;
+    }).catch(() => {});
   }
 }
 init();
@@ -1341,4 +1360,52 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   window.__vrefText = vrefText;               // للتأكد الآلي في الفحوص
+})();
+
+/* ── التشكيل ── أي عنصر نصه فيه حركات بيتحط عليه .voc فيتعرض بخط BCX Naskh
+   (Amiri بيرسم التشكيل مفصول عن الحروف، فالنص المشكّل بيطلع متفرتك) */
+(function () {
+  'use strict';
+  var MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08E1\u08E3-\u08FF]/;
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, OPTION: 1, TITLE: 1, NOSCRIPT: 1 };
+  function mark(el) {
+    if (!el || el.nodeType !== 1 || SKIP[el.nodeName]) return;
+    if (el.classList.contains('voc')) return;
+    for (var n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3 && MARKS.test(n.nodeValue || '')) { el.classList.add('voc'); return; }
+    }
+  }
+  function scan(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { mark(root.parentNode); return; }
+    if (root.nodeType !== 1) return;
+    mark(root);
+    var all = root.querySelectorAll('*');
+    for (var i = 0; i < all.length; i++) mark(all[i]);
+  }
+  var pending = [], raf = 0, applying = false;
+  function queue(n) { if (!n) return; pending.push(n); if (!raf) raf = requestAnimationFrame(flush); }
+  function flush() {
+    raf = 0;
+    var list = pending; pending = [];
+    applying = true;
+    for (var i = 0; i < list.length; i++) { try { scan(list[i]); } catch (e) { } }
+    applying = false;
+  }
+  function boot() {
+    scan(document.body);
+    try {
+      new MutationObserver(function (muts) {
+        if (applying) return;
+        for (var i = 0; i < muts.length; i++) {
+          var mu = muts[i];
+          if (mu.type === 'characterData') queue(mu.target.parentNode || mu.target);
+          else for (var j = 0; j < mu.addedNodes.length; j++) queue(mu.addedNodes[j]);
+        }
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    } catch (e) { }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.__vocMark = scan;                    // للتأكد الآلي في الفحوص
 })();

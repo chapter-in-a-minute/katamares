@@ -878,3 +878,6 @@ html{font-size:120%!important}
 .ssupfa{font-family:var(--head);font-weight:800;color:var(--brand2,#7c2233)}
 .ssupsrc{opacity:.85}
 html[data-theme="dark"] .ssup{background:#2a2118;border-color:#4a3a22;color:#e6dcc9}
+
+/* التشكيل: أي نص فيه حركات يتعرض بخط BCX Naskh، لأن Amiri بيرسم التشكيل مفصول عن الحروف (قرار ١٦ ديسمبر) */
+html body .voc.voc{font-family:"BCX Naskh","Geeza Pro","Noto Naskh Arabic",Tahoma,"BCX Amiri",serif!important}
