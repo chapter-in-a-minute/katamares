@@ -1,0 +1,73 @@
+# -*- coding: utf-8 -*-
+"""بوابة الفحص الآلي قبل إرسال أي دفعة. تفشل بسرعة: أي قاعدة تفشل ← الدفعة متتبعتش.
+الاستخدام: python3 check-batch.py 2027-09-14 2027-09-15 ...
+"""
+import json, re, sys, os, subprocess
+REPO = '/home/sandbox/katamares'
+AR = '٠١٢٣٤٥٦٧٨٩'
+def to_en(s): return ''.join(str(AR.index(c)) if c in AR else c for c in str(s))
+def strip_d(s):
+    return re.sub(r'[\u064B-\u0652\u0670\u0640]', '', s).replace('ٱ','ا').replace('أ','ا').replace('إ','ا').replace('آ','ا').replace('ى','ي').replace('ة','ه').replace(' ','')
+V = json.load(open(REPO + '/data/verses.json'))
+CORPUS = {}
+for f in os.listdir('/downloads'):
+    if ('patristic-corpus' in f or 'merged-corpus' in f) and f.endswith('.json'):
+        for r in json.load(open('/downloads/' + f))['refs']:
+            if r.get('quotes'):
+                CORPUS.setdefault(r['key'], r['quotes'][0])
+M = {d['date']: d for d in json.load(open(REPO + '/data/readings-map.json'))['days']}
+fails = []
+def bad(day, rule, detail): fails.append((day, rule, detail))
+
+def main(days):
+    for day in days:
+        p = REPO + '/data/sermons/%s.json' % day
+        if not os.path.exists(p): bad(day, 'ملف', 'مش موجود'); continue
+        j = json.load(open(p))
+        ss = (j.get('sel') or {}).get('sermons') or []
+        slots = [s for s in M[day]['slots'] if s['slot'] not in ('مزمور العشية', 'مزمور باكر')]
+        refs = {}
+        for s in ss:
+            txt = ' '.join(it['x'] for it in s['items'])
+            if txt.count('ليس') > 2: bad(day, 'قالب-ليس', 'عظة %d: %d' % (s['n'], txt.count('ليس')))
+            if txt.count('فمن') > 1: bad(day, 'قالب-فمن', 'عظة %d: %d' % (s['n'], txt.count('فمن')))
+            ops = [re.match(r'^«(.+?)»', it['x']).group(1) for it in s['items'] if re.match(r'^«(.+?)»', it['x'])]
+            if len(ops) != len(set(ops)): bad(day, 'افتتاح-مكرر-داخل-العظة', 'عظة %d' % s['n'])
+            if len(s['items']) != len(slots): bad(day, 'عدد-الخانات', 'عظة %d: %d' % (s['n'], len(s['items'])))
+            for k, it in enumerate(s['items']):
+                refs[it['ref']] = refs.get(it['ref'], 0) + 1
+                # المرجع: آية واحدة بأرقام عربية
+                if re.search(r'\d+:\s*\d+:\d+', it['ref']) or '·' in it['ref']:
+                    bad(day, 'صيغة-المرجع', it['ref'])
+                # الآية المعروضة موجودة حرفيًا في verses.json
+                mm = re.search(r'(\d+)\s*:\s*(\d+)', to_en(it['ref']))
+                nums = [int(mm.group(1)), int(mm.group(2))] if mm else []
+                b = slots[k]['keys'][0].split('|')[0] if k < len(slots) else None
+                txt_v = V.get(b, {}).get(str(nums[0]), {}).get(str(nums[1]), None) if b and len(nums) > 1 else None
+                if txt_v is None: bad(day, 'آية-مش-في-verses', it['ref'])
+                elif strip_d(it['v']) != strip_d(txt_v): bad(day, 'v-مختلف-عن-verses', it['ref'])
+                # الافتتاح المقتبس موجود في الآية
+                m = re.match(r'^«(.+?)»', it['x'])
+                if m and strip_d(m.group(1))[:22] not in strip_d(it['v']): bad(day, 'افتتاح-مش-في-الآية', it['ref'])
+                # السند: لازم يكون من الكوربس على نفس الخانة، أو none
+                sp = it['support']
+                if sp.get('type') == 'father':
+                    key = slots[k]['keys'][0] if k < len(slots) else None
+                    q = CORPUS.get(key)
+                    if not q: bad(day, 'سند-مش-في-الكوربس', it['ref'])
+                    elif q['quote'] != sp.get('quote'): bad(day, 'سند-مختلف-عن-الكوربس', it['ref'])
+                    if 'St-Takla' in sp.get('source','') or sp.get('father','') in sp.get('source',''):
+                        bad(day, 'مصدر-قبيح', sp.get('source'))
+        for ref, n in refs.items():
+            if n > 2: bad(day, 'آية-مكررة', '%s × %d' % (ref, n))
+    # الفاحص العام
+    r = subprocess.run(['node', REPO + '/tools/check-day-files.mjs'], cwd=REPO, capture_output=True, text=True)
+    if r.returncode != 0: bad('كل الملفات', 'الفاحص', r.stdout.strip().splitlines()[-1] if r.stdout else '')
+    if fails:
+        print('❌ الدفعة مرفوضة — %d مخالفة:' % len(fails))
+        for f in fails[:40]: print('  -', ' · '.join(map(str, f)))
+        sys.exit(1)
+    print('✅ الدفعة عدّت كل الفحوص: %d يوم' % len(days))
+
+if __name__ == '__main__':
+    main(sys.argv[1:])
