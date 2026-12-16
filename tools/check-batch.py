@@ -113,7 +113,7 @@ def main(days):
                 body = re.sub(r'«[^»]*»', '', it['x'])   # الاقتباس الحرفي مش كلام الشارح
                 ss_ = sentences(it['x'])
                 dup = any(shares_run(ss_[i], ss_[j], 5) for i in range(len(ss_)) for j in range(i+1, len(ss_)))
-                if len(ss_) >= 2 and shares_run(ss_[-2], ss_[-1], 4): dup = True
+                if len(ss_) >= 2 and shares_run(ss_[-2], ss_[-1], 3): dup = True
                 if dup: bad(day, 'جملة-مكررة', 'عظة %d · %s' % (s['n'], it['ref']))
                 q_ = (it['support'].get('quote') or '').strip()
                 if it['support'].get('type') == 'father' and q_:
