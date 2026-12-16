@@ -15,7 +15,7 @@ const DIR = new URL('../data/sermons/', import.meta.url);
 let MAP = null;
 try {
   const mm = JSON.parse(fs.readFileSync(new URL('../data/readings-map.json', import.meta.url)));
-  MAP = new Map((mm.days || []).map(d => [d.date, (d.items || []).map(i => ({ slot: i.slot, ref: i.ref }))]));
+  MAP = new Map((mm.days || []).map(d => [d.date, (d.slots || d.items || []).map(i => ({ slot: i.slot, ref: i.ref }))]));
 } catch { MAP = null; }
 
 const AR = '٠١٢٣٤٥٦٧٨٩';
@@ -73,35 +73,43 @@ function checkRef(ref) {
   return null;
 }
 
-/* مقارنة مرجع العظة بمرجع قراءة اليوم: نفس السفر ونفس الإصحاح، والآية جوه مدى قراءة اليوم */
-function refParts(ref) {
-  return String(ref).split('·').map(x => x.trim()).filter(Boolean).map(part => {
-    const m = part.match(/^(.+?)\s+(\d+):\s*(.+)$/);
-    if (!m) return null;
-    const book = norm(toEN(m[1].trim()));
-    const nums = toEN(m[3]).replace(/\s/g, '').split(',').filter(Boolean);
-    const ranges = []; let chapter = +m[2];
-    for (const seg of nums) {
-      const r = seg.match(/^(\d+):(\d+)-(\d+)$/);
-      if (r) { chapter = +r[1]; ranges.push([+r[2], +r[3]]); continue; }
-      const r2 = seg.match(/^(\d+):(\d+)$/);
-      if (r2) { chapter = +r2[1]; ranges.push([+r2[2], +r2[2]]); continue; }
-      const r3 = seg.match(/^(\d+)-(\d+)$/);
-      if (r3) { ranges.push([+r3[1], +r3[2]]); continue; }
-      if (/^\d+$/.test(seg)) ranges.push([+seg, +seg]);
-    }
-    return { book, chapter, ranges };
-  }).filter(Boolean);
+/* مقارنة مرجع العظة بمرجع قراءة اليوم.
+   بتفكّ المرجع بنفسها لأن صيغة الخريطة فيها الإصحاح مرتين (مثال: «يوحنا 7: 7:40-53»)
+   وصيغة العظة فيها آية واحدة («يوحنا ٧: ٤٠»). السفر بيتقارن بـ findBook عشان
+   «أعمال»/«اعمال» و«إشعياء»/«اشعياء» و«العدد»/«عدد» تتحسب نفس السفر.
+   الشرط: كل جزء في مرجع العظة لازم يقع جوه جزء من مرجع اليوم — نفس السفر، نفس الإصحاح، والآية جوه المدى. */
+function parseRefPart(part) {
+  const m = toEN(part).trim().match(/^(.+?)\s+(\d+)\s*:\s*(.*)$/);
+  if (!m) return null;
+  const book = findBook(m[1]);
+  if (!book) return null;
+  let cur = +m[2];
+  const ranges = [];
+  for (const raw of m[3].split(',').map(x => x.trim()).filter(Boolean)) {
+    let r = raw.match(/^(\d+)\s*:\s*(\d+)\s*-\s*(\d+)$/);
+    if (r) { cur = +r[1]; ranges.push([cur, +r[2], +r[3]]); continue; }
+    r = raw.match(/^(\d+)\s*:\s*(\d+)$/);
+    if (r) { cur = +r[1]; ranges.push([cur, +r[2], +r[2]]); continue; }
+    r = raw.match(/^(\d+)\s*-\s*(\d+)$/);
+    if (r) { ranges.push([cur, +r[1], +r[2]]); continue; }
+    if (/^\d+$/.test(raw)) ranges.push([cur, +raw, +raw]);
+  }
+  return { book, ranges };
 }
 function refInside(itemRef, dayRef) {
-  const A = refParts(itemRef), B = refParts(dayRef);
+  const split = r => String(r).split('·').map(x => x.trim()).filter(Boolean);
+  const A = split(itemRef).map(parseRefPart), B = split(dayRef).map(parseRefPart);
   if (!A.length || !B.length) return true;
-  return A.every(a => B.some(b => b.book === a.book && b.chapter === a.chapter &&
-    a.ranges.every(([v1, v2]) => b.ranges.some(([d1, d2]) => v1 >= d1 && v2 <= d2))));
+  if (A.some(x => !x) || B.some(x => !x)) return true;   /* مرجع مش مفهوم — فحص المرجع نفسه بيمسكه */
+  return A.every(a => B.some(b => b.book === a.book &&
+    a.ranges.every(([c, v1, v2]) => b.ranges.some(([d, w1, w2]) => c === d && v1 >= w1 && v2 <= w2))));
 }
 
 const REQ = ['slot', 'ref', 'v', 'x'];
-const OPEN_COUNT = new Set(['2027-04-26', '2027-04-27', '2027-04-28', '2027-04-29', '2027-04-30']);   /* أيام البصخة: عدد البنود مفتوح */
+const OPEN_COUNT = new Set(['2027-04-26', '2027-04-27', '2027-04-28', '2027-04-29', '2027-04-30']);
+/* خانات مش إلزامية: العظة بتفتح بـ«النبوات» في أيام الصوم (وبتحذف إنجيل العشية)، ومزامير العشية/باكر مش من خانات العظة */
+const OPTIONAL_SLOTS = new Set(['النبوات', 'مزمور العشية', 'مزمور باكر']);
+const notes = [];   /* أيام البصخة: عدد البنود مفتوح */
 function legacyChecks(key, sermons, add) {
   if (!sermons) { add('مفيش sermons ولا sel'); return; }
   const big = sermons.length === 7 && sermons.every(s => (s.items || []).length === 7);
@@ -153,14 +161,22 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
       if (s.n !== undefined && +s.n !== si + 1) add(`n=${s.n} مش ${si + 1}`, { sermon: si + 1 });
       if (!s.m || !String(s.m).trim()) add('عظة بدون فكرة (m)', { sermon: si + 1 });
       const its = s.items || [];
-      /* عدد العناصر = عدد قراءات اليوم نفسه من خريطة القراءات، والخانات بترتيبها ومراجعها */
-      const expect = MAP && MAP.get(key) ? MAP.get(key) : null;
+      /* خانات العظة لازم تكون من خانات اليوم وبنفس ترتيبها (الخريطة مولّدة من days.json).
+         الاختياري: النبوات · مزمور العشية · مزمور باكر. والباقي إلزامي — عدا إنجيل العشية في يوم فيه نبوات. */
+      const expect = MAP && MAP.get(key) ? MAP.get(key).map(x => x.slot) : null;
       if (expect && !OPEN_COUNT.has(key)) {
-        if (its.length !== expect.length) add(`عناصر العظة ${its.length} مش ${expect.length} (عدد قراءات اليوم)`, { sermon: si + 1 });
-        else its.forEach((it, ii) => {
-          if (String(it.slot || '').trim() !== expect[ii].slot) add(`خانة ${ii + 1} اسمها «${it.slot}» والمتوقّع «${expect[ii].slot}»`, { sermon: si + 1 });
-          else if (!refInside(it.ref, expect[ii].ref)) add(`مرجع الخانة ${ii + 1} بره قراءة اليوم (${expect[ii].ref})`, { sermon: si + 1, ref: it.ref });
-        });
+        const slotsNow = its.map(it => String(it.slot || '').trim());
+        let j = 0, orderOk = true, firstBad = null;
+        for (const sl of slotsNow) {
+          while (j < expect.length && expect[j] !== sl) j++;
+          if (j >= expect.length) { orderOk = false; firstBad = sl; break; }
+          j++;
+        }
+        if (!orderOk) add(`خانة «${firstBad}» مش من خانات اليوم أو في ترتيب غلط`, { sermon: si + 1 });
+        const hasProphet = expect.includes('النبوات');
+        const mandatory = expect.filter(x => !OPTIONAL_SLOTS.has(x) && !(x === 'إنجيل العشية' && hasProphet));
+        const missing = mandatory.filter(x => !slotsNow.includes(x));
+        if (missing.length) add(`خانات ناقصة: ${missing.join(' · ')}`, { sermon: si + 1 });
       } else if (OPEN_COUNT.has(key)) {
         if (its.length < 5) add(`عناصر العظة ${its.length} أقل من ٥`, { sermon: si + 1 });
       } else if (its.length < 4 || its.length > 8) add(`عناصر العظة ${its.length} بره المدى ٤-٨`, { sermon: si + 1 });
@@ -175,6 +191,12 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
         for (const k of REQ) if (!it[k] || !String(it[k]).trim()) add(`العنصر ناقص ${k}`, { sermon: si + 1, item: ii + 1 });
         if (!String(it.slot || '').trim()) add('العنصر بخانة فاضية', { sermon: si + 1, item: ii + 1 });
         if (it.ref) { const e = checkRef(it.ref); if (e) add(e, { sermon: si + 1, item: ii + 1, ref: it.ref }); }
+        /* ملاحظة مش خطأ: مرجع العنصر بره مدى قراءة اليوم (العظات المنشورة بتستشهد أحيانًا بآية مجاورة أو موازية) */
+        if (expect && it.ref) {
+          const k2 = expect.indexOf(String(it.slot || '').trim());
+          const dayRd = k2 > -1 ? MAP.get(key)[k2].ref : null;
+          if (dayRd && !refInside(it.ref, dayRd)) notes.push({ day: key, sermon: si + 1, slot: it.slot, ref: it.ref, dayRef: dayRd });
+        }
       });
     });
     /* ترتيب الخانات: كل عظة لازم تمشي بنفس ترتيب خانات اليوم. لو عظتين اختلفوا في الترتيب بيظهر تعارض (دايرة) */
@@ -214,5 +236,8 @@ if (problems.length) {
   for (const p of problems.slice(0, 40)) console.log('✗', JSON.stringify(p));
   console.log(`\n${problems.length} مشكلة ❌`);
   process.exit(1);
+}
+if (notes.length) {
+  console.log(`ملاحظات (مش أخطاء): ${notes.length} عنصر مرجعه بره مدى قراءة اليوم — منها ${notes.slice(0, 3).map(n => n.day + ' ' + n.slot + ' ' + n.ref).join(' · ')}`);
 }
 console.log('كل ملفات الأيام سليمة ✅');
