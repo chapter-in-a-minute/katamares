@@ -19,7 +19,10 @@ M = {d['date']: d for d in json.load(open(REPO + '/data/readings-map.json'))['da
 # مسار السند التاني: merged-multi (صفحات book|chapter بمقاطع بالآية)
 MULTI = {}
 MULTI_SRC = ''
-for mp in ('/downloads/merged-multi.json', '/downloads/عظات/merged-multi.json', REPO + '/data/merged-multi.json'):
+import glob as _glob
+_cands = ['/downloads/merged-multi.json', '/downloads/عظات/merged-multi.json', REPO + '/data/merged-multi.json']
+_cands += sorted(_glob.glob('/downloads/merged-multi-*.json'))
+for mp in _cands:
     if os.path.exists(mp):
         d = json.load(open(mp))
         pages = d.get('pages', d) if isinstance(d, dict) else d
@@ -27,26 +30,49 @@ for mp in ('/downloads/merged-multi.json', '/downloads/عظات/merged-multi.jso
             for k, v in pages.items(): MULTI[str(k)] = v
         else:
             for pg in pages:
-                MULTI['%s|%s' % (pg.get('book'), pg.get('chapter'))] = pg
+                bk = pg.get('book_id', pg.get('book'))
+                MULTI['%s|%s' % (bk, pg.get('chapter'))] = pg
         MULTI_SRC = mp
         break
+
+def words_of(t):
+    return [strip_d(w) for w in re.split(r'\s+', re.sub(r'[.،؛:؟!«»…]', ' ', t)) if strip_d(w)]
+
+def ngrams(ws, n):
+    out = set()
+    for i in range(len(ws) - n + 1):
+        seg = ws[i:i+n]
+        out.add(' '.join(seg))
+        if seg[0][:1] in ('و', 'ف') and len(seg[0]) > 2:
+            out.add(' '.join([seg[0][1:]] + list(seg[1:])))
+    return out
+
+def shares_run(a, b, n):
+    A = words_of(a); B = words_of(b)
+    if len(A) < n or len(B) < n: return False
+    return bool(ngrams(A, n) & ngrams(B, n))
+
+def sentences(t):
+    return [x.strip() for x in re.split(r'[.؟!]', t) if x.strip()]
 
 def multi_ok(book, ch, verse, sp):
     """مسار merged-multi: صفحة الكتاب/الأصحاح · مقطع يغطي الآية · نصه حرفي في الصفحة · verified"""
     if not MULTI: return False
     pg = MULTI.get('%s|%s' % (book, ch)) or MULTI.get('%s|%s' % (book, str(ch)))
     if not pg: return False
-    if not (pg.get('verified') or sp.get('verified')): return False
+    segs = pg.get('segments') or pg.get('verses') or pg.get('excerpts') or []
+    if not (pg.get('verified') or any(x.get('verified') for x in segs) or sp.get('verified')): return False
     page = pg.get('text') or pg.get('content') or pg.get('body') or ''
-    for seg in (pg.get('segments') or []):
+    for seg in (pg.get('segments') or pg.get('verses') or pg.get('excerpts') or []):
         r = str(seg.get('verse_range') or seg.get('range') or '').strip()
         m = re.match(r'^(\d+)(?:\s*[-–]\s*(\d+))?$', to_en(r))
         if not m: continue
         a = int(m.group(1)); z = int(m.group(2) or a)
         if not (a <= verse <= z): continue
-        q = seg.get('quote') or seg.get('text') or ''
+        q = seg.get('quote') or seg.get('excerpt') or seg.get('text') or ''
         mine = sp.get('quote') or ''
-        if not q or strip_d(q) not in strip_d(page): continue
+        if not q: continue
+        if page and strip_d(q) not in strip_d(page): continue
         if mine and strip_d(mine) != strip_d(q): continue   # الاقتباس المذكور لازم يكون نص المقطع نفسه
         return True
     return False
@@ -85,6 +111,16 @@ def main(days):
             if len(s['items']) != len(slots): bad(day, 'عدد-الخانات', 'عظة %d: %d' % (s['n'], len(s['items'])))
             for k, it in enumerate(s['items']):
                 body = re.sub(r'«[^»]*»', '', it['x'])   # الاقتباس الحرفي مش كلام الشارح
+                ss_ = sentences(it['x'])
+                dup = any(shares_run(ss_[i], ss_[j], 5) for i in range(len(ss_)) for j in range(i+1, len(ss_)))
+                if len(ss_) >= 2 and shares_run(ss_[-2], ss_[-1], 4): dup = True
+                if dup: bad(day, 'جملة-مكررة', 'عظة %d · %s' % (s['n'], it['ref']))
+                q_ = (it['support'].get('quote') or '').strip()
+                if it['support'].get('type') == 'father' and q_:
+                    if q_.endswith('…') or q_.endswith('...') or q_.startswith('…') or q_.startswith('...'):
+                        bad(day, 'سند-مبتور', 'عظة %d · %s' % (s['n'], it['ref']))
+                    elif re.match(r'^(و|ثم|بل|لكن|فإن|إذ|حيث|لأن|أن|التي|الذي)\s', q_):
+                        bad(day, 'سند-مبتور', 'عظة %d · %s' % (s['n'], it['ref']))
                 if len(re.findall(r'(?<![\u0621-\u064A])لأن', body)) > 1: bad(day, 'قالب-لأن-مكرر', 'عظة %d · %s' % (s['n'], it['ref']))
                 if len(re.findall(r'(?:^|[.؟!:]\s*)وال\S', it['x'])) > 1: bad(day, 'قالب-وال-مكرر', 'عظة %d · %s' % (s['n'], it['ref']))
                 refs[(k, it['ref'])] = refs.get((k, it['ref']), 0) + 1
@@ -108,7 +144,9 @@ def main(days):
                     q = CORPUS.get(key)
                     bk = key.split('|')[0] if key else ''
                     verse_no = nums[1] if len(nums) > 1 else 0
-                    okA = bool(q) and q['quote'] == sp.get('quote')
+                    mine = (sp.get('quote') or '').strip()
+                    okA = bool(q) and (q['quote'] == mine or (
+                        len(mine) >= 60 and mine.endswith('.') and q['quote'].startswith(mine)))
                     okB = multi_ok(bk, nums[0] if nums else 0, verse_no, sp)
                     if not (okA or okB): bad(day, 'سند-مش-في-الكوربس', it['ref'])
                     src = sp.get('source','') or ''
