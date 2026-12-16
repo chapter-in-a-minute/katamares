@@ -43,6 +43,8 @@ def main(days):
             if len(ops) != len(set(ops)): bad(day, 'افتتاح-مكرر-داخل-العظة', 'عظة %d' % s['n'])
             if len(s['items']) != len(slots): bad(day, 'عدد-الخانات', 'عظة %d: %d' % (s['n'], len(s['items'])))
             for k, it in enumerate(s['items']):
+                if it['x'].count('لأن') > 1: bad(day, 'قالب-لأن-مكرر', 'عظة %d · %s' % (s['n'], it['ref']))
+                if len(re.findall(r'(?:^|[.؟!:]\s*)وال\S', it['x'])) > 1: bad(day, 'قالب-وال-مكرر', 'عظة %d · %s' % (s['n'], it['ref']))
                 refs[(k, it['ref'])] = refs.get((k, it['ref']), 0) + 1
                 # المرجع: آية واحدة بأرقام عربية
                 if re.search(r'\d+:\s*\d+:\d+', it['ref']) or '·' in it['ref']:
