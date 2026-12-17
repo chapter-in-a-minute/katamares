@@ -1,0 +1,1433 @@
+(() => {
+'use strict';
+
+const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
+const HUB = 'بيت أبويا';
+const INDEX = '/';   // فهرس التطبيقات
+const AT_ROOT = HOME === location.pathname;
+
+const C = Copt, S = Seasons;
+const $ = (s, r = document) => r.querySelector(s);
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const GM = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const P = n => String(n).padStart(2, '0');
+let MIN = 2026, MAX = 2035, CY0 = 1742, CY1 = 1752;   // تُضبط من بيانات days.json نفسها عند التشغيل
+let D = null, V = null, M = {}, SM = {}, mode = 'g', cur = null;     // cur = {y,m,d} gregorian
+let pkOpen = true;                         // date picker open/closed — must survive render()
+const st = { get(k, f) { try { return localStorage.getItem(k) ?? f; } catch (_) { return f; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+
+// theme + zoom
+/* أساس مقياس التكبير: اللي كان بيتعرض ١٢٠٪ هو ١٠٠٪ (طلب أبونا ١٢ ديسمبر) */
+const ZBASE = 1.296;
+/* المدى والخطوة على نفس أساس المعايرة: كل رقم × ١.٠٨ (نفس المدى المعروض والخطوة اللي كان عليها) */
+const ZMIN = 0.756, ZMAX = 1.62, ZSTEP = 0.054;
+let wheelLock = 0;
+function applyPrefs() {
+  const t = st.get('kat-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = t;
+  const tb = document.getElementById('th');
+  if (tb) { const dk = t === 'dark'; tb.setAttribute('aria-pressed', dk ? 'true' : 'false'); tb.setAttribute('aria-label', dk ? 'الوضع النهاري' : 'الوضع الليلي'); }
+  document.documentElement.style.setProperty('--z', st.get('kat-z', String(ZBASE)));
+  document.documentElement.style.setProperty('--lh', st.get('kat-lh', '1.4'));
+  wheelLock = Date.now() + 700;            // the text size changed row heights: browser scroll events in this window are not user choices
+  requestAnimationFrame(realignWheels); setTimeout(realignWheels, 150); setTimeout(realignWheels, 450);
+}
+/* الوضع الليلي التلقائي: يتبع النظام وقت التشغيل، ولا يمس أي اختيار محفوظ */
+try {
+  const _mq = matchMedia('(prefers-color-scheme: dark)');
+  const _onSys = () => { if (!st.get('kat-theme')) applyPrefs(); };
+  if (_mq.addEventListener) _mq.addEventListener('change', _onSys); else if (_mq.addListener) _mq.addListener(_onSys);
+} catch (_) {}
+const rowH = el => el.getBoundingClientRect().height || el.offsetHeight || 46;   // fractional height: offsetHeight rounds, and the rounding error piles up over 300 rows
+/* عرض ثابت لزر اسم اليوم: نقيس أطول اسم ممكن مرة واحدة، فالزر ما يتغيّرش مقاسه ولا مكانه */
+function fitDayBtn() {
+  const b = document.querySelector('.daybtn'); if (!b) return;
+  const fam = getComputedStyle(b).fontFamily;
+  const cv = document.createElement('canvas').getContext('2d');
+  cv.font = '800 17px ' + fam;
+  const wd = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const od = ['الأول','الثاني','الثالث','الرابع','الخامس'];
+  let max = 0;
+  wd.forEach(d => od.forEach(o => { const w = cv.measureText(d + ' ' + o).width; if (w > max) max = w; }));
+  if (max > 0) document.documentElement.style.setProperty('--dayw', Math.ceil(max + 72) + 'px');
+}
+
+function realignWheels() { DateWheel.realign(); }   /* عجلة التاريخ المشتركة: /shared/datewheel.js */
+applyPrefs();
+
+const today = () => { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() }; };
+
+/* اسم اليوم: المصدر يكتبه «4 الأحد»، ويُعرض «الأحد الرابع» */
+const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'];
+function dayNameOf(title, info, wd) {
+  const raw = String(info || title || '').trim();
+  if (!raw) return wd;                       // مفيش اسم في المصدر: يظهر اسم اليوم نفسه
+  const m = raw.match(/^(\d+)\s+(\S.*)$/);
+  if (m && C.WEEKDAYS.indexOf(m[2]) > -1) return m[2] + ' ' + (ORD[+m[1] - 1] || AR(+m[1]));
+  return raw;
+}
+const iso = g => `${g.y}-${P(g.m)}-${P(g.d)}`;
+const inRange = g => g.y >= MIN && g.y <= MAX;
+const dayIndex = g => C.gToDay(g.y, g.m, g.d) - C.gToDay(MIN, 1, 1);
+
+function parseRef(ref) {                    // "8:19-9:24" / "9:1-14" / "9:10,17" -> [[chapter, verse], ...] (verse 0..: end of chapter marker 999)
+  const out = [];
+  let m = String(ref).match(/^(\d+):(\d+)-(\d+):(\d+)$/);
+  if (m) { const c1 = +m[1], v1 = +m[2], c2 = +m[3], v2 = +m[4];
+    for (let c = c1; c <= c2; c++) out.push([c, c === c1 ? v1 : 1, c === c2 ? v2 : 999]);
+    return out; }
+  m = String(ref).match(/^(\d+):(.+)$/); if (!m) return out;
+  for (const part of m[2].split(',')) {
+    const r = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if (r) out.push([+m[1], +r[1], r[2] ? +r[2] : +r[1]]);
+  }
+  return out;
+}
+const str = i => (i == null ? '' : D.strings[i]);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function lxx(n) {                          // Hebrew psalm number -> Greek (LXX) number; null where the mapping is not one-to-one
+  if (n <= 8 || n >= 148) return n;
+  if ((n >= 11 && n <= 113) || (n >= 117 && n <= 146)) return n - 1;
+  return null;                              // 9-10, 114-116, 147: split or merged in the Greek numbering
+}
+/* جزء الأرقام: كل مقطع بين الفواصل في span.vnum لوحده — القطع مسموح عند «،» بس */
+const vnumHtml = (num) => { const a = String(num).split(/\s*،\s*/).filter(Boolean);
+  return a.map((x, i) => '<span class="vnum">' + esc(x) + (i < a.length - 1 ? '،' : '') + '</span>').join(' '); };
+/* نفس الشاهد بس HTML: اسم السفر نص عادي وجزء الأرقام في span.vnum ما يتلفّش */
+function passageHtml(p) {
+  const t = passageLabel(p);
+  const m = t.match(/^(.*?)([\d٠-٩].*)$/);
+  return m ? esc(m[1]) + vnumHtml(m[2]) : esc(t);
+}
+function passageLabel(p) {
+  /* قاعدة الشواهد (RULE.md): أرقام الشاهد عربي-هندي، ومسافة بعد النقطتين بس «ف: آية»،
+     ورقم الجزء اللاتيني في اسم السفر («1 يوحنا») بيبقى عربي — من غير أي override */
+  let t = `${D.books[p[0]] || ''} ${AR(p[2])}`.replace(/[:\uFF1A]/g, ': ')
+    .replace(/\s*[,،]\s*/g, '، ').replace(/\s*([-–])\s*/g, '$1');
+  t = t.replace(/^([0-9]+)\s*/, (x, d) => EN2AR(d) + ' ');
+  return t.replace(/\s+/g, ' ').trim();
+}
+
+
+/* ===== بكرات الأرقام: كل رقم في التطبيق يُغيَّر بالبكرة لا بالكتابة ===== */
+const GY_MIN = 1900, GY_MAX = 2199, CY_MIN = 1616, CY_MAX = 1915;
+const range = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; };
+
+function wheelHTML(id, label, values, sel, txt) {
+  return DateWheel.markup({ id: id, label: label, values: values, sel: sel, text: txt });
+}
+
+function commitWheel(kind, v) {
+  const act = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('wh') ? document.activeElement.id : null;
+  if (mode === 'g') {
+    let y = cur.y, m = cur.m, d = cur.d;
+    if (kind === 'gy') y = v; else if (kind === 'gm') m = v; else d = v;
+    const nd = new Date(y, m, 0).getDate();
+    if (d > nd) d = nd;
+    if (!C.validG(y, m, d)) return;
+    cur = { y, m, d };
+  } else {
+    const c0 = C.gregorianToCoptic(cur.y, cur.m, cur.d);
+    let y = c0.y, m = c0.m, d = c0.d;
+    if (kind === 'cy') y = v; else if (kind === 'cm') m = v; else d = v;
+    const ml = C.monthLength(y, m);
+    if (d > ml) d = ml;
+    if (!C.validC(y, m, d)) return;
+    const gg = C.copticToGregorian(y, m, d);
+    cur = { y: gg.y, m: gg.m, d: gg.d };
+  }
+  st.set('kat-last', '');
+  render();
+  if (act) { const el = document.getElementById(act); if (el) el.focus({ preventScroll: true }); }
+}
+
+function initWheels() { DateWheel.mount(document, commitWheel); }   /* السلوك من المكوّن المشترك */
+
+/* زرار واحد لضبط الكتابة + لوحته */
+/* طلب أبونا ١٢ ديسمبر: إعادة معايرة المقياس — اللي كان بيتعرض ١٢٠٪ يبقى ١٠٠٪
+   بنفس الحجم المرسوم بالحرف. المعروض = الفعلي ÷ ١.٢٩٦، والمدى يترتب على كده. */
+const zoomPct = () => Math.round((+st.get('kat-z', String(ZBASE))) * 100 / ZBASE) + '%';
+function syncZval() { const v = document.getElementById('zval'); if (v) v.textContent = zoomPct(); const w = document.getElementById('zp2'); if (w) w.textContent = zoomPct(); }
+function closeAap() { const p = document.getElementById('aap'); if (p) p.classList.remove('on'); document.documentElement.style.overflow = ''; }
+function openAap() {
+  let p = document.getElementById('aap');
+  if (!p) {
+    p = document.createElement('div'); p.id = 'aap'; p.className = 'zpan';
+    p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', 'المزيد');
+    p.innerHTML = '<div class="zpan-bd" data-a="x"></div><div class="zpan-pn">'
+      + '<div class="zpan-gr"></div>'
+      + '<p class="zpan-t">تباعد الأسطر</p>'
+      + '<div class="zpan-r"><button class="zbtn lhb" type="button" data-a="lc" aria-label="تباعد الأسطر"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5h12M9 12h12M9 18.5h12"/><path d="M4 7v10"/><path d="M1.8 9 4 6.8 6.2 9"/><path d="M1.8 15 4 17.2 6.2 15"/></svg><span>تباعد الأسطر</span></button></div>'
+      + '<p class="zpan-t">العظات أوفلاين</p>'
+      + '<div class="zpan-r"><button class="zbtn" type="button" data-a="dl" id="dlSerm">نزّل كل العظات للأوفلاين</button></div>'
+      + '<p class="sermnone" style="margin:6px 0 0">بعد التنزيل، كل العظات تفتح بدون إنترنت.</p>'
+      + '<div class="zpan-r"><a class="zbtn" href="' + INDEX + '">رجوع للفهرس</a></div>'
+      + '<button class="zbtn zdone" type="button" data-a="x">تم</button></div>';
+    document.body.appendChild(p);
+    const zoom = k => { const z = Math.min(ZMAX, Math.max(ZMIN, +(+st.get('kat-z', String(ZBASE)) + k).toFixed(3))); st.set('kat-z', z); applyPrefs(); syncZval(); };
+    p.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      const k = b.dataset.a;
+      if (k === 'x') return closeAap();
+      if (k === 'zm') return zoom(-ZSTEP);
+      if (k === 'zp') return zoom(ZSTEP);
+      if (k === 'zr') { st.set('kat-z', String(ZBASE)); applyPrefs(); return syncZval(); }
+      if (k === 'dl') return smDownloadAll();
+      if (k === 'lc') { const v = +st.get('kat-lh', '1.4'); const nv = v >= 2.15 ? 1.1 : +(v + 0.15).toFixed(2); st.set('kat-lh', nv); applyPrefs(); }
+    });
+  }
+  p.classList.add('on'); document.documentElement.style.overflow = 'hidden';
+  syncDl();
+}
+/* صف الأدوات (زي اعرف): ٤ حبات ٤٤×٤٤ و«١٠٠٪» ٥٢ — الفهرس، تصغير، الحجم الأصلي، تكبير، الوضع */
+function toolStrip() {
+  return `<div class="ktools">`
+    + `<button class="kbtn" type="button" data-more aria-label="المزيد"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>`
+    + `<button class="kbtn" type="button" data-z="-5" aria-label="تصغير الخط">أ−</button>`
+    + `<button class="kbtn kz" type="button" id="zp2" data-z="0" aria-label="إعادة الحجم الأصلي">${zoomPct()}</button>`
+    + `<button class="kbtn" type="button" data-z="5" aria-label="تكبير الخط">أ+</button>`
+    + `</div>`;
+}
+
+/* ===== هدف اليوم: هدف واحد + اتجاه واحد + ثمانية عناصر على ترتيب القراءات،
+   والفرق واضح بين اللي له سند آبائي واللي بلا سند (١٣ ديسمبر، طلب أبونا) ===== */
+let GOALS = null, goalsP = null;
+function loadGoals() {
+  if (GOALS) return Promise.resolve(GOALS);
+  if (!goalsP) goalsP = fetch(DB + 'data/goals.json').then(r => r.json()).then(j => (GOALS = j)).catch(() => { goalsP = null; return null; });
+  return goalsP;
+}
+const goalKey = g => g.y + '-' + String(g.m).padStart(2, '0') + '-' + String(g.d).padStart(2, '0');
+/* عدد العناصر بالعربي: عنصر واحد · عنصرين · ٣ عناصر · ١١ عنصرًا */
+function goalCount(n) {
+  if (n === 1) return 'عنصر واحد';
+  if (n === 2) return 'عنصرين';
+  if (n >= 3 && n <= 10) return AR(n) + ' عناصر';
+  return AR(n) + ' عنصرًا';
+}
+function goalSetCount(n) {
+  const sc = document.querySelector('#goalsec .sc'); if (!sc) return;
+  sc.textContent = 'اتجاه واحد' + (n > 0 ? ' · ' + goalCount(n) : '');
+}
+function goalHtml() {
+  return `<section class="sec goal closed" id="goalsec"><button class="sech" aria-expanded="false"><span class="sh">هدف اليوم</span><span class="sc">اتجاه واحد</span><span class="chev">▾</span></button><div class="secb"><div class="goalbody"><p class="gload">جارٍ تحميل هدف اليوم…</p></div></div></section>`;
+}
+function renderGoal(g) {
+  const box = document.querySelector('#goalsec .goalbody'); if (!box) return;
+  const k = goalKey(g);
+  loadGoals().then(J => {
+    const d = J && J.days && J.days[k];
+    if (!box.isConnected) return;
+    if (!d) { box.innerHTML = '<p class="gnone">هدف اليوم لسه ما اتكتبش — بيتكتب يومًا بيوم على قراءات اليوم نفسه.</p>'; goalSetCount(0); return; }
+    const els = d.elements.map(e => {
+      /* السند بقى مصفوفة (قرار أبونا ١٦ ديسمبر): بنقبل الكائن القديم والمصفوفة الجديدة، صفر ترحيل. */
+      const supList = Array.isArray(e.support) ? e.support : (e.support ? [e.support] : []);
+      const sups = supList.filter(s => s && (s.type === 'father' || s.type === 'writer'));
+      const ok = sups.length > 0;
+      const badge = !ok ? '<span class="gb no">بلا سند</span>'
+        : sups[0].type === 'father' ? '<span class="gb ok">سند آبائي</span>'
+        : '<span class="gb wr">من كتّاب كنيستنا</span>';
+      const book = String(e.ref || '').replace(/[\s٠-٩0-9:،,\-]+$/, '').trim();
+      /* سطر الموضع يتبني من العمل الحقيقي في الداتا (support.work) — ممنوع أي اسم أب ثابت هنا */
+      /* قرار أبونا ١٦ ديسمبر: السند ما يظهرش للقارئ. اسم الأب بس، بلا عمل ولا موضع ولا لينك.
+         الحقول فاضلة في الداتا زي ما هي، وما بنكتبهاش في الصفحة. */
+      const qOf = sup => `<div class="gq"><p class="gqt">«${esc(sup.quote || '')}»</p><p class="gfa">${esc(sup.father || '')}</p></div>`;
+      /* سندين ظاهرين، والباقي مقفول ورا زر «اقتباس آخر» — الصفحة تفضل مقروءة على الموبايل */
+      const shown = sups.slice(0, 2).map(qOf).join('');
+      const extra = sups.slice(2).map(qOf).join('');
+      const more = extra ? `<div class="gqmore" hidden>${extra}</div>` : '';
+      const tog = extra ? `<button class="gtog" type="button" aria-expanded="false">اقتباس آخر${sups.length > 3 ? ' (' + AR(sups.length - 2) + ')' : ''}</button>` : '';
+      const refHtml = `<span class="gref">${refHtmlOf(e.ref)}${e.ref_note ? ` (${esc(e.ref_note)})` : ''}</span>`;   // نفس مُنسّق المراجع بتاع كروت القراءات
+      return `<li class="gel${ok ? '' : ' nq'}"><div class="gehead"><span class="gslot">${esc(e.slot)}</span>${refHtml}${badge}${tog}</div><p class="getext">${esc(e.text)}</p>${shown}${more}</li>`;
+    }).join('');
+    box.innerHTML = `<p class="ggoal">${esc(d.goal)}</p><p class="gdir">${esc(d.direction)}</p><ul class="gelist">${els}</ul>`;
+    /* هدف الشهر القبطي: سطر تمهيدي فوق شريط «هدف اليوم» بالكامل، ويختفي من غير فراغ لو مفيش شهر أو هدف للشهر */
+    const mgText = d.month && J && J.month_goals ? J.month_goals[d.month] : '';
+    const gsec = document.getElementById('goalsec');
+    let ml = document.getElementById('goalmonth');
+    if (mgText && gsec) {
+      if (!ml) { box.insertAdjacentHTML('afterbegin', '<p class="gmonth" id="goalmonth"></p>'); ml = document.getElementById('goalmonth'); }
+      ml.textContent = `هدف شهر ${d.month}: ${mgText}`;
+    } else if (ml) { ml.remove(); }
+    goalSetCount(Array.isArray(d.elements) ? d.elements.length : 0);
+    box.querySelectorAll('.gtog').forEach(b => b.onclick = () => {
+      const qbox = b.closest('.gel').querySelector('.gqmore'); if (!qbox) return;
+      const open = qbox.hidden; qbox.hidden = !open;
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      b.textContent = open ? 'إخفاء' : 'اقتباس آخر';
+    });
+  });
+}
+
+function render() {
+  const g = cur, c = C.gregorianToCoptic(g.y, g.m, g.d), wd = C.WEEKDAYS[c.wd];
+  const seas = S.season(g.y, g.m, g.d);
+  const has = inRange(g);
+  const blk = has ? D.blocks[D.days[dayIndex(g)]] : null;
+  const title = blk && blk[0] != null ? str(blk[0]) : '';
+  const info = blk && blk[1] != null ? str(blk[1]) : '';
+  const monthLen = C.monthLength(c.y, c.m);
+  const dayName = dayNameOf(title, info, wd);
+  const extraPill = title && info && title !== info ? title : '';
+  const chgLabel = pkOpen ? 'إخفاء التاريخ' : 'تغيير التاريخ';
+  let h = `<header class="top"><div class="wrap">
+    <div class="tplhead">
+      <button class="tbtn thm" id="th" type="button" aria-label="${document.documentElement.dataset.theme==='dark'?'الوضع النهاري':'الوضع الليلي'}" aria-pressed="false"><svg class="i-sun" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.8 6.8 0 0 0 9.7 9.7Z"/></svg></button>
+      ${AT_ROOT ? `<span class="bk" aria-hidden="true" style="pointer-events:none"><img src="${ICON}" alt="" width="84" height="84"></span>` : `<a class="bk" href="${HOME}" aria-label="رجوع"><img src="${ICON}" alt="" width="84" height="84"><span class="bl">رجوع</span></a>`}
+    </div>
+  </div></header>
+  <div class="wrap hbar">
+    <div class="daybar"><button class="daybtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk"><span class="dn">${esc(dayName)}</span></button></div>
+  </div>
+  <section class="hero"><div class="wrap col">
+    <div class="daterow">
+      <div class="cd"><b>${String(c.d)} ${C.MONTHS[c.m - 1]}</b><span>${String(c.y)} ق</span></div>
+      <div class="gd"><b>${String(g.d)} ${GM[g.m - 1]}</b><span>${String(g.y)} م</span></div>
+      <button class="chg" id="chg" type="button" aria-expanded="${pkOpen}" aria-controls="pk">${chgLabel}</button>
+    </div>
+    <div class="tags">${extraPill ? `<span class="pill">${esc(extraPill)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}</div>
+  </div></section>
+  <main class="wrap col">
+  ${toolStrip()}
+  <div class="picker${pkOpen ? '' : ' closed'}" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
+  if (mode === 'g') {
+    const nd = new Date(g.y, g.m, 0).getDate();
+    h += `<div class="fields dw">${wheelHTML('gd', 'اليوم', range(1, nd), g.d, String)}${wheelHTML('gm', 'الشهر', range(1, 12), g.m, i => GM[i - 1])}${wheelHTML('gy', 'السنة', range(GY_MIN, GY_MAX), g.y, String)}</div>`;
+  } else {
+    const ml = C.monthLength(c.y, c.m);
+    h += `<div class="fields dw">${wheelHTML('cd', 'اليوم', range(1, ml), c.d, String)}${wheelHTML('cm', 'الشهر', range(1, 13), c.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}${wheelHTML('cy', 'السنة القبطية', range(CY_MIN, CY_MAX), c.y, String)}</div>`;
+  }
+  h += `</div>`;   /* ١١ ديسمبر (طلب أبونا): زر «اليوم» اللي تحت البكرات اتشال نهائيًا */
+  if (!has) {
+    h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${MIN} إلى ${MAX} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
+    /* بره مدى القراءات: مفيش قراءات، بس العظات بتتجاب من أرشيف السنة المطابقة (طلب أبونا ١٤ ديسمبر) */
+    h += `<div class="sermrow">` + sermBlock(g) + `</div>`;
+  } else {
+    /* الترتيب (طلب أبونا): تأمل ← ثم كبسولتا «هدف اليوم» و«عظات» جنب بعض ← عن التطبيق.
+       الكبسولتان بديل رأس القسم: المحتوى بيتفتح تحتهما بعرض الشاشة زي ما هو. */
+    h += secHtml(blk, c) + `<div class="sermrow">` + reflBlock(blk) + `</div>`;
+    h += `<div class="pairrow"><button class="pairbtn" type="button" data-pair="goal" aria-expanded="false">هدف اليوم</button><button class="pairbtn" type="button" data-pair="serm" aria-expanded="false">عظات</button></div>`;
+    h += goalHtml(g) + (synHosted ? '' : synSection(c));
+    h += `<div class="sermrow">` + sermBlock(g) + `</div>`;
+  }
+  h += footBlock() + indexPill() + `</main>`;
+  $('#app').innerHTML = h;
+  bind();
+  if (has) renderGoal(g);
+  if (has) synLabel();
+}
+
+const medKey = p => p[0] + '|' + p[2];
+const medOf = rd => { const t = rd[2].map(p => M[medKey(p)]).filter(Boolean); return t.length === rd[2].length ? t : null; };
+
+/* السنكسار: يُطلب مرة واحدة عند أول فتح للقسم، ثم يبقى في الذاكرة وفي تخزين عامل الخدمة للعمل بدون إنترنت */
+let SYN = null, synP = null;
+function loadSyn() {
+  if (SYN) return Promise.resolve(SYN);
+  if (!synP) synP = fetch(DB + 'data/synaxarium.json').then(r => r.json()).then(j => (SYN = j)).catch(() => { synP = null; return null; });
+  return synP;
+}
+
+/* سطر «سنكسار» بيعرض اسم أول قديس في سنكسار اليوم — الاسم من بيانات تطبيق «قديسي اليوم»
+   المهيكلة (saints/*-d-mM.json)، والباقي زي ما هو جوه نص اليوم. مفيش حقل «الأشهر» في
+   البيانات، فبناخد الأول بترتيب الملف — من غير أي اختراع لمنطق شهرة. */
+const SAINT_F = { 1: '5-d-m1.json', 2: '6-d-m2.json', 3: '7-d-m3.json', 4: '8-d-m4.json', 5: '9-d-m5.json', 6: '10-d-m6.json', 7: '11-d-m7.json', 8: '12-d-m8.json', 9: '13-d-m9.json', 10: '14-d-m10.json', 11: '15-d-m11.json', 12: '16-d-m12.json', 13: '17-d-m13.json' };
+const SD = {};
+/* الكاش الأول: ملفات /saints/ على جذر الموقع خارج نطاق الـSW بتاع التطبيق،
+   فلو النت مقفول الطلب بيروح للشبكة ويفشل. بنقراها من الكاش الدائم الأول (١٧ ديسمبر ٢٠٢٦). */
+async function cachedJson(url, cacheName) {
+  const name = cacheName || 'katdata1';
+  try {
+    const c = await caches.open(name);
+    const h = await c.match(url, { ignoreSearch: true });
+    if (h) return await h.json();
+  } catch (_) { }
+  if (navigator.onLine === false) return null;
+  try {
+    const r = await fetch(url);
+    if (!r || !r.ok) return null;
+    try { const c = await caches.open(name); c.put(url, r.clone()).catch(() => { }); } catch (_) { }
+    return await r.json();
+  } catch (_) { return null; }
+}
+function loadSaintMonth(m) {
+  const f = SAINT_F[m];
+  if (!f) return Promise.resolve(null);
+  if (SD[m]) return Promise.resolve(SD[m]);
+  const url = '/saints/' + f;
+  return cachedJson(url).then(j => (j ? (SD[m] = j) : null)).catch(() => null);
+}
+async function synLabel() {
+  for (const card of document.querySelectorAll('.rd.syn[data-cm]')) {
+    if (card.dataset.sl) continue;
+    card.dataset.sl = '1';
+    const m = +card.dataset.cm, d = +card.dataset.cd;
+    const j = await loadSaintMonth(m);
+    if (!j) continue;
+    const row = j.find(x => x.day === m + '-' + d);
+    const sp = card.querySelector('.synsub');
+    if (row && row.name && sp) sp.textContent = row.name;   /* مفيش مدخل؟ السطر يفضل «سير قديسي اليوم» */
+  }
+}
+function synSection(c) {
+  return `<section class="sec closed"><button class="sech" aria-expanded="false"><span class="sh">السنكسار</span><span class="sc">سير القديسين</span><span class="chev">▾</span></button><div class="secb">
+    <div class="rd syn" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">سنكسار اليوم</span><span class="refs"><span class="synsub">سير قديسي اليوم</span></span><span class="chev">▾</span></button><div class="txt"></div></div>
+    <button class="xbtn srcbtn" aria-expanded="false"><span class="srct">المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي.</span><span class="chev">▾</span></button>
+    <div class="srcbox">
+      <p>النص منقول كما هو من الصفحة المنشورة على موقع مركز بوباسطس للتاريخ القبطي، وهي تنسبه إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢. النسبة هنا كما وردت في المصدر، ولم يصل إلينا من جهة كنسية ما يؤكدها.</p>
+      <p>الطبعة المذكورة: اللجنة الطقسية بالمجمع المقدس، ٢٠١٢.</p>
+      <p><a href="https://bubastis.deltamultisys.com/Synaxarium/Edition/4" target="_blank" rel="noopener">فتح صفحة المصدر</a></p>
+    </div></div></section>`;
+}
+const SRC_NOTE = `<div class="srcnote"><p>المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي. النسبة هنا كما وردت في المصدر، ولم يصل إلينا من جهة كنسية ما يؤكدها.</p><p><a href="https://bubastis.deltamultisys.com/Synaxarium/Edition/4" target="_blank" rel="noopener">فتح صفحة المصدر</a></p></div>`;
+async function fillSyn(card) {
+  const box = $('.txt', card);
+  if (box.dataset.done) return;
+  const j = await loadSyn();
+  if (!j) { box.innerHTML = '<p class="intro">تعذّر تحميل السنكسار الآن.</p>'; return; }
+  const d = j.days[card.dataset.cm + '-' + card.dataset.cd];
+  if (!d) { box.innerHTML = '<p class="intro">لا يوجد مدخل لهذا اليوم في السنكسار.</p>'; box.dataset.done = 1; return; }
+  let h = `<p class="intro">${esc(d.t)}</p>`;
+  d.c.forEach((cm, i) => {                      // العنوان ثم فقراته بترتيبها كما نُشرت
+    if (!(i === 0 && cm[0] === d.t)) {          // لا نكرر عنوان اليوم نفسه
+      if (i > 0) h += '<hr class="synsep">';    // فاصل واضح بين تذكار وتذكار (طلب أبونا ١٤ ديسمبر)
+      h += `<h3 class="synh">${esc(cm[0])}</h3>`;
+    }
+    for (const t of cm[1]) h += `<p class="synp">${esc(t)}</p>`;
+  });
+  box.innerHTML = h; box.dataset.done = 1;
+}
+const rdCount = n => (n === 1 ? 'قراءة واحدة' : n === 2 ? 'قراءتان' : n <= 10 ? n + ' قراءات' : n + ' قراءة');
+const PSALM = 19;                            // book index of the Psalms: a reading from it is the psalm, not the gospel
+const ORD_M = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'];      // مذكّر: المزمور الأول، الإنجيل الأول
+const ORD_F = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة'];   // مؤنّث: النبوات الأولى
+const FEM = ['النبوة'];
+function rdLabel(sub, rd) {                  // the shared slot name «المزمور والإنجيل» covers two readings: name each by what it is
+  const nm = str(sub[0]);
+  if (!nm && rd[2].every(p => p[0] !== PSALM)) return 'النبوة';   // the Lenten prophecy readings carry no name in the source
+  if (nm.includes('المزمور') && nm.includes('الإنجيل')) {
+    if (rd[2].every(p => p[0] === PSALM)) return 'المزمور';
+    if (!rd[2].some(p => p[0] === PSALM)) return 'الإنجيل';
+  }
+  return nm;
+}
+
+/* ===== عظات التأمل: مربع تفاعلي تحت القراءات، يفتح عشرين عظة، وكل عظة تفتح سبعة عناصر ===== */
+const SERM_DAY = '2026-12-04';
+/* lite mode: absent = unchanged behaviour */
+const LITE = (typeof window !== 'undefined' && window.LITE) || null;
+/* أيقونة الستارة: التطبيق المستقل بياخد أيقونته، وأي صفحة تانية (زي يومية) بتحدد أيقونتها في window.LITE.icon */
+const ICON = (LITE && LITE.icon) || '/katamares/icons/icon-192.png';
+const DB = (LITE && LITE.base) || '';
+const SLIM = (LITE && LITE.maxSermons) || 0;
+const daySerm = g => (SM && SM.days && SM.days[iso(g)]) || null;
+/* العظات بقت ملف لكل يوم: بدل ما ينزل ٤ ميجا (١٧ ميجا JSON) عشان يوم واحد،
+   التطبيق بيطلب يوم الشاشة بس (~١١ كيلو مضغوط) والـSW بيكاشه تلقائيًا. */
+const smP = new Map();            // طلبات جارية
+const smFail = new Set();         // أيام فشل طلبها (غالبًا أوفلاين)
+const smFromKey = k => ({ y: +k.slice(0, 4), m: +k.slice(5, 7), d: +k.slice(8, 10) });
+const smShift = (g, n) => { const t = new Date(g.y, g.m - 1, g.d + n); return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() }; };
+const smPending = g => !!(g && smP.has(iso(g)));
+const smNoDay = new Set();        // أيام مش موجودة في المصدر (مفيش عظات عليها)
+/* أرشيف السنة المطابقة: نفس اليوم القبطي (الشهر واليوم) في أقرب سنة قبطية من نفس النوع
+   (الزوجية تاخد من الزوجية والفردية من الفردية)، في الاتجاهين، بخطوات سنتين. */
+const smArchChain = k => {
+  const y = +String(k).slice(0, 4), m = +String(k).slice(5, 7), d = +String(k).slice(8, 10);
+  const c = C.gregorianToCoptic(y, m, d);
+  if (!c) return [];
+  const out = [];
+  for (let step = 1; step <= 12; step++) {
+    for (const dir of [1, -1]) {
+      const cy = c.y + 2 * step * dir;
+      const g = C.copticToGregorian(cy, c.m, c.d);      // ٦ النسيء مش موجود في غير السنة الكبيسة → null
+      if (!g) continue;
+      out.push({ key: g.y + '-' + String(g.m).padStart(2, '0') + '-' + String(g.d).padStart(2, '0'), cy: cy });
+    }
+  }
+  return out;
+};
+const smStripArch = o => { if (!o || !o.__arch) return o; const c = Object.assign({}, o); delete c.__arch; return c; };
+let smIdx = null;                 // فهرس التواريخ → مراجعة اليوم (null = الفهرس مش بيبعت مراجعات)
+function smIndex() {
+  if (smIdx) return Promise.resolve(smIdx);
+  return fetch(DB + 'data/sermons/index.json').then(r => (r && r.ok ? r.json() : null))
+    .then(j => {
+      const m = new Map();
+      ((j && j.days) || []).forEach(d => { if (d && d[0]) m.set(String(d[0]), d.length > 2 ? String(d[2]) : null); });
+      smIdx = m; return smIdx;
+    })
+    .catch(() => null);           /* فشل شبكة: ما نخزّنش فهرس فاضي عشان نحاول تاني */
+}
+/* مخزن الأيام في IndexedDB: أوفلاين مضمون حتى قبل ما الـSW يسيطر على الصفحة */
+function smDB() {
+  return new Promise((res, rej) => {
+    let r;
+    try { r = indexedDB.open('kat-sermons', 1); } catch (e) { return rej(e); }
+    r.onupgradeneeded = () => { try { r.result.createObjectStore('days'); } catch (e) { } };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function smIdbGet(k) {
+  try {
+    const db = await smDB();
+    return await new Promise(res => {
+      const q = db.transaction('days').objectStore('days').get(k);
+      q.onsuccess = () => res(q.result || null);
+      q.onerror = () => res(null);
+    });
+  } catch (e) { return null; }
+}
+async function smIdbPut(k, v) {
+  try {
+    const db = await smDB();
+    await new Promise(res => {
+      const q = db.transaction('days', 'readwrite').objectStore('days').put(v, k);
+      q.onsuccess = () => res(1); q.onerror = () => res(0);
+    });
+  } catch (e) { }
+}
+/* المخزن بقى فيه مراجعة لكل يوم: {__rev, data}. اليوم المحفوظ قبل التحديث ده
+   لسه بيتقرا عادي (بنعتبره من غير مراجعة، فيتعمل له فحص حداثة أول مرة). */
+const smData = r => (r && typeof r === 'object' && r.__rev !== undefined) ? r.data : r;
+const smRev = r => (r && typeof r === 'object' && r.__rev !== undefined) ? r.__rev : undefined;
+async function smFetchDay(k) {
+  try {
+    const r = await Promise.race([
+      fetch(DB + 'data/sermons/' + k + '.json', { cache: 'no-store' }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000))
+    ]);
+    if (!r || !r.ok) return null;
+    return await r.json();
+  } catch (e) { return null; }
+}
+async function smSaveDay(k, rev, j, keep) {
+  await smIdbPut(k, { __rev: (rev === undefined ? null : rev), data: j });
+  if (keep) { SM.days = SM.days || {}; SM.days[k] = j; }
+  smFail.delete(k);
+}
+/* لو اليوم اللي على الشاشة هو اللي اتحدّث، نعيد رسمه ونرجّع العظة المفتوحة زي ما هي */
+function smRepaintDay(k) {
+  if (!cur || iso(cur) !== k) return;
+  const panel = document.querySelector('.sermbox.open .sermpanel');
+  const idx = panel && panel.dataset.i;
+  softRepaint();
+  if (idx !== undefined && idx !== null && idx !== '') {
+    const c = document.querySelector('.sermcard[data-i="' + idx + '"]');
+    if (c) c.click();
+  }
+}
+async function smRevalidate(k, want, saved, keep) {
+  const j = await smFetchDay(k);
+  if (j === null) return;
+  const data = smData(saved), have = smRev(saved);
+  if (want !== null && want !== undefined && have !== undefined && String(have) === String(want)) return;
+  if ((want === null || want === undefined) && data && JSON.stringify(smStripArch(data)) === JSON.stringify(smStripArch(j))) return;
+  await smSaveDay(k, (want === undefined ? null : want), j, keep);
+  if (keep) smRepaintDay(k);
+}
+const smChecked = new Set();      // أيام اتفحصت في الجلسة دي
+async function smLoad(g, keep) {
+  if (!g) return null;
+  const k = iso(g);
+  if (keep === undefined) keep = true;
+  if (SM.days && SM.days[k]) return SM.days[k];
+  if (smP.has(k)) return smP.get(k);
+  const p = (async () => {
+    const idx = await smIndex();
+    /* مفيش ملف عظة لليوم ده: بندوّر على نفس اليوم والشهر في أرشيف السنة المطابقة (قبلها بسنتين) */
+    let arch = null;
+    if (idx && idx.size && !idx.has(k)) {
+      for (const cand of smArchChain(k)) { if (idx.has(cand.key)) { arch = cand; break; } }
+      if (!arch) { smNoDay.add(k); return null; }
+    }
+    const want = idx && idx.has(k) ? idx.get(k) : null;   // null = الفهرس مش بيبعت مراجعة
+    const saved = await smIdbGet(k);
+    const data = smData(saved);
+    /* سجل بصيغة قديمة (sel.v = 1، بلاطة واحدة في الصف): بنتجاهله ونقرأ من الشبكة.
+       اللي فتح اليوم قبل التحويل كان بيفضل شايف الشكل القديم حتى بعد مسح الكاش،
+       لأن العظة محفوظة في IndexedDB اسمه kat-sermons. */
+    const legacy = !!(data && data.sel && !(Array.isArray(data.sel.sermons) && data.sel.sermons.length));
+    if (data && !legacy) {
+      if (keep) { SM.days = SM.days || {}; SM.days[k] = data; }
+      /* أوفلاين: بنرجّع المحفوظ على طول، ومفيش أي محاولة شبكة — نفس السلوك القديم */
+      const known = want && smRev(saved) !== undefined && String(smRev(saved)) === String(want);
+      if (navigator.onLine !== false && !known && !smChecked.has(k)) {
+        smChecked.add(k);
+        await Promise.race([smRevalidate(k, want, saved, keep), new Promise(res => setTimeout(res, 900))]);
+        if (keep && SM.days && SM.days[k]) return SM.days[k];
+      }
+      return data;
+    }
+    let j = await smFetchDay(k);
+    if (j === null && arch) { const ja = await smFetchDay(arch.key); if (ja) j = Object.assign({}, ja, { __arch: arch.key, __arcy: arch.cy }); }
+    if (j === null) {
+      /* مفيش شبكة: بنرجع المحفوظ القديم بدل ما نعرض «مفيش عظات» */
+      if (data) { if (keep) { SM.days = SM.days || {}; SM.days[k] = data; } return data; }
+      smFail.add(k); return null;
+    }
+    if (keep) { SM.days = SM.days || {}; SM.days[k] = j; }
+    smSaveDay(k, want, j, keep);
+    return j;
+  })();
+  smP.set(k, p);
+  p.then(() => smP.delete(k), () => smP.delete(k));
+  return p;
+}
+function smPre(g) {
+  if (!g || navigator.onLine === false) return;
+  [smShift(g, -1), smShift(g, 1)].forEach(x => { if (!smNoDay.has(iso(x))) smLoad(x); });
+}
+function softRepaint() {
+  if (!cur || !D) return;
+  if (document.querySelector('.sermbox.open')) return;      // ما نعيدش الرسم وعظة مفتوحة
+  const y = window.scrollY || 0;
+  render();
+  requestAnimationFrame(() => { window.scrollTo(0, y); });
+}
+function applySermParam() {
+  const sq = new URLSearchParams(location.search).get('serm');
+  if (sq === null) return;
+  const b = $('.sermbtn:not(.reflbtn)');
+  const bx = b && b.nextElementSibling;                 /* الرابط المباشر يفتح الصندوق نفسه، مش يعتمد على onclick */
+  if (b && bx && b.getAttribute('aria-expanded') !== 'true') { b.setAttribute('aria-expanded', 'true'); bx.classList.add('open'); }
+  const card = document.querySelector('.sermcard[data-i="' + (parseInt(sq, 10) || 0) + '"], .selcard[data-i="' + (parseInt(sq, 10) || 0) + '"]');
+  if (card) card.click();
+}
+
+/* تحميل كل العظات للأوفلاين: أوتوماتيك على شبكة سريعة بعد ما التطبيق يفتح، أو بالزرار
+   من «ضبط الكتابة». يوم ورا يوم، ٢ في نفس الوقت، وبيكمّل من حيث وقف. */
+const SM_DL = 'kat-sermons-dl.v1';
+function smDlState() { try { return JSON.parse(st.get(SM_DL, '')) || { i: 0, total: 0 }; } catch (_) { return { i: 0, total: 0 }; } }
+function smDlSave(v) { st.set(SM_DL, JSON.stringify(v)); syncDl(); }
+function syncDl() {
+  const el = document.getElementById('dlSerm');
+  if (!el) return;
+  const v = smDlState();
+  el.textContent = (v.total && v.i >= v.total) ? 'كل العظات متاحة أوفلاين ✓'
+    : v.total ? 'نزّل كل العظات (' + v.i + ' / ' + v.total + ')'
+      : 'نزّل كل العظات للأوفلاين';
+}
+function smDates() {
+  return fetch(DB + 'data/sermons/index.json').then(r => (r && r.ok ? r.json() : null))
+    .then(j => (j && j.days ? j.days.map(d => d[0]) : [])).catch(() => []);
+}
+async function smDlCount() {
+  const days = await smDates();
+  let have = 0;
+  for (const k of days) { if ((SM.days && SM.days[k]) || await smIdbGet(k)) have++; }
+  return { have, total: days.length };
+}
+let dlRun = false;
+async function smDownloadAll() {
+  if (dlRun) return;
+  dlRun = true;
+  try {
+    const all = await smDates();
+    if (!all.length) return;
+    const v = smDlState();
+    v.total = all.length;
+    if (!v.i || v.i > all.length) v.i = 0;
+    smDlSave(v);
+    const queue = all.slice(v.i), start = v.i;
+    let idx = 0, done = 0;
+    const worker = async () => {
+      while (idx < queue.length) {
+        const k = queue[idx++];
+        await smLoad(smFromKey(k), false);   // التنزيل الخلفي يكتب في المخزن بس، من غير ما يحمّل ٣٦٥ يوم في الميموري
+        done++; v.i = start + done; smDlSave(v);
+      }
+    };
+    await Promise.all([worker(), worker()]);
+  } finally { dlRun = false; }
+}
+function katAutoSerm() {
+  const cn = navigator.connection || {};
+  const v = smDlState();
+  if (v.total && v.i >= v.total) return;            // خلص قبل كده
+  if (cn.saveData || st.get('kat-serm-auto', '1') === '0') return;
+  /* المتصفح مش بيقول wifi ولا لأ؛ بنقرّب: شبكة سريعة (4g وdownlink عالي) = غالبًا wifi */
+  if (!(/^4g$/.test(cn.effectiveType || '') && (+cn.downlink || 0) >= 10)) return;
+  setTimeout(() => smDownloadAll(), 4000);
+}
+function sermSource(s, className) {
+  const src = s.src;
+  return typeof src === 'string' && src.trim() ? `<span class="${className}">${esc(src)}</span>` : '';
+}
+/* ===== العظات المختارة: سبع عظات لقراءات اليوم، واحدة لكل قراءة (١٣ ديسمبر، طلب أبونا) =====
+   sel.items[]: slot القراءة · k المسمى الكنسي · v الآية · x الشرح · gl خدمة هدف اليوم
+   و q + fa لقول آبائي حرفي من الكوربس، و from سجل: من أنهي عظة اتاخد العنصر وليه. */
+const sermOpenParam = () => { try { return new URLSearchParams(location.search).has('serm'); } catch (e) { return false; } };
+/* الشكل الجديد (sel.v = 2): ٧ كروت، كل كارت عنوان عظة، وبيفتح فكرتها + عناصرها السبعة.
+   الحقول: sel.sermons[].t العنوان · .m الفكرة · .items[] = slot/ref/v/gl/x (+q/fa اختياريين).
+   الشهور القديمة (sel.v = 1) لسه بترندر من sel.items — تفريع، مفيش ترحيل. */
+function selHtml2(d) {
+  const op = sermOpenParam();
+  const sers = (d.sel && d.sel.sermons) || [];
+  const cards = sers.map((s, i) =>
+    `<button class="selcard" data-i="${i}"><span class="sn">${i + 1}</span><span class="st">${esc(s.t || '')}</span></button>`
+  ).join('');
+  return `<button class="sermbtn" aria-expanded="${op ? 'true' : 'false'}"><span class="sh">عظات</span><span class="chev">▾</span></button>
+    <div class="sermbox${op ? ' open' : ''}"><p class="sermline">${AR(sers.length)} عظات مختارة من قراءات اليوم</p>
+    <div class="selgrid">${cards}</div><div class="sermpanel" hidden></div></div>`;
+}
+function fillSelSerm(panel, s) {
+  const its = (s && s.items) || [];
+  const body = its.map((it, i) => {
+    /* سطر السند: يظهر بس لو type مش none وفيه أب + اقتباس + مصدر — مفيش سطر فاضي ولا «غير متوفر» */
+    const sp0 = (it.support && typeof it.support === 'object') ? it.support : {};
+    const fa = String(sp0.father || it.fa || '').trim(), qq = String(sp0.quote || it.q || '').trim();
+    const src = String(sp0.source || it.src || it.work || '').trim();
+    const hasSup = (sp0.type ? sp0.type !== 'none' : true) && fa && qq && src;
+    /* قرار أبونا ١٦ ديسمبر: السند ما يظهرش. التحقق من وجوده فاضل زي ما هو (hasSup)،
+       والعرض بقى الاسم + الاقتباس بس — بلا عمل ولا موضع ولا لينك، والاسم مرة واحدة. */
+    const sup = hasSup ? `<p class="ssup"><span class="ssupfa">${esc(fa)}</span> · «${esc(qq)}»</p>` : '';
+    const gl = it.gl ? `<p class="sgl">${esc(it.gl)}</p>` : '';
+    const ttl = String(it.title || it.slot || '').trim();
+    const verse = String(it.v || '').trim();          /* عظة السنكسار من غير آية: مفيش مربع فاضي */
+    return `<article class="sel">
+      <div class="selhead"><span class="selnum" aria-hidden="true">${i + 1}</span><p class="selk">${esc(ttl)}</p><p class="selmeta">${it.ref ? `<span class="sref">${refHtmlOf(it.ref)}</span>` : ''}</p></div>
+      ${gl}${verse ? `<p class="sv">${esc(verse)}</p>` : ''}
+      <p class="sx">${esc(it.x || '')}</p>${sup}</article>`;
+  }).join('');
+  panel.innerHTML = `<div class="sermhead"><button class="sermclose" aria-label="إغلاق">✕</button></div>
+    <h3 class="sermt">${esc((s && s.t) || '')}</h3><p class="sermm">${esc((s && s.m) || '')}</p><div class="sels">${body}</div>`;
+  panel.hidden = false;
+  const cl = $('.sermclose', panel);
+  if (cl) cl.onclick = () => { panel.hidden = true; panel.innerHTML = ''; };
+  panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function selHtml(d) {
+  if (d.sel && d.sel.sermons && d.sel.sermons.length) return selHtml2(d);
+  const op = sermOpenParam();
+  const its = d.sel.items || [];
+  const body = its.map(it => {
+    const q = it.q ? `<div class="sq"><p class="sqt">«${esc(it.q)}»</p><p class="sfa">${esc(it.fa || '')}</p></div>` : '';
+    const gl = it.gl ? `<p class="sgl">${esc(it.gl)}</p>` : '';
+    return `<article class="sel">
+      <div class="selhead"><p class="selk">${esc(it.k)}</p><p class="selmeta"><span class="sslot">${esc(it.slot)}</span>${it.ref ? `<span class="sref">${refHtmlOf(it.ref)}</span>` : ''}</p></div>
+      ${gl}<p class="sv">${esc(it.v)}</p>
+      <p class="sx">${esc(it.x)}</p>${q}</article>`;
+  }).join('');
+  return `<button class="sermbtn" aria-expanded="${op ? 'true' : 'false'}"><span class="sh">عظات</span><span class="chev">▾</span></button>
+    <div class="sermbox${op ? ' open' : ''}"><p class="sermline">سبع عظات مختارة من قراءات اليوم</p><div class="sels">${body}</div></div>`;
+}
+function sermBlock(g) {
+  const d0 = daySerm(g);
+  const d = d0 ? Object.assign({}, d0, { sermons: SLIM && d0.sermons ? d0.sermons.slice(0, SLIM) : d0.sermons }) : null;
+  const archFrom = d0 && d0.__arch ? String(d0.__arch) : '';
+  const archNote = archFrom
+    ? `<p class="sermnote">مفيش عظات مكتوبة لليوم ده، ودي عظات نفس اليوم القبطي من أرشيف سنة ${AR(d0.__arcy || '')} ق. <a class="serma" href="?d=${archFrom}&serm=0">العظة الأصلية</a></p>`
+    : '';
+  if (d && d.sel && ((d.sel.sermons && d.sel.sermons.length) || (d.sel.items && d.sel.items.length))) return archNote + selHtml(d);
+  const n = d && d.sermons ? d.sermons.length : 0;
+  const line = d
+    ? (n === 1 ? 'عظة واحدة لقراءات اليوم' : n + ' عظة لقراءات اليوم، كل عظة تفتح عناصرها')
+    : 'لم تُكتب عظات هذا اليوم بعد';
+  const op = sermOpenParam();
+  let h = `<button class="sermbtn" aria-expanded="${op ? 'true' : 'false'}"><span class="sh">عظات</span><span class="chev">▾</span></button>
+    <div class="sermbox${op ? ' open' : ''}">`;
+  if (!d) {
+    if (smPending(g)) {
+      h += `<p class="sermnone">بيحمّل عظات هذا اليوم…</p>`;
+    } else if (smNoDay.has(iso(g))) {
+      h += `<p class="sermnone">لم تُكتب عظات هذا اليوم بعد، ولا توجد عظة مطابقة في أرشيف السنوات التي من نفس نوع سنتها.</p>`;
+    } else if (smFail.has(iso(g))) {
+      h += `<p class="sermnone">عظات هذا اليوم مش متاحة أوفلاين. اتصل بالإنترنت مرة واحدة وهتنزل وتفضل محفوظة.</p>`;
+    } else if (g.y <= 2027) {   // زر المقترح التجريبي بيودّي لـ٤ ديسمبر ٢٠٢٦: مالوش معنى برّه سنين العظات
+      h += `<p class="sermnone">العظات تُكتب يومًا بيوم على قراءات اليوم نفسه. المقترح التجريبي جاهز لقراءات الجمعة ${AR(4)} ديسمبر.</p>
+      <button class="sermgo" data-d="${SERM_DAY}">عرض مقترح عظات الجمعة</button>`;
+    } else {
+      h += `<p class="sermnone">لم تُكتب عظات هذا اليوم بعد.</p>`;
+    }
+  } else {
+    h += `<div class="sermgrid">` + d.sermons.map((s, i) =>
+      `<button class="sermcard${s.items ? ' full' : ''}" data-i="${i}"><span class="sn">${i + 1}</span><span class="st">${esc(s.t)}</span>${sermSource(s, 'ss')}</button>`
+    ).join('') + `</div><div class="sermpanel" hidden></div>`;
+    if (d.note) h += `<p class="sermnote">${esc(d.note)}</p>`;
+  }
+  return h + `</div>`;
+}
+function fillSerm(panel, s) {
+  let h = `<div class="sermhead">${sermSource(s, 'ssrc')}<button class="sermclose" aria-label="إغلاق">✕</button></div>
+    <h3 class="sermt">${esc(s.t)}</h3><p class="sermm">${esc(s.m)}</p>`;
+  if (s.items && s.items.length) {
+    h += `<div class="sermitems">` + s.items.map((it, i) =>
+      `<div class="sermitem"><span class="si">${i + 1}</span><div><p class="sish">${esc(it.s)}</p><p class="six">${esc(it.x)}</p></div></div>`
+    ).join('') + `</div>`;
+  } else {
+    h += `<p class="sermnone">عناصر هذه العظة قيد الإعداد، والمقترح التجريبي فيه ثلاث عظات كاملة ليعرف أبونا الشكل.</p>`;
+  }
+  panel.innerHTML = h;
+  panel.hidden = false;
+  $('.sermclose', panel).onclick = () => { panel.hidden = true; panel.innerHTML = ''; };
+  panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+/* بنفتكر آخر كارت عظة اتفتح عشان لما اليوم يتحدّث نرجّع نفس العظة معروضة */
+document.addEventListener('click', function (e) {
+  const c = e.target && e.target.closest ? e.target.closest('.sermcard, .selcard') : null;
+  if (!c) return;
+  const box = c.closest('.sermbox'), panel = box && box.querySelector('.sermpanel');
+  if (panel) panel.dataset.i = c.dataset.i;
+}, true);
+function bindSerm() {
+  document.querySelectorAll('.sermbtn').forEach(btn => {
+    const box = btn.nextElementSibling;
+    btn.onclick = () => { const o = btn.getAttribute('aria-expanded') !== 'true'; btn.setAttribute('aria-expanded', o); box.classList.toggle('open', o); };
+  });
+  const d = daySerm(cur), panel = $('.sermpanel');
+  if (d && panel) {
+    document.querySelectorAll('.sermcard').forEach(c => c.onclick = () => fillSerm(panel, d.sermons[+c.dataset.i]));
+    document.querySelectorAll('.selcard').forEach(c => c.onclick = () => fillSelSerm(panel, d.sel.sermons[+c.dataset.i]));
+  }
+  const go = $('.sermgo');
+  if (go) go.onclick = () => { const p = go.dataset.d.split('-').map(Number); setFromG({ y: p[0], m: p[1], d: p[2] }); };
+  const g0 = cur;
+  if (g0 && !daySerm(g0) && !smPending(g0) && !smNoDay.has(iso(g0)) && !smFail.has(iso(g0))) {
+    smLoad(g0).then(j => { smPaintSerm(g0); if (j) { applySermParam(); smPre(g0); } });
+  }
+}
+/* تحديث صندوق العظات في مكانه بعد ما اليوم يوصل (أو يفشل) — من غير إعادة رسم الصفحة */
+function smPaintSerm(g) {
+  if (!cur || iso(cur) !== iso(g)) return;
+  const b = $('.sermbtn:not(.reflbtn)');
+  if (!b || !b.nextElementSibling) return;
+  const oldBox = b.nextElementSibling;
+  const wasOpen = b.getAttribute('aria-expanded') === 'true';
+  const tmp = document.createElement('div');
+  tmp.innerHTML = sermBlock(g);
+  const frag = document.createDocumentFragment();
+  while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+  if (!frag.firstElementChild) return;
+  b.replaceWith(frag);
+  oldBox.remove();
+  const nb = $('.sermbtn:not(.reflbtn)');
+  const nbox = nb && nb.nextElementSibling;
+  if (!nb || !nbox) return;
+  nb.onclick = () => { const o = nb.getAttribute('aria-expanded') !== 'true'; nb.setAttribute('aria-expanded', o); if (nbox) nbox.classList.toggle('open', o); };
+  if (wasOpen) { nb.setAttribute('aria-expanded', 'true'); if (nbox) nbox.classList.add('open'); }
+  const d = daySerm(g);
+  if (d && nbox) {
+    const panel = nbox.querySelector('.sermpanel');
+    nbox.querySelectorAll('.sermcard').forEach(c => c.onclick = () => fillSerm(panel, d.sermons[+c.dataset.i]));
+    nbox.querySelectorAll('.selcard').forEach(c => c.onclick = () => fillSelSerm(panel, d.sel.sermons[+c.dataset.i]));
+  }
+  const go = nbox && nbox.querySelector('.sermgo');
+  if (go) go.onclick = () => { const p2 = go.dataset.d.split('-').map(Number); setFromG({ y: p2[0], m: p2[1], d: p2[2] }); };
+  applySermParam();   /* الرابط المباشر ?serm=N يتطبّق بعد ما اليوم يوصل وزراير الكروت تتظبط */
+}
+addEventListener('online', () => { smFail.clear(); softRepaint(); });
+
+
+/* ===== تأمل: باب منفصل يجمع نقاط التأمل لقراءات اليوم، والقراءات نفسها للقراءة فقط ===== */
+function reflBlock(blk) {
+  let body = '', n = 0;
+  for (const sec of blk[2]) {
+    let rows = '';
+    for (const sub of sec[1]) for (const rd of sub[1]) {
+      const t = medOf(rd); if (!t) continue;
+      n++;
+      rows += `<div class="refl"><div class="rh"><b>${esc(rdLabel(sub, rd) || 'قراءة')}</b><span>${rd[2].map(passageHtml).join('، ')}</span></div>${t.map(x => `<p>${esc(x)}</p>`).join('')}</div>`;
+    }
+    if (rows) { const nm = secName0(sec); body += `<h4 class="rsec">${esc(nm === 'قداس' ? 'القداس' : nm)}</h4>${rows}`; }
+  }
+  if (!n) return '';
+  return `<button class="sermbtn reflbtn" aria-expanded="false"><span class="sh">تأمل</span><span class="chev">▾</span></button>
+    <div class="sermbox reflbox">${body}</div>`;
+}
+
+function medBlock(blk) {                     // شريط تفاعلي: يفتح قائمة قراءات اليوم وما وصلها من نقاط
+  const rows = [];
+  for (const sec of blk[2]) for (const sub of sec[1]) for (const rd of sub[1]) {
+    rows.push({ lab: rdLabel(sub, rd) || 'قراءة', ref: rd[2].map(passageLabel).join('، '), ok: !!medOf(rd) });
+  }
+  const have = rows.filter(r => r.ok).length;
+  const line = have === rows.length
+    ? 'أُضيفت نقاط التأمل لجميع قراءات اليوم.'
+    : have
+      ? `أُضيفت نقاط التأمل لـ ${have} من ${rows.length} قراءات اليوم، والباقي سيُضاف قريبًا.`
+      : 'ستُضاف نقاط التأمل لهذا اليوم قريبًا.';
+  return `<button class="xbtn medbtn" aria-expanded="false"><b>نقاط للتأمل</b><span class="chev">▾</span></button>
+    <div class="medbox">${rows.map(r => `<p class="${r.ok ? 'yes' : 'no'}"><span class="dot">${r.ok ? '✦' : '○'}</span>${esc(r.lab)} · ${esc(r.ref)}</p>`).join('')}</div>`;
+}
+
+function indexPill() {                      // رجوع للفهرس في آخر اليوم
+  return `<a class="kindex" href="${INDEX}"><span aria-hidden="true">→</span><span>رجوع للفهرس</span></a>`;
+}
+
+function footBlock() {                      // شريط تفاعلي: يفتح مصادر التطبيق وقاعدة التقويم
+  return `<button class="xbtn footbtn" aria-expanded="false"><span class="fl">عن التطبيق ومصادره</span><span class="chev">▾</span></button>
+  <div class="footbox">
+    <p>القراءات من قاعدة بيانات katameros-api مفتوحة المصدر (رخصة MIT)، والنص من ترجمة فاندايك.</p>
+    <p>التقويم القبطي: السنة الكبيسة عندما تساوي (السنة ÷ ٤) باقيًا ٣، ويكون النسيء ٦ أيام بدل ٥.</p>
+  </div>`;
+}
+
+const secName0 = sec => str(sec[0]) || 'القراءات';
+function tileSpans(n) {                      // صفوف من ثلاثة مربعات (أو اثنين)، والباقي يتقاسم الصف الأخير
+  const out = [], per = n === 4 ? 2 : 3;
+  for (let i = 0; i < n; i += per) { const k = Math.min(per, n - i); for (let j = 0; j < k; j++) out.push(6 / k); }
+  return out;
+}
+let synHosted = false;
+/* مرجع القراءة (RULE.md): اسم السفر عربي، والأرقام عربي-هندي، ومسافة حوالين النقطتين،
+   وترتيب RTL طبيعي زي المطبوع — ممنوع bdi أو أي override، والآيات بترتيب المصدر كما هو */
+const ARD = d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)];
+const EN2AR = t => String(t).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+const A2EN = t => String(t).replace(/[٠-٩]/g, ARD);
+const REF_BOOKS = ['مزامير','متى','مرقس','لوقا','يوحنا','أعمال','اعمال','رومية','كورنثوس','غلاطية','افسس','فيلبي','كولوسي','تسالونيكي','تيموثاوس','تيطس','فليمون','عبرانيين','يعقوب','بطرس','يهوذا','رؤيا'];
+function refHtml(t) {
+  const s0 = String(t || '').replace(/اعمال/g, 'أعمال').replace(/\s+/g, ' ').trim();
+  /* فصل المرجعين المتلاصقين: «مزامير ٨٣: ٧مزامير ٦٥: ٢» */
+  const splitParts = (str) => {
+    const out = []; let rest = str;
+    for (let i = 1; i < rest.length; i++) {
+      if (/[٠-٩0-9]/.test(rest[i - 1])) {
+        const tail = rest.slice(i);
+        if (REF_BOOKS.some(b => tail.startsWith(b))) { out.push(rest.slice(0, i)); rest = tail; i = 0; }
+      }
+    }
+    out.push(rest);
+    return out;
+  };
+  /* الفاصل «·» بين مرجعين: كل جزء يتعرض لوحده، والفاصل يظهر في العرض */
+  const parts = s0.split('·').map(x => x.trim()).filter(Boolean).flatMap(splitParts);
+  const one = (p) => {
+    const m = p.match(/^(.*?)([\d٠-٩][\d٠-٩\s:،,؛;\-]*)$/);          // اسم السفر ثم ذيل الأرقام
+    if (!m) return esc(p);
+    let book = m[1].trim().replace(/^([0-9]+)\s*/, (x, d) => EN2AR(d) + ' ');  // «1 كورنثوس» ← «١ كورنثوس»
+    let num = m[2].trim()
+      .replace(/\s*[:\uFF1A]\s*/g, ': ')                            // مسافة حوالين النقطتين (RULE.md §٢)
+      .replace(/\s*([-–])\s*/g, '$1')
+      .replace(/\s*[,،]\s*/g, '، ')
+      .replace(/\s*[؛;]\s*/g, '؛ ')
+      .replace(/([\d٠-٩]+)-\1(?![\d٠-٩])/g, '$1');                    // «٤٠-٤٠» ← «٤٠»
+    num = EN2AR(num);                                                    // أي رقم لاتيني فاضل في الشاهد يبقى عربي
+    const mm = num.match(/^([\d٠-٩]+): ([\d٠-٩]+(?:، [\d٠-٩]+)*)$/);
+    if (mm) {                                                            // آيات متعددة: بترتيب المصدر كما هو
+      const nums = mm[2].split('، ').map(x => parseInt(A2EN(x), 10)).filter(n => !isNaN(n));
+      if (nums.length > 1) num = mm[1] + ': ' + nums.map(EN2AR).join('،\u00A0');
+    }
+    /* أرقام عربي-هندي في سياق RTL بتترتب لوحدها زي المطبوع: الإصحاح يمين والعدد شمال */
+    return (book ? esc(book) + ' ' : '') + vnumHtml(num);
+  };
+  return parts.map(one).join('<span class="rfsep"> · </span>');
+}
+const refHtmlOf = refHtml;   // اسم مستعار لكروت هدف اليوم
+function secHtml(blk, c) {
+  synHosted = false;
+  if (!blk[2].length) return '<div class="note">لا توجد قراءات مسجلة لهذا اليوم في المصدر.</div>';
+  let h = '', n = 0;
+  for (const sec of blk[2]) {
+    const items = [];
+    for (const sub of sec[1]) for (const rd of sub[1]) items.push({ sub, rd, label: rdLabel(sub, rd) });
+    const count = new Map();
+    items.forEach(it => { if (it.label) count.set(it.label, (count.get(it.label) || 0) + 1); });
+    const seen = new Map();
+    const secName = secName0(sec);
+    const hostSyn = secName0(sec) === 'قداس' && c;
+    if (hostSyn) { synHosted = true; items.splice(Math.max(items.length - 2, 0), 0, { syn: true }); }
+    const spans = tileSpans(items.length);
+    h += `<section class="sec reading"><button class="sech" aria-expanded="true" style="height:auto!important;min-height:50px!important;padding-top:8px!important;padding-bottom:8px!important;white-space:normal!important"><span class="sh" style="white-space:normal!important;line-height:1.25!important;font-size:calc(min(15px,3.6vw)*var(--z,1))!important;display:block!important;text-align:center!important">${esc(secName === 'قداس' ? 'القداس' : secName)}</span><span class="chev">▾</span></button><div class="secb"><div class="tiles">`;
+    let ti = 0;
+    for (const it of items) {
+      if (it.syn) {
+        h += `<div class="rd syn" style="grid-column:span ${spans[ti++]}" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">السنكسار</span><span class="refs"><span class="synsub">سير قديسي اليوم</span></span></button></div>`;
+        continue;
+      }
+      const id = n++, rd = it.rd;
+      let label = it.label;
+      if (label && count.get(label) > 1) {          // keep every tab name unique inside its section
+        const i = seen.get(label) || 0; seen.set(label, i + 1);
+        const ords = FEM.indexOf(label) > -1 ? ORD_F : ORD_M;
+        label = label + ' ' + (ords[i] || AR(i + 1));
+      }
+      h += `<div class="rd" style="grid-column:span ${spans[ti++]}" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(label)}</span><span class="refs">${rd[2].map(p => `<span>${refHtml(passageLabel(p))}</span>`).join('<span class="rfsep"> · </span>')}</span></button></div>`;
+    }
+    h += `</div><div class="rdpanel" hidden><div class="txt"></div></div>`;
+    h += '</div></section>';
+  }
+  return h;
+}
+
+function fill(card) {
+  const box = $('.txt', card);
+  if (box.dataset.done) return;
+  const rs = JSON.parse(card.dataset.r);
+  let h = '';
+  if (card.dataset.in) h += `<p class="intro">${esc(str(+card.dataset.in))}</p>`;
+  for (const p of rs) {
+    h += `<div class="ps">${passageHtml(p)}</div>`;
+    const bk = V && V[p[0]];
+    let last = null; const seen = new Set();
+    for (const [c, a, z] of parseRef(p[2])) {
+      const ch = bk && bk[c]; if (!ch) continue;
+      const maxV = Math.max(...Object.keys(ch).map(Number));
+      const zz = z >= 999 ? maxV : z;                                  // ٩٩٩ = آخر الإصحاح
+      const order = []; for (let v = a; v <= zz; v++) order.push(v);    // ترتيب المصدر كما هو، بلا ترتيب رقمي
+      for (const v of order) {
+        if (!ch[v] || seen.has(c + ':' + v)) continue;
+        seen.add(c + ':' + v);
+        if (last !== null && c !== last) h += `<div class="ps">الإصحاح ${AR(c)}</div>`;
+        last = c; h += `<p><sup>${AR(v)}</sup>${esc(ch[v])}</p>`;
+      }
+    }
+  }
+  if (card.dataset.co) h += `<p class="concl">${esc(str(+card.dataset.co))}</p>`;
+  if (!/<p><sup>/.test(h)) h += `<p class="nonote">النص غير متوفر حاليًا لهذه القراءة.</p>`;
+  box.innerHTML = h; box.dataset.done = 1;
+}
+
+async function loadVerses() {
+  if (V) return;
+  try { V = await (await fetch(DB + 'data/verses.json')).json(); } catch (_) { V = {}; }
+}
+
+function setFromG(g) { cur = g; st.set('kat-last', ''); render(); }
+
+function bind() {
+  $('#th').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; st.set('kat-theme', t); applyPrefs(); };
+  const zoom = k => { const z = Math.min(ZMAX, Math.max(ZMIN, +(+st.get('kat-z', String(ZBASE)) + k).toFixed(3))); st.set('kat-z', z); applyPrefs(); syncZval(); };
+  document.querySelectorAll('.ktools [data-z]').forEach(b => b.onclick = () => {
+    const k = b.dataset.z;
+    if (k === '0') { st.set('kat-z', String(ZBASE)); applyPrefs(); return syncZval(); }
+    zoom(+k > 0 ? ZSTEP : -ZSTEP);
+  });
+  const kmore = document.querySelector('.ktools [data-more]'); if (kmore) kmore.onclick = () => openAap();
+  const kth = document.querySelector('.ktools [data-th]'); if (kth) kth.onclick = () => { const t = $('#th'); if (t) t.click(); };
+  const lh = k => { const v = Math.min(2.2, Math.max(1.1, +(+st.get('kat-lh', '1.4') + k).toFixed(2))); st.set('kat-lh', v); applyPrefs(); };
+  document.querySelectorAll('.seg button').forEach(b => { b.onclick = () => { mode = b.dataset.m; render(); }; });
+  const shift = k => { const n = C.gToDay(cur.y, cur.m, cur.d) + k; const g = C.dayToG(n); setFromG({ y: g.y, m: g.m, d: g.d }); };
+  const bPrev = $('#prev'), bNext = $('#next');
+  if (bPrev) bPrev.onclick = () => shift(-1);
+  if (bNext) bNext.onclick = () => shift(1);
+  initWheels();
+  /* البكرات مخفية لحد ما موضعها يستقر: بكرة الشهور بتبدأ من «يناير» وبتنزلق لشهر اليوم،
+     وكانت ومضة الرسم دي بتبان فوق كارت التاريخ. */
+  const whs = document.querySelectorAll('#pk .wh');
+  whs.forEach(w => { w.style.visibility = 'hidden'; });
+  const reveal = () => whs.forEach(w => { w.style.visibility = ''; });
+  requestAnimationFrame(() => { realignWheels(); requestAnimationFrame(reveal); });
+  setTimeout(reveal, 350);
+  if (pkOpen) { requestAnimationFrame(realignWheels); setTimeout(realignWheels, 120); setTimeout(realignWheels, 320); }
+  const chg = $('#chg'), dayb = $('#daybtn'), pk = $('#pk');
+  if (pk && (chg || dayb)) {
+    const tg = () => {
+      pkOpen = !pkOpen;
+      pk.classList.toggle('closed', !pkOpen);
+      [chg, dayb].forEach(b => { if (b) b.setAttribute('aria-expanded', String(pkOpen)); });
+      if (chg) chg.textContent = pkOpen ? 'إخفاء التاريخ' : 'تغيير التاريخ';
+      if (pkOpen) {                      // البكرات كانت مخفية وقت التهيئة: نعيد ضبط موضعها على التاريخ المختار
+        pk.scrollIntoView({ block: 'nearest' });
+        requestAnimationFrame(realignWheels); setTimeout(realignWheels, 80); setTimeout(realignWheels, 300);
+      }
+    };
+    if (chg) chg.onclick = tg;
+    /* زر «اليوم»: يرجّع تاريخ النهارده (طلب أبونا ١٢ ديسمبر) — الإخفاء بقى على #chg */
+    if (dayb) dayb.onclick = () => { try { dayb.blur(); } catch (_) { } setFromG(today()); };
+  }
+  document.querySelectorAll('.sech').forEach(b => b.onclick = () => {
+    const sec = b.closest('.sec'), o = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', o); sec.classList.toggle('closed', !o);
+  });
+  /* كبسولتا «هدف اليوم» و«عظات»: بيفتحوا الأقسام اللي رؤوسها اتشالت، والمحتوى بيفضل بعرض الشاشة */
+  document.querySelectorAll('.pairbtn').forEach(b => b.onclick = () => {
+    const src = b.dataset.pair === 'goal' ? document.querySelector('#goalsec .sech') : document.querySelector('.sermbtn:not(.reflbtn)');
+    if (!src) return;
+    src.click();
+    b.setAttribute('aria-expanded', src.getAttribute('aria-expanded') === 'true' ? 'true' : 'false');
+  });
+  document.querySelectorAll('.xbtn').forEach(b => b.onclick = () => {
+    const o = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o);
+  });
+  document.querySelectorAll('.tiles .rd>button').forEach(b => b.onclick = async () => {
+    const tile = b.parentElement, secb = tile.closest('.secb'), panel = $('.rdpanel', secb);
+    const open = !tile.classList.contains('open');
+    secb.querySelectorAll('.rd.open').forEach(t => { t.classList.remove('open'); $('button', t).setAttribute('aria-expanded', 'false'); });
+    if (!open) { panel.hidden = true; return; }
+    const box = $('.txt', panel); delete box.dataset.done; box.innerHTML = '';
+    if (tile.classList.contains('syn')) {
+      Object.assign(panel.dataset, { cm: tile.dataset.cm, cd: tile.dataset.cd });
+      await fillSyn(panel);
+      box.insertAdjacentHTML('beforeend', SRC_NOTE);
+    } else {
+      await loadVerses();
+      Object.assign(panel.dataset, { r: tile.dataset.r, k: tile.dataset.k, in: tile.dataset.in, co: tile.dataset.co });
+      fill(panel);
+    }
+    panel.hidden = false; tile.classList.add('open'); b.setAttribute('aria-expanded', 'true');
+    panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  bindSerm();
+  applySermParam();   /* الرابط المباشر ?serm=N يتطبّق بعد كل رسم، مش مرة واحدة */
+  document.querySelectorAll('.secb>.rd.syn>button').forEach(b => b.onclick = async () => {
+    const card = b.parentElement, open = !card.classList.contains('open');
+    if (open) { await fillSyn(card); }
+    card.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
+  });
+}
+
+/* التأملات (٣٤٦ كيلو مضغوط) والعظات (٤ ميجا مضغوط) كانوا بينزلوا قبل أول رسم:
+   الصفحة كانت تقعد سكيليتون دقايق على نت ضعيف. بقوا ينزلوا بعد الرسم، وكل واحد يوصل
+   بنعيد الرسم في مكانه ونرجّع مكان التمرير زي ما كان. */
+let extrasStarted = false;
+function loadExtras() {
+  if (extrasStarted) return;
+  extrasStarted = true;
+  const cn = navigator.connection || {};
+  const slow = cn.saveData || /(^|-)2g$/.test(cn.effectiveType || '');
+  const repaint = () => {
+    if (!cur || !D) return;
+    const y = window.scrollY || 0;
+    render();
+    requestAnimationFrame(() => { window.scrollTo(0, y); });
+  };
+  const get = u => fetch(DB + u).then(r => r.json()).catch(() => null);
+  get('data/med.json').then(j => { if (j) { M = j; repaint(); } });
+  const g0 = cur || today();
+  smLoad(g0).then(j => { if (j) repaint(); else smPaintSerm(g0); }).then(() => { smPre(g0); katAutoSerm(); });
+}
+
+/* تسخين الأوفلاين: بيشتغل مع **كل فتح** للتطبيق (ومع كل رجوع للتطبيق من الخلفية)،
+   مش عند التثبيت بس — طلب أبونا ١٢ ديسمبر: «التحديثات تنزل بمجرد فتح التطبيق».
+   الفتح: فهرس العظات + القراءات + السنكسار + أيام النهاردة ±٢.
+   الرجوع من الخلفية: فهرس العظات بس (٧ كيلو) + أي يوم ناقص من النافذة،
+   فمفيش نت بيتصرف على الفاضي. كله في الخلفية وبدون أي زرار. */
+let warming = false, warmDayKey = '';
+function warmOffline(opts) {
+  const resume = !!(opts && opts.resume);
+  try {
+    if (navigator.onLine === false) return;
+    if (warming) return;
+    const base = today();
+    const key = base.y + '-' + String(base.m).padStart(2, '0') + '-' + String(base.d).padStart(2, '0');
+    const newDay = key !== warmDayKey;
+    const dayKeys = [];
+    for (let n = -2; n <= 2; n++) {
+      const t = new Date(base.y, base.m - 1, base.d + n);
+      dayKeys.push(t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'));
+    }
+    if (cur) { const ck = cur.y + '-' + String(cur.m).padStart(2, '0') + '-' + String(cur.d).padStart(2, '0'); if (dayKeys.indexOf(ck) < 0) dayKeys.push(ck); }
+    const go = async () => {
+      try {
+        /* واحد ورا التاني مش مع بعض، عشان ما نزحمش الشبكة */
+        if (!resume || newDay) {
+          for (const u of ['data/verses.json', 'data/synaxarium.json']) { try { await fetch(DB + u); } catch (_) { } }
+          /* سنكسار الشهور: ملفات /saints/ على جذر الموقع — بتتخزن في كاش التطبيق عشان تشتغل أوفلاين */
+          for (const f of Object.keys(SAINT_F).map(k => SAINT_F[k])) { try { await cachedJson('/saints/' + f); } catch (_) { } }
+        }
+        try { await fetch(DB + 'data/sermons/index.json'); } catch (_) { }
+        for (const k of dayKeys) {
+          const url = DB + 'data/sermons/' + k + '.json';
+          if (resume && !newDay) {                       /* رجوع سريع: الناقص بس */
+            try { if (await caches.match(url, { ignoreSearch: true })) continue; } catch (_) { }
+          }
+          try { await fetch(url); } catch (_) { }
+        }
+        warmDayKey = key;
+        /* الأوفلاين الكامل: بعد نافذة اليوم ±٢ ننزّل أيام نافذة السنتين في الخلفية.
+           ده اللي كان ناقص: sermAll موجودة من ١٢ ديسمبر بس مفيش حاجة بتنادي عليها،
+           فأي يوم بره ±٢ كان بيفتح فاضي أوفلاين (بلاغ أبونا ١٤ ديسمبر). */
+        const cn = navigator.connection || {};
+        if (!cn.saveData && !/(^|-)2g$/.test(cn.effectiveType || '')) setTimeout(() => { sermAll(); }, 1500);
+      } finally { warming = false; }
+    };
+    warming = true;
+    if (resume) go();
+    else if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 });
+    else setTimeout(go, 2500);
+  } catch (_) { warming = false; }
+}
+/* الرجوع للتطبيق من الخلفية (آيفون بيعمل resume مش reload) = فتح جديد */
+try {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') warmOffline({ resume: true }); });
+  window.addEventListener('pageshow', e => { if (e.persisted) warmOffline({ resume: true }); });
+} catch (_) { }
+
+/* تنزيل كل العظات في الخلفية (طلب أبونا ١٢ ديسمبر: «كل العظات تنزل مش الرقم الصغير ده»).
+   بيمشي يوم ورا يوم بهدوء، بيتخطى اللي متخزن، ولو النت قطع بيقف ويكمّل في الفتحة اللي بعدها
+   لأنه بيقرأ الكاش الأول. مفيش أي سؤال ومفيش استثناء saveData — في كل الحالات بينزّل. */
+let sermAllBusy = false;
+function sermProgLine() { /* السطر المرئي اتشال بطلب أبونا ١٢ ديسمبر — التنزيل شغال في الخلفية */ }
+async function sermAll() {
+  if (sermAllBusy || navigator.onLine === false) return;
+  sermAllBusy = true;
+  try {
+    const idx = await smIndex();
+    if (!idx || !idx.size) return;
+    /* نطاق السنتين المتدحرج بس (قاعدة أبونا ١٤ ديسمبر): السنة الحالية + الجاية.
+       الأقدم من كده يفضل على المصدر ويتفتح وقت الطلب من الأرشيف. */
+    const Y = new Date().getFullYear();
+    /* توسيع النطاق لـ٣ سنين (قرار ١٧ ديسمبر ٢٠٢٦): السنة الحالية + اللي بعدها + اللي بعدها،
+       عشان أبونا يفتح أي يوم بيبنيه دلوقتي (٢٠٢٨) من الموبايل من غير نت. الحجم ~٦٠ ميجا. */
+    const keys = [...idx.keys()].sort().filter(k => { const y = +String(k).slice(0, 4); return y === Y || y === Y + 1 || y === Y + 2; });
+    const has = async k => { try { return !!(await caches.match(DB + 'data/sermons/' + k + '.json', { ignoreSearch: true })); } catch (_) { return false; } };
+    let done = 0;
+    for (const k of keys) if (await has(k)) done++;
+    sermProgLine(done, keys.length);
+    for (const k of keys) {
+      if (navigator.onLine === false) break;
+      if (await has(k)) continue;
+      try { const r = await fetch(DB + 'data/sermons/' + k + '.json'); if (!r || !r.ok) break; } catch (_) { break; }
+      done++; sermProgLine(done, keys.length);
+      await new Promise(r => setTimeout(r, 100));          /* دفعات صغيرة: ما نزحمش الشبكة ولا الواجهة */
+    }
+  } catch (_) { } finally { sermAllBusy = false; }
+}
+
+/* تحميل بيانات الأيام: شبكة بمهلة ٨ ثواني، وبعدها الكاش المتخزن. الهدف إن الصفحة
+   ماتفضلش على السكلتون لو الشبكة بطيئة أو واقفة — وده اللي كان بيشغّل كارت
+   «التطبيق ما فتحش صح» عند أبونا. */
+async function bootDays() {
+  const url = DB + 'data/days.json';
+  if (navigator.onLine !== false) {
+    try {
+      const r = await Promise.race([fetch(url), new Promise(res => setTimeout(() => res(null), 8000))]);
+      if (r && r.ok) return await r.json();
+    } catch (_) { }
+  }
+  try { const h = await caches.match(url, { ignoreSearch: true }); if (h) return await h.json(); } catch (_) { }
+  throw new Error('days.json unavailable');
+}
+
+async function init() {
+  $('#app').innerHTML = '<div class="wrap col" style="padding-top:90px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
+  D = await bootDays();
+  MIN = +String(D.start).slice(0, 4); MAX = +String(D.end).slice(0, 4);   // السنوات اللي فيها قراءات فعلاً، من البيانات نفسها
+  { const c0 = C.gregorianToCoptic(MIN, 1, 1), c1 = C.gregorianToCoptic(MAX, 12, 31);
+    if (c0) CY0 = c0.y; if (c1) CY1 = c1.y; }
+  const q = new URLSearchParams(location.search).get('d');
+  cur = q && /^\d{4}-\d{2}-\d{2}$/.test(q) && C.validG(...q.split('-').map(Number)) ? (([y, m, d]) => ({ y, m, d }))(q.split('-').map(Number)) : today();
+  render();
+  loadExtras();                            /* التأملات والعظات بعد أول رسم، مش قبله */
+  warmOffline();                           /* تسخين ملفات القراءات والسنكسار بهدوء بعد الفتح */
+  setTimeout(sermAll, 6000);                /* تنزيل كل العظات في الخلفية بعد ما الصفحة تستقر */
+  fitDayBtn();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDayBtn);
+  const sq = new URLSearchParams(location.search).get('serm');       // رابط مباشر لعظة: ?serm=3
+  applySermParam();
+if ('serviceWorker' in navigator) {
+    var swBase = (window.LITE && window.LITE.base) ? window.LITE.base : '';
+    /* نسخة جديدة خدت المكان (skipWaiting + clients.claim في sw.js): تحديث واحد للصفحة
+       عشان أبونا يشوف الشكل الجديد من غير ما يمسح أي حاجة بإيده. */
+    var hadCtl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadCtl || window.__swReloaded) return;
+      window.__swReloaded = 1;
+      location.reload();
+    });
+    navigator.serviceWorker.register(swBase + 'sw.js', { updateViaCache: 'none' }).then(function (r) {
+      try { r.update(); } catch (e) { }
+      if (r.waiting) { try { r.waiting.postMessage('skip'); } catch (e) { } }
+      r.addEventListener('updatefound', function () {
+        var nw = r.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function () {
+          if (nw.state === 'installed') { try { nw.postMessage('skip'); } catch (e) { } }
+        });
+      });
+      return r;
+    }).catch(() => {});
+  }
+}
+init();
+})();
+
+/* زر «أعلى» للصفحات الطويلة — يظهر بعد التمرير ويرجع لأول الصفحة */
+(function () {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'totop'; b.id = 'toTop';
+  b.setAttribute('aria-label', 'العودة إلى أعلى الصفحة');
+  b.innerHTML = '<span class="tarr" aria-hidden="true">\u2191</span><span class="ttl">\u0623\u0639\u0644\u0649</span>';
+  b.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  function upd() { b.classList.toggle('on', (window.scrollY || window.pageYOffset || 0) > 480); }
+  function mount() { if (!document.body.contains(b)) document.body.appendChild(b); upd(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  addEventListener('scroll', upd, { passive: true });
+})();
+
+function closeAa() { const p = document.getElementById('aap'); if (p) p.classList.remove('on'); const a = document.getElementById('aa'); if (a) a.setAttribute('aria-expanded', 'false'); }
+
+/* ===== قاعدة الشواهد (RULE.md) على الصفحة الحيّة =====
+   الشاهد: أرقام عربي-هندي + مسافة بعد النقطتين بس «ف: آية» + ترتيب RTL طبيعي بلا أي override.
+   كل مقطع لاتيني جوه نص عربي بيتعزل LRI…PDI، والتحويل idempotent وبيتابع characterData كمان.
+   الأرقام اللي مش شواهد (سنين، أعداد، تواريخ، أرقام صفحات) بتفضل إنجليزي زي ما هي. */
+(function () {
+  'use strict';
+  var LRI = '\u2066', PDI = '\u2069';
+  var CTRL = /[\u202A-\u202E\u2066-\u2069]/g;
+  var ARD = '٠١٢٣٤٥٦٧٨٩';
+  var toAR = function (s) { return s.replace(/[0-9]/g, function (d) { return ARD[+d]; }); };
+  /* أسماء وأختصارات الأسفار اللي بييجي قبلها رقم جزء لاتيني («1 بط» · «2كو») */
+  var BOOKS = ['تكوين','خروج','لاويين','عدد','تثنية','يشوع','قضاة','راعوث','صموئيل','ملوك','أخبار','عزرا','نحميا','أستير','أيوب','مزامير','مزمور','أمثال','جامعة','نشيد','إشعياء','إرميا','مراثي','حزقيال','دانيال','هوشع','يوئيل','عاموس','عوبديا','يونان','ميخا','ناحوم','حبقوق','صفنيا','حجي','زكريا','ملاخي','متى','مرقس','لوقا','يوحنا','أعمال','رومية','كورنثوس','غلاطية','أفسس','فيلبي','كولوسي','تسالونيكي','تيموثاوس','تيطس','فليمون','عبرانيين','يعقوب','بطرس','يهوذا','رؤيا',
+    'مت','مر','لو','يو','أع','اع','رو','كو','غل','أف','اف','في','تس','تي','عب','يع','بط','رؤ','تك','خر','لا','عد','تث','يش','قض','را','صم','مل','أخ','عز','نح','أس','أي','أى','مز','أم','جا','نش','إش','إر','حز','دا','هو','عا','يون','مي','نا','حب','صف','حج','زك','ملا','كو','أف'];
+  var reEsc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+  var BOOK_ALT = BOOKS.slice().sort(function (a, b) { return b.length - a.length; }).map(reEsc).join('|');
+  /* شاهد: «ف:آية» + مدى/قائمة، ومدى بين إصحاحين «8:19-9:24» */
+  var REF = /[0-9٠-٩]{1,3}[\s ]*[:：][\s ]*[0-9٠-٩]{1,3}(?:[\s ]*[-–][\s ]*[0-9٠-٩]{1,3}[\s ]*[:：][\s ]*[0-9٠-٩]{1,3}|[\s ]*[-–,،؛;][\s ]*[0-9٠-٩]{1,3}(?:[\s ]*[:：][\s ]*[0-9٠-٩]{1,3})?|[\s ]*(?:ل|و|إلى|إلي|الي)[\s ]*[0-9٠-٩]{1,3})*/g;
+  /* رقم جزء لاتيني قبل اسم سفر معروف + شاهد (بقى عربي بعد الخطوة الأولى) */
+  var PART = new RegExp('(^|[^0-9\u0660-\u0669])' + '([1-3])' + '([\\s\u00A0]*)' + '(' + BOOK_ALT + ')' + '([\\s\u00A0]*[\u0660-\u0669]{1,3}[\\s\u00A0]*:)', 'g');
+  var LAT = /[A-Za-z][A-Za-z0-9 '"()\[\]=.,:_\-\/&%+@~]*/g;
+
+  function trimRun(s) {                       // بنشيل الفراغ وعلامات الترقيم اللي في آخر المقطع اللاتيني
+    var t = s.replace(/[\s,;:.=+&%\-_]+$/, '');
+    for (var i = 0; i < 6 && /[)\]"]$/.test(t); i++) {
+      var o = (t.match(/[(\[]/g) || []).length, c = (t.match(/[)\]]/g) || []).length;
+      if (c > o) t = t.slice(0, -1).replace(/[\s,;:.=+&%\-_]+$/, ''); else break;
+    }
+    return t;
+  }
+  function fixRefs(seg) {                     // نص عربي (خارج المقاطع اللاتينية)
+    seg = seg.replace(REF, function (m) {
+      return toAR(m.replace(/[\s\u00A0]*[:\uFF1A][\s\u00A0]*/g, ': ')
+        .replace(/[\s\u00A0]*([-–])[\s\u00A0]*/g, '$1')
+        .replace(/[\s\u00A0]+/g, ' '));
+    });
+    seg = seg.replace(PART, function (m, pre, d, sp, bk, tail) { return pre + toAR(d) + ' ' + bk + tail; });
+    /* «يوحنا 16: العدد 33» — أرقام الشاهد عربي والكلام زي ما هو بالحرف (قرار أبونا ١٦ ديسمبر) */
+    seg = seg.replace(/[0-9]{1,3}[\s ]*[:：][\s ]*(?:العدد|الأعداد)[\s ]*[0-9]{1,3}(?:[\s ]*(?:إلى|إلي|و|،)[\s ]*[0-9]{1,3})*/g, function (m) { return toAR(m); });
+    /* رقم جزء الكتاب قبل اسم سفر («تفسير 2كورنثوس» ← «تفسير ٢ كورنثوس») */
+    seg = seg.replace(new RegExp('(^|[^0-9٠-٩])([1-3])[\s ]*(' + BOOK_ALT + ')', 'g'),
+      function (m, pre, d, bk) { return pre + toAR(d) + ' ' + bk; });
+    return seg;
+  }
+  function vrefText(s) {
+    var t = String(s).replace(CTRL, '');      // بنشيل أي عزل قديم الأول عشان التحويل يبقى idempotent
+    var out = '', last = 0, m;
+    LAT.lastIndex = 0;
+    while ((m = LAT.exec(t))) {
+      var run = trimRun(m[0]);
+      if (!run) { continue; }
+      if (m.index > last) out += fixRefs(t.slice(last, m.index));
+      out += LRI + run + PDI;
+      last = m.index + run.length;
+      LAT.lastIndex = last;
+    }
+    out += fixRefs(t.slice(last));
+    return out;
+  }
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, OPTION: 1, TITLE: 1, NOSCRIPT: 1 };
+  /* جزء أرقام الشاهد بس هو اللي عليه nowrap؛ اسم السفر يفضل نص عادي ينفع يتلف لوحده */
+  function wrapNums(node, text) {
+    var frag = document.createDocumentFragment(), last = 0, m, any = false;
+    REF.lastIndex = 0;
+    while ((m = REF.exec(text))) {
+      if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var bits = m[0].split(/\s*،\s*/);
+      for (var bi = 0; bi < bits.length; bi++) {
+        if (!bits[bi]) continue;
+        if (bi) frag.appendChild(document.createTextNode(' '));
+        var sp = document.createElement('span');
+        sp.className = 'vnum';
+        sp.textContent = bits[bi] + (bi < bits.length - 1 ? '،' : '');
+        frag.appendChild(sp);
+      }
+      last = m.index + m[0].length;
+      any = true;
+    }
+    REF.lastIndex = 0;
+    if (!any) return;
+    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+  }
+  function vrefNode(node) {
+    var s = node.nodeValue;
+    if (!s || !/[0-9\u0660-\u0669\u2066\u2069]/.test(s)) return;
+    var t = vrefText(s);
+    var p = node.parentNode;
+    if (p && p.className === 'vnum') { if (t !== s) node.nodeValue = t; return; }
+    if (t !== s) node.nodeValue = t;
+    REF.lastIndex = 0;
+    var has = REF.test(t);
+    REF.lastIndex = 0;
+    if (has && p) wrapNums(node, t);
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { vrefNode(root); return; }
+    if (root.nodeType !== 1) return;
+    if (SKIP[root.nodeName]) return;
+    var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode;
+        if (!p || SKIP[p.nodeName]) return NodeFilter.FILTER_REJECT;
+        return /[0-9\u0660-\u0669\u2066\u2069]/.test(n.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var n; while ((n = tw.nextNode())) vrefNode(n);
+  }
+  var pending = [], raf = 0, applying = false;
+  function queue(n) { if (!n) return; pending.push(n); if (!raf) raf = requestAnimationFrame(flush); }
+  function flush() {
+    raf = 0;
+    var list = pending; pending = [];
+    applying = true;
+    for (var i = 0; i < list.length; i++) { try { walk(list[i]); } catch (e) { } }
+    applying = false;
+  }
+  function boot() {
+    walk(document.body);
+    try {
+      new MutationObserver(function (muts) {
+        if (applying) return;
+        for (var i = 0; i < muts.length; i++) {
+          var mu = muts[i];
+          if (mu.type === 'characterData') queue(mu.target);
+          else for (var j = 0; j < mu.addedNodes.length; j++) queue(mu.addedNodes[j]);
+        }
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    } catch (e) { }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.__vrefText = vrefText;               // للتأكد الآلي في الفحوص
+})();
+
+/* ── التشكيل ── أي عنصر نصه فيه حركات بيتحط عليه .voc فيتعرض بخط BCX Naskh
+   (Amiri بيرسم التشكيل مفصول عن الحروف، فالنص المشكّل بيطلع متفرتك) */
+(function () {
+  'use strict';
+  var MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08E1\u08E3-\u08FF]/;
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, OPTION: 1, TITLE: 1, NOSCRIPT: 1 };
+  function mark(el) {
+    if (!el || el.nodeType !== 1 || SKIP[el.nodeName]) return;
+    if (el.classList.contains('voc')) return;
+    for (var n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3 && MARKS.test(n.nodeValue || '')) { el.classList.add('voc'); return; }
+    }
+  }
+  function scan(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { mark(root.parentNode); return; }
+    if (root.nodeType !== 1) return;
+    mark(root);
+    var all = root.querySelectorAll('*');
+    for (var i = 0; i < all.length; i++) mark(all[i]);
+  }
+  var pending = [], raf = 0, applying = false;
+  function queue(n) { if (!n) return; pending.push(n); if (!raf) raf = requestAnimationFrame(flush); }
+  function flush() {
+    raf = 0;
+    var list = pending; pending = [];
+    applying = true;
+    for (var i = 0; i < list.length; i++) { try { scan(list[i]); } catch (e) { } }
+    applying = false;
+  }
+  function boot() {
+    scan(document.body);
+    try {
+      new MutationObserver(function (muts) {
+        if (applying) return;
+        for (var i = 0; i < muts.length; i++) {
+          var mu = muts[i];
+          if (mu.type === 'characterData') queue(mu.target.parentNode || mu.target);
+          else for (var j = 0; j < mu.addedNodes.length; j++) queue(mu.addedNodes[j]);
+        }
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    } catch (e) { }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.__vocMark = scan;                    // للتأكد الآلي في الفحوص
+})();
