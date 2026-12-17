@@ -9,3 +9,11 @@ html[data-theme="night"] .appbar-chip .appbar-chip-t{
   color:#E9C878!important;
   -webkit-text-fill-color:#E9C878!important;
 }
+
+
+/* ── عجلة التاريخ في الوضع الليلي (١٨ ديسمبر ٢٠٢٦) ─────────────────────────────
+   نفس تعتيم /shared/datewheel.css: الصفوف غير المختارة opacity:.55، فاللون
+   rgb(159,177,182) على rgb(36,29,23) بيطلع فعليًا rgb(104,110,110) = ٣٫٢٤:١.
+   بإلغاء الشفافية → ٧٫٤٧:١. المختار لسه متمايز بـfont-weight:800 ولون --ink
+   من قاعدة [aria-selected="true"]. النهاري اتعالج قبل كده في الملف المشترك. */
+html[data-theme=dark] .dw .whi,html[data-theme=night] .dw .whi{opacity:1!important}
