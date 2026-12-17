@@ -113,7 +113,9 @@ mark{background:#ffe08a;color:#000;border-radius:4px;padding:0 2px}
 .lesson .l{font-family:var(--head);font-weight:800;color:var(--et);font-size:calc(14px*var(--z));margin-bottom:2px}
 .rel{display:flex;flex-wrap:wrap;gap:8px}
 .rel a{display:inline-flex;align-items:center;gap:8px;min-height:46px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 16px 4px 6px;text-decoration:none;color:var(--ink);font-family:var(--head);font-weight:600;font-size:calc(15px*var(--z));transition:transform .2s var(--ease),border-color .2s}
+@media (hover: hover) and (pointer: fine){
 .rel a:hover{border-color:var(--e2);transform:translateY(-2px)}
+}
 .rel a .av{width:34px;height:34px;font-size:16px;box-shadow:none}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:44px 0 24px}
 .pn a{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 16px;text-decoration:none;color:var(--ink);min-height:68px;box-shadow:var(--shadow);transition:transform .2s var(--ease)}
@@ -883,3 +885,13 @@ html[data-theme="dark"] .ssup{background:#2a2118;border-color:#4a3a22;color:#e6d
 
 /* التشكيل: أي نص فيه حركات يتعرض بخط BCX Naskh، لأن Amiri بيرسم التشكيل مفصول عن الحروف (قرار ١٦ ديسمبر) */
 html body .voc.voc{font-family:"BCX Naskh","Geeza Pro","Noto Naskh Arabic",Tahoma,"BCX Amiri",serif!important}
+
+/* تركيز الكيبورد واضح (١٧ ديسمبر ٢٠٢٦): ٣px بلون الذهب + فراغ ٣px.
+   بيظهر بس لما الجهاز يستخدم كيبورد — الماوس واللمس شكلهم ما بيتغيّرش. */
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible,[role="button"]:focus-visible{
+  outline:3px solid var(--gold,#b08a3a)!important;outline-offset:3px;border-radius:inherit}
+html[data-theme="night"] a:focus-visible,html[data-theme="night"] button:focus-visible,
+html[data-theme="night"] [tabindex]:focus-visible,html[data-theme="night"] [role="button"]:focus-visible,
+html[data-theme="dark"] a:focus-visible,html[data-theme="dark"] button:focus-visible,
+html[data-theme="dark"] [tabindex]:focus-visible,html[data-theme="dark"] [role="button"]:focus-visible{
+  outline-color:var(--gold2,#e5bd6a)!important}
