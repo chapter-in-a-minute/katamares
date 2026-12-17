@@ -72,3 +72,8 @@ html[data-theme="dark"].lite,html[data-theme="dark"] .lite{--lite-card:#241d17;-
   .lite header.top[data-appbar] a.tbk img{width:72px!important;height:72px!important;border-radius:20px!important}
   .lite header.top[data-appbar] h1{font-size:26px!important}
 }
+
+/* ١٨ ديسمبر ٢٠٢٦ — نفس قواعد اللمس ٤٤ لكن في طبقة lite (اللي كانت بتغلب style.css) */
+html.lite #backPill.bkhub{min-height:44px!important;height:44px!important;display:inline-flex!important;align-items:center!important}
+html.lite .daterow .chg,html.lite .tplhead>.hdl>.chg{min-height:44px!important;height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+html.lite .tbtn#th{min-width:44px!important;width:44px!important}
