@@ -1,0 +1,106 @@
+/* ==========================================================================
+   vcons.css — بيت أبويا · لغة بصرية موحّدة (زوايا · ظلال · أيقونات)
+   بُني على الشكل الغالب الموجود فعلًا في التطبيقات، مش على ذوق جديد:
+     • نصف قطر الكروت    = 18px   (الأكثر استخدامًا: أزرار وكروت البيت)
+     • نصف قطر الأيقونة  = 24px   (5 تطبيقات من 8: occasions, kapsulat, tasbe7, bida3, defa3iyat)
+     • ظل الكارت        = 0 1px 2px rgba(90,60,30,.06), 0 6px 18px rgba(90,60,30,.08)
+     • ظل الأيقونة      = 0 0 0 4px rgba(176,141,63,.4), 0 8px 20px rgba(90,60,30,.28)
+     • الذهبي           = #b08d3f  (الأكثر استخدامًا) / ليلي #d9b36a
+   لا يلمس: المحتوى، الوظائف، أحجام الأيقونات، أهداف اللمس، ولا مقاسات الخط.
+   ========================================================================== */
+
+:root{
+  --vc-r-card:18px;
+  --vc-r-icon:24px;
+  --vc-r-icon-sm:18px;
+  --vc-sh-card:0 1px 2px rgba(90,60,30,.06),0 6px 18px rgba(90,60,30,.08);
+  --vc-sh-card-hover:0 14px 34px rgba(90,60,30,.22),0 3px 8px rgba(90,60,30,.12);
+  --vc-sh-hero:0 14px 34px rgba(90,60,30,.22),0 3px 8px rgba(90,60,30,.12);
+  --vc-ring:0 0 0 4px rgba(176,141,63,.40),0 8px 20px rgba(90,60,30,.28);
+  --vc-gold:#b08d3f;
+}
+html[data-theme="dark"],html[data-theme="night"],html.dark,html.dark-mode{
+  --vc-sh-card:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.30);
+  --vc-sh-card-hover:0 14px 34px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.35);
+  --vc-sh-hero:0 14px 34px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.35);
+  --vc-ring:0 0 0 4px rgba(217,179,106,.45),0 8px 20px rgba(0,0,0,.50);
+  --vc-gold:#d9b36a;
+}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]):not([data-theme="day"]){
+    --vc-sh-card:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.30);
+    --vc-sh-card-hover:0 14px 34px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.35);
+    --vc-sh-hero:0 14px 34px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.35);
+    --vc-ring:0 0 0 4px rgba(217,179,106,.45),0 8px 20px rgba(0,0,0,.50);
+    --vc-gold:#d9b36a;
+  }
+}
+
+/* ---------- 1) الزوايا والظلال: الكروت والألواح ---------- */
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) a.card,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .card,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .box,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .bcard,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .pcard,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .fcard,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .skelcard,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .notecard,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .aqcard,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .aqentry,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .chchip,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .pt,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .bd-card,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .bd-gcard,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .df-item-card,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .df-box,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) a.row,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) a.cont,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .item,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .synitem,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .dlrow,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) a.tile,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) a.hcell,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .srcbox,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .ptbox .pt{
+  border-radius:var(--vc-r-card)!important;
+  box-shadow:var(--vc-sh-card)!important;
+}
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) a.card:hover,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .card:hover,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .bcard:hover,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .pcard:hover,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .fcard:hover,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) a.row:hover,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) a.cont:hover,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) a.tile:hover,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) a.hcell:hover{
+  box-shadow:var(--vc-sh-card-hover)!important;
+}
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .hcard,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .hero,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .pcard.chpc,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) a.card.hcard,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .cdxphoto,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .ytbox{
+  border-radius:var(--vc-r-card)!important;
+  box-shadow:var(--vc-sh-hero)!important;
+}
+
+/* ---------- 2) الأيقونات: نفس الشكل في كل تطبيق ---------- */
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) img[src*="icon-192"],
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) img[src*="hub-mark"]{
+  border-radius:var(--vc-r-icon)!important;
+  box-shadow:var(--vc-ring)!important;
+}
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) a.card img,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) a.tile img,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) a.hcell img,
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .tile img{
+  border-radius:var(--vc-r-icon)!important;
+}
+/* الأيقونات الصغيرة داخل كروت المناسبات (52px) */
+html body:not(#vc):not(#vc):not(#vc):not(#vc):not(#vc):not(#vc) .grid.two a.card img.ph{
+  border-radius:var(--vc-r-icon-sm)!important;
+}
+
+/* الذهبي: اتساب زي ما هو في كل تطبيق — تغييره نزّل التباين تحت 4.5 في تسبيح */
