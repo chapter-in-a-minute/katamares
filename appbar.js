@@ -76,7 +76,10 @@
       chip.appendChild(chipTitle);
       document.body.appendChild(chip);
     }
-    if (chipTitle) chipTitle.textContent = txt;
+    /* حارس كتابة: textContent بيتغيّر بس لو النص مختلف فعلًا.
+       الكتابة بنفس القيمة بتولّد childList mutation على الشريط اللي إحنا
+       بنراقبه، فالمراقب كان بيعيد تركيب الشريط كل ١٨٠ مللي بلا نهاية. */
+    if (chipTitle && chipTitle.textContent !== txt) chipTitle.textContent = txt;
     var href = back ? (back.getAttribute('href') || '') : '';
     if (href) {
       chipBack.setAttribute('href', href);
