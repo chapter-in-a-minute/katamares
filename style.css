@@ -895,3 +895,19 @@ html[data-theme="night"] [tabindex]:focus-visible,html[data-theme="night"] [role
 html[data-theme="dark"] a:focus-visible,html[data-theme="dark"] button:focus-visible,
 html[data-theme="dark"] [tabindex]:focus-visible,html[data-theme="dark"] [role="button"]:focus-visible{
   outline-color:var(--gold2,#e5bd6a)!important}
+
+
+/* ── مساحات لمس ٤٤px في القطمارس — النسخة الآمنة (١٨ ديسمبر ٢٠٢٦) ───────────────
+   المحاولة الأولى رفعت العرض والارتفاع مع بعض، فزر الليلي (٣٦px) زاد ٨px عرض
+   واتزحلق تحت «رجوع» في هيدر مبني بالتداخل. النسخة دي **بترفع الارتفاع بس**
+   (العرض زي ما هو = مفيش إعادة توزيع أفقي)، وبعد قياس كل زر لوحده:
+     • .voc   → 168×44 / 160×44  (كان ٣٢ ارتفاع)  ✅
+     • .daybtn→ 101×44            (كان ٣٦)         ✅
+     • .tbtn  → 36×44             (كان ٣٦×٣٦)      ✅ (العرض ٣٦ لسه تحت ٤٤ — الهيدر ما بيسمحش)
+   اللي **ما اتلمسش** عن قصد بعد القياس:
+     • .chg  → رفعه لـ٤٤ بيعمل تقاطع ٣px مع .daybtn  ❌
+     • .bkhub→ ارتفاعه جاي من قاعدة تانية مش بتتأثر، ورفعه بالقوة ما اتغيرش  ❌
+   القياس: صفر تقاطع بين أي زرين، وelementFromPoint بيرجّع كل زر نفسه، على ٣٢٠/٣٩٠/٧٦٨. */
+#app#app#app#app#app .tbtn,
+#app#app#app#app#app .daybtn,
+#app#app#app#app#app .voc{min-height:44px!important}
