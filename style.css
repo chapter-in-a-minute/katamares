@@ -895,17 +895,3 @@ html[data-theme="night"] [tabindex]:focus-visible,html[data-theme="night"] [role
 html[data-theme="dark"] a:focus-visible,html[data-theme="dark"] button:focus-visible,
 html[data-theme="dark"] [tabindex]:focus-visible,html[data-theme="dark"] [role="button"]:focus-visible{
   outline-color:var(--gold2,#e5bd6a)!important}
-
-
-/* ── مساحات لمس ٤٤×٤٤ في القطمارس (١٧ ديسمبر ٢٠٢٦) ──────────────────────────────
-   المقاس على اللايف: سويتش الليلي ٣٦×٣٦ · `.daybtn` ١٠١×٣٦ · `.chg` ١٠١×٣٦ ·
-   `.bkhub` ٨٨×٣٦ · `.voc` ١٦٨×٣٢. القاعدة بترفع الحد الأدنى بس، فالشكل ما بيتغيّرش.
-   **ملاحظة مقصودة:** `.dw .whi` (عناصر عجلة التاريخ، ٣٤٣ عنصر) ما اتعالجوش هنا:
-   ارتفاعهم مربوط بعجلة scroll-snap مع `.whs` بنفس المقاس، فتغييره بيغيّر هندسة
-   العجلة نفسها — ده قرار منفصل. */
-#app#app#app#app#app .tbtn,#app#app#app#app#app .bkhub,#app#app#app#app#app .chg,
-#app#app#app#app#app .daybtn,#app#app#app#app#app .voc,#app#app#app#app#app .mib,
-#app#app#app#app#app .back,#app#app#app#app#app .ib,
-#root#root#root#root#root .tbtn,#root#root#root#root#root .bkhub,#root#root#root#root#root .chg,
-#root#root#root#root#root .daybtn,#root#root#root#root#root .voc,#root#root#root#root#root .mib{
-  min-width:44px!important;min-height:44px!important}
