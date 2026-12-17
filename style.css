@@ -911,3 +911,9 @@ html[data-theme="dark"] [tabindex]:focus-visible,html[data-theme="dark"] [role="
 #app#app#app#app#app .tbtn,
 #app#app#app#app#app .daybtn,
 #app#app#app#app#app .voc{min-height:44px!important}
+
+/* ١٨ ديسمبر ٢٠٢٦ — أهداف لمس ٤٤ (قرار أبونا) */
+header.aerf-hdr .tbtn.thm{width:44px!important;min-width:44px!important;height:44px!important}
+.daterow .chg{min-height:44px!important;height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+.bkhub{min-height:44px!important;height:44px!important;display:inline-flex!important;align-items:center!important}
+footer.appcredit a{display:inline-flex!important;min-height:44px!important;padding:0 6px!important}
