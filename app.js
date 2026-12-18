@@ -26,7 +26,7 @@ function applyPrefs() {
   const t = st.get('kat-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = t;
   const tb = document.getElementById('th');
-  if (tb) { const dk = t === 'dark'; tb.setAttribute('aria-pressed', dk ? 'true' : 'false'); tb.setAttribute('aria-label', dk ? 'الوضع النهاري' : 'الوضع الليلي'); }
+  if (tb) tb.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
   document.documentElement.style.setProperty('--z', st.get('kat-z', String(ZBASE)));
   document.documentElement.style.setProperty('--lh', st.get('kat-lh', '1.4'));
   wheelLock = Date.now() + 700;            // the text size changed row heights: browser scroll events in this window are not user choices
@@ -183,9 +183,9 @@ function openAap() {
 function toolStrip() {
   return `<div class="ktools">`
     + `<button class="kbtn" type="button" data-more aria-label="المزيد"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>`
-    + `<button class="kbtn" type="button" data-z="-5" aria-label="تصغير الخط">أ−</button>`
+    + `<button class="kbtn" type="button" data-z="-5" aria-label="تصغير الخط">A−</button>`
     + `<button class="kbtn kz" type="button" id="zp2" data-z="0" aria-label="إعادة الحجم الأصلي">${zoomPct()}</button>`
-    + `<button class="kbtn" type="button" data-z="5" aria-label="تكبير الخط">أ+</button>`
+    + `<button class="kbtn" type="button" data-z="5" aria-label="تكبير الخط">A+</button>`
     + `</div>`;
 }
 
@@ -272,7 +272,7 @@ function render() {
   const chgLabel = pkOpen ? 'إخفاء التاريخ' : 'تغيير التاريخ';
   let h = `<header class="top"><div class="wrap">
     <div class="tplhead">
-      <button class="tbtn thm" id="th" type="button" aria-label="${document.documentElement.dataset.theme==='dark'?'الوضع النهاري':'الوضع الليلي'}" aria-pressed="false"><svg class="i-sun" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.8 6.8 0 0 0 9.7 9.7Z"/></svg></button>
+      <button class="tbtn thm" id="th" type="button" aria-label="تغيير الوضع" title="تغيير الوضع" aria-pressed="${document.documentElement.dataset.theme==='dark'}"><svg class="i-sun" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.8 6.8 0 0 0 9.7 9.7Z"/></svg></button>
       ${AT_ROOT ? `<span class="bk" aria-hidden="true" style="pointer-events:none"><img src="${ICON}" alt="" width="84" height="84"></span>` : `<a class="bk" href="${HOME}" aria-label="رجوع"><img src="${ICON}" alt="" width="84" height="84"><span class="bl">رجوع</span></a>`}
     </div>
   </div></header>
