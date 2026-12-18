@@ -1130,7 +1130,7 @@ function warmOffline(opts) {
            ده اللي كان ناقص: sermAll موجودة من ١٢ ديسمبر بس مفيش حاجة بتنادي عليها،
            فأي يوم بره ±٢ كان بيفتح فاضي أوفلاين (بلاغ أبونا ١٤ ديسمبر). */
         const cn = navigator.connection || {};
-        if (!cn.saveData && !/(^|-)2g$/.test(cn.effectiveType || '')) setTimeout(() => { sermAll(); }, 1500);
+        if (!cn.saveData && !/(^|-)2g$/.test(cn.effectiveType || '')) setTimeout(() => { sermAll(); }, 20000);
       } finally { warming = false; }
     };
     warming = true;
@@ -1176,24 +1176,74 @@ async function sermAll() {
   } catch (_) { } finally { sermAllBusy = false; }
 }
 
-/* تحميل بيانات الأيام: شبكة بمهلة ٨ ثواني، وبعدها الكاش المتخزن. الهدف إن الصفحة
-   ماتفضلش على السكلتون لو الشبكة بطيئة أو واقفة — وده اللي كان بيشغّل كارت
-   «التطبيق ما فتحش صح» عند أبونا. */
+/* بيانات الأيام لازم تفتح في كل الحالات.
+   عطل ١٨ ديسمبر ٢٠٢٦: الشاشة قعدت على السكلتون والكونسول بيقول days.json unavailable —
+   المحاولة كانت واحدة بمهلة ٨ ثواني، ولو فشلت مفيش بديل ولا رسالة، فالتطبيق يبان ميت.
+   دلوقتي: الكاش الصالح يرسم فورًا، والشبكة محاولتين بمهلة ١٢ ثانية بينهم مراجعة كاش،
+   وبعدها كارت «حاول تاني» — من غير أي مسح لكاش الجهاز. */
+function daysOk(j) { return !!(j && j.days && j.days.length && j.start && j.end); }
+
+async function daysFromCache(url) {
+  try {
+    const h = await caches.match(url, { ignoreSearch: true });
+    if (!h) return null;
+    const j = await h.json();
+    return daysOk(j) ? j : null;
+  } catch (_) { return null; }
+}
+
 async function bootDays() {
   const url = DB + 'data/days.json';
-  if (navigator.onLine !== false) {
-    try {
-      const r = await Promise.race([fetch(url), new Promise(res => setTimeout(() => res(null), 8000))]);
-      if (r && r.ok) return await r.json();
-    } catch (_) { }
+  const hit = await daysFromCache(url);
+  if (hit) {
+    /* الفتح من الكاش فورًا (أوفلاين أو نت بطيء)، وتحديثه في الخلفية بهدوء */
+    if (navigator.onLine !== false) { try { fetch(url, { cache: 'no-cache' }).catch(() => { }); } catch (_) { } }
+    return hit;
   }
-  try { const h = await caches.match(url, { ignoreSearch: true }); if (h) return await h.json(); } catch (_) { }
+  if (navigator.onLine !== false) {
+    for (let i = 0; i < 2; i++) {
+      try {
+        const r = await Promise.race([fetch(url, { cache: 'no-cache' }), new Promise(res => setTimeout(() => res(null), 12000))]);
+        if (r && r.ok) { const j = await r.json(); if (daysOk(j)) return j; }
+      } catch (_) { }
+      const late = await daysFromCache(url);      /* محاولة سابقة ممكن تكون وصلت للكاش */
+      if (late) return late;
+      if (i === 0) await new Promise(res => setTimeout(res, 800));
+    }
+  }
+  const last = await daysFromCache(url);
+  if (last) return last;
   throw new Error('days.json unavailable');
 }
 
+/* حالة تحميل حقيقية بدل سكلتون فاضي: ليها اسم ونص، فالواجهة مش بتبان ميتة،
+   وboot-guard مايعتبرهاش «مفيش محتوى» فيمسح الكاش ويعمل ريلود ورا ضهرنا. */
+function bootLoading() {
+  const box = $('#app');
+  if (!box) return;
+  box.innerHTML = '<div class="wrap col" style="padding-top:90px">'
+    + '<div style="text-align:center;font-weight:700;font-size:1.05rem;margin-bottom:10px">عظات يومية</div>'
+    + '<div class="sk"></div><div class="sk"></div><div class="sk"></div>'
+    + '<p style="text-align:center;color:#6b5d4d;font-size:.9rem;line-height:1.9;margin:14px 0 0">بيحمّل بيانات اليوم…</p></div>';
+}
+
+/* كارت فشل التحميل: رسالة عربي وزرار محاولة، من غير أي مسح للكاش. */
+let bootTries = 0;
+function bootFail() {
+  const box = $('#app');
+  if (!box) return;
+  box.innerHTML = '<div class="wrap col" style="padding:64px 18px;text-align:center">'
+    + '<div style="font-weight:700;font-size:1.05rem;margin-bottom:10px">التطبيق محتاج يحمّل بياناته</div>'
+    + '<p style="color:#6b5d4d;line-height:1.9;margin:0 0 18px">النت بطيء دلوقتي. اضغط «حاول تاني» — اللي محفوظ على الجهاز مش هيتأثر.</p>'
+    + '<button id="kat-retry" type="button" style="font:inherit;font-weight:700;padding:12px 28px;border:0;border-radius:12px;background:#0e3440;color:#fff">حاول تاني</button></div>';
+  const b = document.getElementById('kat-retry');
+  if (b) b.onclick = () => { b.disabled = true; b.textContent = 'بيحاول…'; init(); };
+}
+
 async function init() {
-  $('#app').innerHTML = '<div class="wrap col" style="padding-top:90px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
-  D = await bootDays();
+  bootTries++;
+  bootLoading();
+  try { D = await bootDays(); } catch (_) { bootFail(); return; }
   MIN = +String(D.start).slice(0, 4); MAX = +String(D.end).slice(0, 4);   // السنوات اللي فيها قراءات فعلاً، من البيانات نفسها
   { const c0 = C.gregorianToCoptic(MIN, 1, 1), c1 = C.gregorianToCoptic(MAX, 12, 31);
     if (c0) CY0 = c0.y; if (c1) CY1 = c1.y; }
@@ -1202,7 +1252,7 @@ async function init() {
   render();
   loadExtras();                            /* التأملات والعظات بعد أول رسم، مش قبله */
   warmOffline();                           /* تسخين ملفات القراءات والسنكسار بهدوء بعد الفتح */
-  setTimeout(sermAll, 6000);                /* تنزيل كل العظات في الخلفية بعد ما الصفحة تستقر */
+  setTimeout(sermAll, 25000);               /* تنزيل العظات في الخلفية بعد ما الصفحة تستقر — كان ٦ ثواني فبيزاحم فتح التطبيق على النت البطيء */
   fitDayBtn();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDayBtn);
   const sq = new URLSearchParams(location.search).get('serm');       // رابط مباشر لعظة: ?serm=3
