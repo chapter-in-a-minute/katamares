@@ -219,7 +219,7 @@ function renderGoal(g) {
   loadGoals().then(J => {
     const d = J && J.days && J.days[k];
     if (!box.isConnected) return;
-    if (!d) { box.innerHTML = '<p class="gnone">هدف اليوم لسه ما اتكتبش — بيتكتب يومًا بيوم على قراءات اليوم نفسه.</p>'; goalSetCount(0); return; }
+    if (!d) { box.innerHTML = '<p class="gnone">لم يُكتب هدف اليوم بعد — يُكتب يومًا بيوم على قراءات اليوم نفسه.</p>'; goalSetCount(0); return; }
     /* ١٩ ديسمبر · هدف اليوم في الشكل الجديد: ٥ نقاط مرقمة بدل الاتجاه + السؤال + العناصر،
        وسطر «هدف شهر …» يفضل فوقها. الحقول القديمة (goal/direction/elements) لسه مدعومة لباقي الأيام. */
     const gMonth = d.month && J && J.month_goals ? J.month_goals[d.month] : '';
@@ -754,7 +754,7 @@ function sermBlock(g) {
   const d = d0 ? Object.assign({}, d0, { sermons: SLIM && d0.sermons ? d0.sermons.slice(0, SLIM) : d0.sermons }) : null;
   const archFrom = d0 && d0.__arch ? String(d0.__arch) : '';
   const archNote = archFrom
-    ? `<p class="sermnote">مفيش عظات مكتوبة لليوم ده، ودي عظات نفس اليوم القبطي من أرشيف سنة ${AR(d0.__arcy || '')} ق. <a class="serma" href="?d=${archFrom}&serm=0">العظة الأصلية</a></p>`
+    ? `<p class="sermnote">لا توجد عظات مكتوبة لهذا اليوم، وهذه عظات اليوم القبطي نفسه من أرشيف سنة ${AR(d0.__arcy || '')} ق. <a class="serma" href="?d=${archFrom}&serm=0">العظة الأصلية</a></p>`
     : '';
   if (d && d.sel && ((d.sel.sermons && d.sel.sermons.length) || (d.sel.items && d.sel.items.length))) return archNote + selHtml(d);
   const n = d && d.sermons ? d.sermons.length : 0;
@@ -770,7 +770,7 @@ function sermBlock(g) {
     } else if (smNoDay.has(iso(g))) {
       h += `<p class="sermnone">لم تُكتب عظات هذا اليوم بعد، ولا توجد عظة مطابقة في أرشيف السنوات التي من نفس نوع سنتها.</p>`;
     } else if (smFail.has(iso(g))) {
-      h += `<p class="sermnone">عظات هذا اليوم مش متاحة أوفلاين. اتصل بالإنترنت مرة واحدة وهتنزل وتفضل محفوظة.</p>`;
+      h += `<p class="sermnone">عظات هذا اليوم غير متاحة دون اتصال. اتصل بالإنترنت مرة واحدة فتُنزَّل وتبقى محفوظة.</p>`;
     } else if (g.y <= 2027) {   // زر المقترح التجريبي بيودّي لـ٤ ديسمبر ٢٠٢٦: مالوش معنى برّه سنين العظات
       h += `<p class="sermnone">العظات تُكتب يومًا بيوم على قراءات اليوم نفسه. المقترح التجريبي جاهز لقراءات الجمعة ${AR(4)} ديسمبر.</p>
       <button class="sermgo" data-d="${SERM_DAY}">عرض مقترح عظات الجمعة</button>`;
@@ -1273,7 +1273,7 @@ function bootFail() {
   if (!box) return;
   box.innerHTML = '<div class="wrap col" style="padding:64px 18px;text-align:center">'
     + '<div style="font-weight:700;font-size:1.05rem;margin-bottom:10px">التطبيق محتاج يحمّل بياناته</div>'
-    + '<p style="color:#6b5d4d;line-height:1.9;margin:0 0 18px">النت بطيء دلوقتي. اضغط «حاول تاني» — اللي محفوظ على الجهاز مش هيتأثر.</p>'
+    + '<p style="color:#6b5d4d;line-height:1.9;margin:0 0 18px">الشبكة بطيئة الآن. اضغط «حاول مرة أخرى» — اللي محفوظ على الجهاز مش هيتأثر.</p>'
     + '<button id="kat-retry" type="button" style="font:inherit;font-weight:700;padding:12px 28px;border:0;border-radius:12px;background:#0e3440;color:#fff">حاول تاني</button></div>';
   const b = document.getElementById('kat-retry');
   if (b) b.onclick = () => { b.disabled = true; b.textContent = 'بيحاول…'; init(); };
