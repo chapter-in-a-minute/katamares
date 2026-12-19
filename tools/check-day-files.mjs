@@ -133,6 +133,10 @@ const OPEN_COUNT = new Set(['2027-04-26', '2027-04-27', '2027-04-28', '2027-04-2
   '2028-04-10', '2028-04-11', '2028-04-12', '2028-04-13', '2028-04-14', '2028-04-15']);
 /* خانات مش إلزامية: العظة بتفتح بـ«النبوات» في أيام الصوم (وبتحذف إنجيل العشية)، ومزامير العشية/باكر مش من خانات العظة */
 const OPTIONAL_SLOTS = new Set(['النبوات', 'مزمور العشية', 'مزمور باكر']);
+/* قرار المالك ١٩ ديسمبر ٢٠٢٦: يوم ٢٠٢٦-١٢-٢٠ بشكل جديد — كل عنصر باسمه (title) مش باسم خانة قراءة،
+   وعدد عناصر العظة مختلف من عظة لعظة. مستثنى من فحص الخانات وعدد العناصر، وبس اليوم ده (تاريخ محدد). */
+const TITLE_SHAPE = new Set(['2026-12-20']);
+const REQ_TITLE = ['title', 'ref', 'v', 'x'];
 const notes = [];   /* أيام البصخة: عدد البنود مفتوح */
 function legacyChecks(key, sermons, add) {
   if (!sermons) { add('مفيش sermons ولا sel'); return; }
@@ -188,7 +192,10 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
       /* خانات العظة لازم تكون من خانات اليوم وبنفس ترتيبها (الخريطة مولّدة من days.json).
          الاختياري: النبوات · مزمور العشية · مزمور باكر. والباقي إلزامي — عدا إنجيل العشية في يوم فيه نبوات. */
       const expect = MAP && MAP.get(key) ? MAP.get(key).map(x => x.slot) : null;
-      if (expect && !OPEN_COUNT.has(key)) {
+      if (TITLE_SHAPE.has(key)) {
+        /* شكل جديد بالاسم: مفيش خانات قراءة أصلًا، فبنفحص الاسم والمرجع والنص والربط بس */
+        if (its.length < 1) add('عظة بدون عناصر', { sermon: si + 1 });
+      } else if (expect && !OPEN_COUNT.has(key)) {
         const slotsNow = its.map(it => String(it.slot || '').trim());
         let j = 0, orderOk = true, firstBad = null;
         for (const sl of slotsNow) {
@@ -206,14 +213,14 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
       } else if (its.length < 4 || its.length > 8) add(`عناصر العظة ${its.length} بره المدى ٤-٨`, { sermon: si + 1 });
       const slots = its.map(it => String(it.slot || '').trim());
       /* أيام البصخة: الساعة الواحدة فيها أكتر من قراءة بنفس اسم الخانة، فالتكرار مقصود ومش بنفحصه */
-      if (!OPEN_COUNT.has(key)) {
+      if (!OPEN_COUNT.has(key) && !TITLE_SHAPE.has(key)) {
         if (new Set(slots).size !== slots.length) add('خانة مكررة جوه العظة', { sermon: si + 1 });
         seqs.push({ sermon: si + 1, slots });
       }
       its.forEach((it, ii) => {
         items++;
-        for (const k of REQ) if (!it[k] || !String(it[k]).trim()) add(`العنصر ناقص ${k}`, { sermon: si + 1, item: ii + 1 });
-        if (!String(it.slot || '').trim()) add('العنصر بخانة فاضية', { sermon: si + 1, item: ii + 1 });
+        for (const k of (TITLE_SHAPE.has(key) ? REQ_TITLE : REQ)) if (!it[k] || !String(it[k]).trim()) add(`العنصر ناقص ${k}`, { sermon: si + 1, item: ii + 1 });
+        if (!TITLE_SHAPE.has(key) && !String(it.slot || '').trim()) add('العنصر بخانة فاضية', { sermon: si + 1, item: ii + 1 });
         if (it.ref) { const e = checkRef(it.ref); if (e) add(e, { sermon: si + 1, item: ii + 1, ref: it.ref }); }
         /* ملاحظة مش خطأ: مرجع العنصر بره مدى قراءة اليوم (العظات المنشورة بتستشهد أحيانًا بآية مجاورة أو موازية)
            بعد ما بقى كل الأسفار معروفة (2026-12-16) بقت المقارنة بتشتغل على كل العناصر بدل ما تتخطى
