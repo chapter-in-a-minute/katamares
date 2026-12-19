@@ -219,6 +219,16 @@ function renderGoal(g) {
     const d = J && J.days && J.days[k];
     if (!box.isConnected) return;
     if (!d) { box.innerHTML = '<p class="gnone">هدف اليوم لسه ما اتكتبش — بيتكتب يومًا بيوم على قراءات اليوم نفسه.</p>'; goalSetCount(0); return; }
+    /* ١٩ ديسمبر · هدف اليوم في الشكل الجديد: ٥ نقاط مرقمة بدل الاتجاه + السؤال + العناصر،
+       وسطر «هدف شهر …» يفضل فوقها. الحقول القديمة (goal/direction/elements) لسه مدعومة لباقي الأيام. */
+    const gMonth = d.month && J && J.month_goals ? J.month_goals[d.month] : '';
+    if (Array.isArray(d.points) && d.points.length) {
+      const pl = d.points.map((p, i) => `<li class="gp"><span class="gpn" aria-hidden="true">${AR(i + 1)}</span><span class="gpt">${esc(p)}</span></li>`).join('');
+      box.innerHTML = (gMonth ? `<p class="gmonth" id="goalmonth">هدف شهر ${esc(d.month)}: ${esc(gMonth)}</p>` : '') + `<ol class="gpoints">${pl}</ol>`;
+      const sc = document.querySelector('#goalsec .sc');
+      if (sc) sc.textContent = AR(d.points.length) + ' نقاط';
+      return;
+    }
     const els = d.elements.map(e => {
       /* السند بقى مصفوفة (قرار أبونا ١٦ ديسمبر): بنقبل الكائن القديم والمصفوفة الجديدة، صفر ترحيل. */
       const supList = Array.isArray(e.support) ? e.support : (e.support ? [e.support] : []);
@@ -314,7 +324,20 @@ function render() {
   $('#app').innerHTML = h;
   bind();
   if (has) renderGoal(g);
+  if (has) renderPrayer(g);
   if (has) synLabel();
+}
+
+/* ١٩ ديسمبر · تأمل اليوم في الشكل الجديد: صلاة واحدة بدل شروح الخانات القديمة.
+   النصوص جوه goals.json days[].prayer، وبتتحط مكان محتوى صندوق التأمل لو موجودة. */
+function renderPrayer(g) {
+  const box = document.querySelector('.reflbox'); if (!box) return;
+  const k = goalKey(g);
+  loadGoals().then(J => {
+    const d = J && J.days && J.days[k];
+    if (!box.isConnected || !d || !Array.isArray(d.prayer) || !d.prayer.length) return;
+    box.innerHTML = `<p class="prhead">صلاة</p>` + d.prayer.map(x => `<p class="prline">${esc(x)}</p>`).join('');
+  });
 }
 
 const medKey = p => p[0] + '|' + p[2];
@@ -679,6 +702,16 @@ function fillSelSerm(panel, s) {
     const fa = String(sp0.father || it.fa || '').trim(), qq = String(sp0.quote || it.q || '').trim();
     const src = String(sp0.source || it.src || it.work || '').trim();
     const hasSup = (sp0.type ? sp0.type !== 'none' : true) && fa && qq && src;
+    /* ١٩ ديسمبر · سطر النسبة الجديد (طلب أبونا): نوع السند + اسم الأب + المكان، خط أصغر ولون أهدى.
+       الأنواع: quote «سند حرفي» · malaty «شرح من تفسير …» · writer «شرح الكاتب».
+       الشكل القديم (support.type = father) لسه بيرندر بصندوقه زي ما هو — مفيش تغيير ليه. */
+    const kRaw = String(it.k || '').trim();
+    const kKind = kRaw || (sp0.type === 'father' ? 'quote' : sp0.type === 'نص حرفي' ? 'quote' : sp0.type === 'شرح من تفسيره' ? 'malaty' : sp0.type === 'شرح الكاتب' ? 'writer' : '');
+    const kPlace = String(it.where || sp0.where || '').trim();
+    const kLbl = String(it.lbl || sp0.label || '').trim();
+    const kName = kKind === 'quote' ? fa : kKind === 'malaty' ? (kLbl || 'شرح من تفسير القمص تادرس يعقوب ملطي') : kKind === 'writer' ? 'شرح' : '';
+    const kLine = kName ? `<p class="skind"><span class="skname">${esc(kName)}</span>${kPlace ? `<span class="skwhere"> · ${esc(kPlace)}</span>` : ''}</p>` : '';
+    const kQuote = (kKind === 'quote' && qq && !hasSup) ? `<p class="squote">«${esc(qq)}»</p>` : '';
     /* قرار أبونا ١٦ ديسمبر: السند ما يظهرش. التحقق من وجوده فاضل زي ما هو (hasSup)،
        والعرض بقى الاسم + الاقتباس بس — بلا عمل ولا موضع ولا لينك، والاسم مرة واحدة. */
     const sup = hasSup ? `<p class="ssup"><span class="ssupfa">${esc(fa)}</span> · «${esc(qq)}»</p>` : '';
@@ -688,7 +721,7 @@ function fillSelSerm(panel, s) {
     return `<article class="sel">
       <div class="selhead"><span class="selnum" aria-hidden="true">${i + 1}</span><p class="selk">${esc(ttl)}</p><p class="selmeta">${it.ref ? `<span class="sref">${refHtmlOf(it.ref)}</span>` : ''}</p></div>
       ${gl}${verse ? `<p class="sv">${esc(verse)}</p>` : ''}
-      <p class="sx">${esc(it.x || '')}</p>${sup}</article>`;
+      <p class="sx">${esc(it.x || '')}</p>${sup}${kLine}${kQuote}</article>`;
   }).join('');
   panel.innerHTML = `<div class="sermhead"><button class="sermclose" aria-label="إغلاق">✕</button></div>
     <h3 class="sermt">${esc((s && s.t) || '')}</h3><p class="sermm">${esc((s && s.m) || '')}</p><div class="sels">${body}</div>`;

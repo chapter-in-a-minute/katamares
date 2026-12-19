@@ -917,3 +917,20 @@ header.aerf-hdr .tbtn.thm{width:44px!important;min-width:44px!important;height:4
 .daterow .chg{min-height:44px!important;height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
 .bkhub{min-height:44px!important;height:44px!important;display:inline-flex!important;align-items:center!important}
 footer.appcredit a{display:inline-flex!important;min-height:44px!important;padding:0 6px!important}
+
+/* ١٩ ديسمبر · سطر النسبة تحت الشرح: نوع السند + اسم الأب + المكان. خط أصغر، لون أهدى، سطر واحد بيتقصّر على الموبايل. */
+.skind{margin:8px 0 0;font-size:calc(12px*var(--z,1));line-height:1.55;color:var(--ink2,#5c4b3a);opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skind .skname{font-family:var(--head);font-weight:700}
+.skind .skwhere{opacity:.9}
+.squote{margin:6px 0 0;padding:2px 0 2px 10px;border-inline-start:3px solid rgba(176,141,63,.45);font-size:calc(14.5px*var(--z,1));line-height:1.7;color:var(--ink2,#3b2f24)}
+html[data-theme="dark"] .skind{color:#cbbfa8}
+html[data-theme="dark"] .squote{border-inline-start-color:#4a3a22;color:#e6dcc9}
+
+/* ١٩ ديسمبر · هدف اليوم ٥ نقاط مرقمة + صلاة تأمل اليوم (دفعة كيهك ٢١–٣٠) */
+.gpoints{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.gpoints .gp{display:flex;gap:10px;align-items:flex-start}
+.gpoints .gpn{font-family:var(--head);font-weight:800;color:var(--gold);min-width:22px;font-size:calc(14px*var(--z,1));line-height:1.6}
+.gpoints .gpt{font-size:calc(16.5px*var(--z,1));line-height:var(--lh);color:var(--ink)}
+.prhead{font-family:var(--head);font-weight:800;color:var(--brand2,#7c2233);margin:2px 0 8px;font-size:calc(14px*var(--z,1))}
+.prline{margin:0 0 6px;font-size:calc(16.5px*var(--z,1));line-height:var(--lh);color:var(--ink)}
+html[data-theme="dark"] .gpoints .gpt,html[data-theme="dark"] .prline{color:#e6dcc9}
