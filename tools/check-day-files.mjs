@@ -195,6 +195,9 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
       /* خانات العظة لازم تكون من خانات اليوم وبنفس ترتيبها (الخريطة مولّدة من days.json).
          الاختياري: النبوات · مزمور العشية · مزمور باكر. والباقي إلزامي — عدا إنجيل العشية في يوم فيه نبوات. */
       const expect = MAP && MAP.get(key) ? MAP.get(key).map(x => x.slot) : null;
+      /* قرار المالك ١٩ ديسمبر: القاعدة ٧ عناصر بالظبط في اليوم العادي،
+         والاستثناء الوحيد يوم فيه أقل من ٧ قراءات حقيقية (زي سبت النور ٥) → عناصره = عدد قراءاته. */
+      const expectedItems = expect ? Math.min(7, expect.length) : 7;
       if (TITLE_SHAPE.has(key)) {
         /* شكل جديد بالاسم: مفيش خانات قراءة أصلًا، فبنفحص الاسم والمرجع والنص والربط بس */
         if (its.length < 1) add('عظة بدون عناصر', { sermon: si + 1 });
@@ -213,7 +216,7 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
         if (missing.length) add(`خانات ناقصة: ${missing.join(' · ')}`, { sermon: si + 1 });
       } else if (OPEN_COUNT.has(key)) {
         if (its.length < 5) add(`عناصر العظة ${its.length} أقل من ٥`, { sermon: si + 1 });
-      } else if (its.length < 4 || its.length > 8) add(`عناصر العظة ${its.length} بره المدى ٤-٨`, { sermon: si + 1 });
+      } else if (its.length !== expectedItems) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
       const slots = its.map(it => String(it.slot || '').trim());
       /* ١٩ ديسمبر ٢٠٢٦ · قرار المالك: الشكل الجديد للعظات (العنصر فيه حقل k) بيختار ٧ آيات
          من قراءات اليوم بحرية، فممكن آيتين من نفس الخانة لما آيات اليوم ما تكفيش ٤٩ خانة مختلفة.
@@ -221,7 +224,7 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
          كل الخانات) · قراءة واحدة مكررة كحد أقصى في العظة · والمرجع لازم يكون جوه مدى قراءة اليوم. */
       const isNewShape = its.some(it => it.k);
       if (isNewShape) {
-        if (its.length !== 7) add(`عناصر العظة ${its.length} مش ٧`, { sermon: si + 1 });
+        if (its.length !== expectedItems) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
         if (expect) {
           const bad = slots.filter(sl => !expect.includes(sl));
           if (bad.length) add(`خانات مش من خانات اليوم: ${[...new Set(bad)].join(' · ')}`, { sermon: si + 1 });
