@@ -46,7 +46,7 @@ function fitDayBtn() {
   const fam = getComputedStyle(b).fontFamily;
   const cv = document.createElement('canvas').getContext('2d');
   cv.font = '800 17px ' + fam;
-  const wd = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const wd = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   const od = ['الأول','الثاني','الثالث','الرابع','الخامس'];
   let max = 0;
   wd.forEach(d => od.forEach(o => { const w = cv.measureText(d + ' ' + o).width; if (w > max) max = w; }));
