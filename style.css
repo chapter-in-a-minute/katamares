@@ -940,7 +940,7 @@ html[data-theme="dark"] .gpoints .gpt,html[data-theme="dark"] .prline{color:#e6d
    الحالة المفتوحة والمقفولة بنفس الدرجة، ومفيش أي تاب تاني اتغيّر. */
 .sermrow.sermtop .sermbtn:not(.reflbtn){display:flex}
 .sermrow.reflrow .sermbtn.reflbtn{display:none}
-.pairbtn,.pairbtn[aria-expanded=true]{background:var(--sech-bg);border-color:var(--sech-line);color:var(--sech-ink)}
+.pairbtn,.pairbtn[aria-expanded=true]{background:#FCF8EE;border-color:var(--sech-line);color:var(--sech-ink)}
 .pairbtn:active{background:var(--sech-bg);filter:brightness(.95)}
 html[data-theme=dark] .pairbtn,html[data-theme=dark] .pairbtn[aria-expanded=true],html.dark .pairbtn,html.dark .pairbtn[aria-expanded=true]{background:var(--sech-bg);border-color:var(--sech-line);color:var(--sech-ink)}
 .sermbtn:not(.reflbtn){background:var(--sech-bg)!important;border-color:var(--sech-line)!important}

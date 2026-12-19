@@ -196,7 +196,7 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
       if (TITLE_SHAPE.has(key)) {
         /* شكل جديد بالاسم: مفيش خانات قراءة أصلًا، فبنفحص الاسم والمرجع والنص والربط بس */
         if (its.length < 1) add('عظة بدون عناصر', { sermon: si + 1 });
-      } else if (expect && !OPEN_COUNT.has(key)) {
+      } else if (expect && !OPEN_COUNT.has(key) && !its.some(it => it.k)) {
         const slotsNow = its.map(it => String(it.slot || '').trim());
         let j = 0, orderOk = true, firstBad = null;
         for (const sl of slotsNow) {
@@ -213,8 +213,22 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
         if (its.length < 5) add(`عناصر العظة ${its.length} أقل من ٥`, { sermon: si + 1 });
       } else if (its.length < 4 || its.length > 8) add(`عناصر العظة ${its.length} بره المدى ٤-٨`, { sermon: si + 1 });
       const slots = its.map(it => String(it.slot || '').trim());
+      /* ١٩ ديسمبر ٢٠٢٦ · قرار المالك: الشكل الجديد للعظات (العنصر فيه حقل k) بيختار ٧ آيات
+         من قراءات اليوم بحرية، فممكن آيتين من نفس الخانة لما آيات اليوم ما تكفيش ٤٩ خانة مختلفة.
+         القواعد للشكل ده: ٧ عناصر بالظبط · كل الخانات من خانات اليوم (بدون شرط الترتيب أو تغطية
+         كل الخانات) · قراءة واحدة مكررة كحد أقصى في العظة · والمرجع لازم يكون جوه مدى قراءة اليوم. */
+      const isNewShape = its.some(it => it.k);
+      if (isNewShape) {
+        if (its.length !== 7) add(`عناصر العظة ${its.length} مش ٧`, { sermon: si + 1 });
+        if (expect) {
+          const bad = slots.filter(sl => !expect.includes(sl));
+          if (bad.length) add(`خانات مش من خانات اليوم: ${[...new Set(bad)].join(' · ')}`, { sermon: si + 1 });
+          const dups = slots.length - new Set(slots).size;
+          if (dups > 1) add(`خانة مكررة أكتر من مرة في العظة (${dups} تكرار)`, { sermon: si + 1 });
+        }
+      }
       /* أيام البصخة: الساعة الواحدة فيها أكتر من قراءة بنفس اسم الخانة، فالتكرار مقصود ومش بنفحصه */
-      if (!OPEN_COUNT.has(key) && !TITLE_SHAPE.has(key)) {
+      if (!OPEN_COUNT.has(key) && !TITLE_SHAPE.has(key) && !isNewShape) {
         if (new Set(slots).size !== slots.length) add('خانة مكررة جوه العظة', { sermon: si + 1 });
         seqs.push({ sermon: si + 1, slots });
       }
@@ -230,11 +244,14 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
         if (expect && it.ref) {
           const k2 = expect.indexOf(String(it.slot || '').trim());
           const dayRd = k2 > -1 ? MAP.get(key)[k2].ref : null;
-          if (dayRd && !refInside(it.ref, dayRd)) {
+          if (dayRd && !refInside(it.ref, dayRd) && !isNewShape) {
             const partsOf = r => String(r).split('·').map(x => x.trim()).filter(Boolean).map(parseRefPart);
             const A = partsOf(it.ref), B = partsOf(dayRd);
             const sameChapter = A.length && A.every(a => a && B.some(b => b && b.book === a.book && a.ranges.every(([c]) => b.ranges.some(([d]) => c === d))));
-            if (!sameChapter) notes.push({ day: key, sermon: si + 1, slot: it.slot, ref: it.ref, dayRef: dayRd });
+            if (!sameChapter) {
+              if (isNewShape) add(`مرجع بره مدى قراءة اليوم: ${it.ref} (اليوم: ${dayRd})`, { sermon: si + 1, item: ii + 1 });
+              else notes.push({ day: key, sermon: si + 1, slot: it.slot, ref: it.ref, dayRef: dayRd });
+            }
           }
         }
       });
