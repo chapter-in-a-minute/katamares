@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-2878">
+<meta name="app-build" content="kat-metabuild-2879">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -16,9 +16,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عظات يومية">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=kat-metabuild-2878">
+<link rel="stylesheet" href="style.css?v=kat-metabuild-2879">
 <link rel="stylesheet" href="/shared/datewheel.css">
-<link rel="stylesheet" href="appbar.css?v=kat-metabuild-2878">
+<link rel="stylesheet" href="appbar.css?v=kat-metabuild-2879">
 <style id="kap-align-katamares">
 /* قاعدة أبونا ١٢ ديسمبر: كل الكروت والصناديق والأزرار على نفس العمود ونفس الهوامش. */
 html #app main .sec>.sech{width:100%!important;max-width:none!important;margin-inline:0!important;box-sizing:border-box!important}
@@ -218,23 +218,15 @@ html #app main .sermrow>.sermbox{flex:1 1 100%!important;width:100%!important;mi
 <div id="app" aria-live="polite"></div>
 <noscript>يحتاج التطبيق إلى تفعيل جافاسكريبت.</noscript>
 <script>window.LITE = { base: '/katamares/', maxSermons: 0 };</script>
-<script src="coptic.js?v=kat-metabuild-2878"></script>
-<script src="seasons.js?v=kat-metabuild-2878"></script>
+<script src="coptic.js?v=kat-metabuild-2879"></script>
+<script src="seasons.js?v=kat-metabuild-2879"></script>
 <script src="/shared/datewheel.js" defer></script>
-<script src="app.js?v=kat-metabuild-2878" defer></script>
+<script src="app.js?v=kat-metabuild-2879" defer></script>
 <style>.appcredit{padding:10px 18px 14px;text-align:center}.appcredit p{color:#6b5d4d;font-size:.7rem;opacity:.85;line-height:1.7;margin:0}html[data-theme="dark"] .appcredit p{color:#b3a693}</style><footer class="appcredit"><p>تم تصميم وتطوير هذا التطبيق تحت إشراف <span class="credit-name">القس تاوضروس ربيع ويصا</span> وهدفه مساعدة الكاهن والخادم في خدمتهم · <a href="/privacy/" style="color:inherit;text-decoration:underline;text-underline-offset:2px">الخصوصية</a></p></footer>
-<script src="appbar.js?v=kat-metabuild-2878" defer></script>
+<script src="appbar.js?v=kat-metabuild-2879" defer></script>
 <script src="/boot-guard.js" defer></script>
 <script src="/update-pill.js" defer></script>
 <script>/* رجوع خطوة واحدة داخل الموقع: خطوة للخلف، والصفحة الأب لو مفيش خطوة، وممنوع الخروج بره الموقع */(function(){var K='site-nav-v1',S='a.bk[href],a.tbk[href],a.bkhub[href],a[data-back][href],a.back[href],a[aria-label="رجوع"][href],a.home[aria-label="رجوع"][href],.appbar-back[href]',c=location.pathname+location.search,s=[];try{s=JSON.parse(sessionStorage.getItem(K)||'[]')||[]}catch(e){s=[]}if(s[s.length-1]!==c){if(s.length>1&&s[s.length-2]===c)s.pop();else s.push(c);try{sessionStorage.setItem(K,JSON.stringify(s.slice(-40)))}catch(e){}}var d=s.length>1;document.addEventListener('click',function(e){if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var t=e.target&&e.target.closest?e.target.closest(S):null;if(!t)return;var h=t.getAttribute('href')||'';if(!h||h.charAt(0)==='#')return;var u;try{u=new URL(h,location.href)}catch(x){return}if(u.origin!==location.origin)return;if(u.pathname+u.search===c&&!u.hash)return;if((t.classList&&t.classList.contains('bkhub'))||(u.pathname==='/'&&!u.search&&!u.hash))return;e.preventDefault();e.stopPropagation();if(d&&history.length>1){history.back();return}location.href=u.pathname+u.search+u.hash},true)})();</script>
-<script id="hdr-layout-js">
-(function(){var app=document.getElementById('app');if(!app)return;
-function place(){var th=app.querySelector('.tplhead');if(!th)return;
-var d=app.querySelector('.daybar'),c=app.querySelector('#chg');if(!d&&!c)return;
-var w=th.querySelector(':scope>.hdl');if(!w){w=document.createElement('div');w.className='hdl daterow';th.appendChild(w);}
-if(d&&d.parentNode!==w)w.appendChild(d);if(c&&c.parentNode!==w)w.appendChild(c);}
-new MutationObserver(place).observe(app,{childList:true});place();})();
-</script>
 <style id="back-pill">/* حبة «رجوع» موحّدة 78×34 تحت زر الوضع الداكن على اليمين */
 #backPill{position:fixed;width:78px!important;min-width:78px!important;height:44px!important;min-height:44px!important;max-height:44px!important;box-sizing:border-box;border-radius:18px;border:1px solid #A97B22;background:#FFFFFF;color:#7C2233;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;font:800 14px/1 "Almarai",system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;z-index:60}
 #backPill::before{content:"\2039";font-size:17px;line-height:1;color:#a97b22}
@@ -268,39 +260,6 @@ html[data-theme="dark"] #app .tplhead>#th .i-moon,html.dark #app .tplhead>#th .i
 #app .picker .seg>#hm{flex:0 0 auto!important;width:auto!important;min-width:64px!important;height:44px!important;min-height:44px!important;padding:0 14px!important;border-radius:999px!important;border:1.5px solid #b08d3f!important;background:#FFFFFF!important;color:#7a1f2b!important;font-family:var(--head)!important;font-weight:800!important;font-size:calc(14px*var(--z,1))!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 2px 6px rgba(90,60,30,.12)!important}
 html[data-theme=dark] #app .picker .seg>#hm,html.dark #app .picker .seg>#hm{background:#241d17!important;color:#e5bd6a!important;border-color:rgba(217,179,106,.65)!important;box-shadow:0 2px 8px rgba(0,0,0,.45)!important}
 </style>
-<a id="backPill" class="bkhub" href="/" aria-label="رجوع" data-back>رجوع</a>
-<script>/* مكان الحبة: تحت زر الوضع الداكن على اليمين، ولو مفيش زر وضع تبقى يمين فوق */
-(function(){var p=document.getElementById('backPill');if(!p)return;
-function place(){var t=document.querySelector('.tbtn.thm,[data-theme-toggle],#thm,.thm');
- var d=document.querySelector('#app .tplhead>.hdl>.daybar');
- if(d){var dr=d.getBoundingClientRect();if(dr.width>0){
-   p.style.setProperty('top',Math.round(dr.top)+'px','important');   /* ثابتة: إحداثيات الشاشة مش الصفحة */
-   p.style.setProperty('right','16px','important');
-   /* طلب أبونا ١٣ ديسمبر: القمر يطلع فوق «رجوع» وفي منتصفه أفقيًا */
-   var moon=document.querySelector('#app .tplhead>#th');
-   var th=document.querySelector('#app .tplhead');
-   if(moon&&th){var pr=p.getBoundingClientRect(),tr=th.getBoundingClientRect(),mr=moon.getBoundingClientRect();
-     if(mr.width&&pr.width){
-       moon.style.setProperty('position','absolute','important');
-       moon.style.setProperty('left',Math.round(pr.left-tr.left+(pr.width-mr.width)/2)+'px','important');
-       moon.style.setProperty('top',Math.round(pr.top-tr.top-mr.height-6)+'px','important');
-       moon.style.setProperty('right','auto','important');
-     }}
-   return;}}
- var W=document.documentElement.clientWidth||390;
- if(t){var r=t.getBoundingClientRect();if(r.width>0){
-   var top=Math.round(r.top+(window.pageYOffset||0));
-   /* طلب أبونا ١٣ ديسمبر: «رجوع» فوق جنب زر الوضع في نفس الصف، مش تحته */
-   top = Math.round(r.top);
-   p.style.setProperty('top',top+'px','important');
-   p.style.setProperty('right',Math.round(window.innerWidth-r.left+8)+'px','important');
-   return}}
- p.style.setProperty('top','8px','important');p.style.setProperty('right','14px','important');}
-function hideLbl(){var lbs=document.querySelectorAll('a.ib .bl,a.tbk .bl,a.bk .bl,a.ib .lbl,a.tbk .lbl');for(var i=0;i<lbs.length;i++)lbs[i].style.setProperty('display','none','important')}
-function all(){place();hideLbl()}
-all();setTimeout(all,250);setTimeout(all,900);setTimeout(all,1800);setTimeout(all,3000);
-try{new MutationObserver(hideLbl).observe(document.body,{childList:true,subtree:true})}catch(e){}
-addEventListener('resize',place,{passive:true});})();</script>
 
 
 <style id="read-width-and-pill">
@@ -356,50 +315,6 @@ body:has(#up-pill.on) #app{padding-bottom:0!important}
   #app .tplhead>.hdl{left:64px!important}
 }
 </style>
-<script id="hdr-rows-js">
-/* ترتيب صف الهيدر على الموبايل: زر الوضع شمال · الأيقونة نص · «رجوع» يمين (بيتعمل في السكربت بتاعه)،
-   وحبة اليوم + «إخفاء التاريخ» في صف تحتها. بنحط القيم inline عشان تغلب أي قاعدة تانية. */
-(function(){
-  function fix(){
-    var t=document.getElementById('th');
-    if(t){ t.style.setProperty('left','auto','important'); t.style.setProperty('right','0px','important'); }
-    var h=document.querySelector('.tplhead .hdl'); if(!h) return;
-    var c0=h.querySelector('.chg');
-    var hh=document.querySelector('.tplhead h1'), bk=document.querySelector('.tplhead>.bk');
-    /* طلب أبونا ١٢ ديسمبر: صف «السبت/رجوع» ينزل تحت العنوان — مش حاجز بين اللوجو والعنوان.
-       التخطيط flex بالترتيب: اللوجو ١ · العنوان ٢ · صف الحبايب ٣ (فيه قواعد order قديمة لازم تتغلب) */
-    if(hh && hh.nextElementSibling!==h) hh.after(h);
-    try{
-      if(bk) bk.style.setProperty('order','1','important');
-      if(hh) hh.style.setProperty('order','2','important');
-      h.style.setProperty('order','3','important');
-      void h.offsetHeight;   /* إجبار إعادة التخطيط قبل القياس */
-    }catch(e){}
-    h.style.removeProperty('top'); h.style.removeProperty('left'); h.style.removeProperty('right');
-    h.style.setProperty('position','static','important');
-    h.style.setProperty('width','100%','important');
-    h.style.setProperty('display','flex','important');
-    h.style.setProperty('flex-direction','row','important');
-    h.style.setProperty('align-items','center','important');
-    h.style.setProperty('justify-content','flex-end','important');
-    h.style.setProperty('gap','8px','important');
-    h.style.setProperty('margin-top','2px','important');
-    /* العنوان يلزق تحت اللوجو بفراغ ٣px — محسوب من القياس الفعلي */
-    try{
-      if(hh&&bk){
-        var cs=getComputedStyle(hh), m=parseFloat(cs.marginTop)||0;
-        var base=hh.getBoundingClientRect().top-m;
-        var nm=Math.round(bk.getBoundingClientRect().bottom+3-base);
-        if(Math.abs(nm-m)>0.5) hh.style.setProperty('margin-top',nm+'px','important');
-      }
-    }catch(e){}
-    if(c0){ c0.style.removeProperty('width'); c0.style.removeProperty('padding'); }
-  }
-  fix(); setTimeout(fix,300); setTimeout(fix,1200);
-  addEventListener('resize',fix,{passive:true});
-  try{ new MutationObserver(fix).observe(document.getElementById('app')||document.body,{childList:true,subtree:true}); }catch(e){}
-})();
-</script>
 <style id="density">
 /* كثافة العرض (قاعدة أبونا لكل التطبيقات): الزرار ٣٦px ظاهر و٤٤px منطقة لمس شفافة،
    حشو أفقي ١٢، مسافات ٨، حشو كارت ١٢، وعناوين الأقسام سطر رفيع. */
@@ -618,6 +533,71 @@ html #app .sermrow.sermtop>.sermbtn:not(.reflbtn) .sh{font-size:calc(min(15px,3.
 #app .sermrow.sermtop>.sermbtn:not(.reflbtn) .chev{color:#7a5410!important}
 html[data-theme="dark"] #app .sermrow.sermtop>.sermbtn:not(.reflbtn) .sh,html.dark #app .sermrow.sermtop>.sermbtn:not(.reflbtn) .sh,html[data-theme="dark"] #app .sermrow.sermtop>.sermbtn:not(.reflbtn) .chev,html.dark #app .sermrow.sermtop>.sermbtn:not(.reflbtn) .chev{color:#ecc875!important}
 html[data-theme="dark"] #app .sermrow.sermtop>.sermbtn:not(.reflbtn),html.dark #app .sermrow.sermtop>.sermbtn:not(.reflbtn){background:var(--sech-bg)!important;border-color:var(--sech-line)!important}
+</style>
+<style id="hdr-grid-v2">
+/* ===== ١٩ ديسمبر ٢٠٢٦ · هيدر «عظات يومية»: تخطيط واحد ثابت بالـCSS، صفر تحريك بالجافاسكريبت ===== */
+html #app .tplhead.hdr2{
+  display:grid!important;
+  grid-template-columns:88px minmax(0,1fr) 110px!important;
+  grid-template-areas:"r1 ic l1" "r2 ti l2"!important;
+  column-gap:10px!important;row-gap:6px!important;
+  align-items:start!important;justify-items:center!important;
+  width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;
+  position:relative!important;margin:0!important;padding:0!important;
+}
+html #app .tplhead.hdr2>.hdl{
+  display:contents!important;position:static!important;inset:auto!important;
+  width:auto!important;max-width:none!important;margin:0!important;padding:0!important;z-index:auto!important;
+}
+html #app#app .tplhead.hdr2>.hdl>#chg{
+  grid-area:l1!important;order:0!important;align-self:end!important;
+  position:relative!important;inset:auto!important;
+  width:110px!important;min-width:0!important;max-width:110px!important;
+  height:44px!important;min-height:44px!important;
+  padding:0 8px!important;margin:0!important;
+  font-size:calc(13px*var(--z,1))!important;white-space:nowrap!important;z-index:auto!important;
+}
+html #app .tplhead.hdr2>.hdl>.daybar{
+  grid-area:l2!important;order:0!important;
+  position:relative!important;inset:auto!important;
+  width:110px!important;height:44px!important;min-height:44px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  margin:0!important;padding:0!important;z-index:auto!important;
+}
+html #app .tplhead.hdr2>.hdl>.daybar .daybtn{
+  position:relative!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+  height:44px!important;min-height:44px!important;
+  padding:0 8px!important;margin:0!important;
+  font-size:calc(13px*var(--z,1))!important;white-space:nowrap!important;
+}
+html #app .tplhead.hdr2>.hdl>.daybar .daybtn .dn{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html #app .tplhead.hdr2>.bk{
+  grid-area:ic!important;position:static!important;inset:auto!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-height:0!important;margin:0!important;padding:0!important;
+}
+html #app .tplhead.hdr2>.bk img{width:60px!important;height:60px!important;display:block!important}
+html #app .tplhead.hdr2>h1{
+  grid-area:ti!important;position:static!important;
+  margin:0!important;padding:0!important;max-width:100%!important;
+  text-align:center!important;transform:none!important;white-space:normal!important;
+}
+html #app .tplhead.hdr2>h1 small{max-width:100%!important;margin-inline:auto!important;white-space:normal!important}
+html #app .tplhead.hdr2>#th#th{
+  grid-area:r1!important;align-self:end!important;
+  position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  width:44px!important;min-width:44px!important;max-width:44px!important;
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+  margin:0!important;padding:0!important;z-index:auto!important;
+}
+html body #app .tplhead.hdr2>#backPill#backPill{
+  grid-area:r2!important;
+  position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  width:88px!important;min-width:88px!important;max-width:88px!important;
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+  margin:0!important;padding:0!important;z-index:auto!important;
+}
 </style>
 </body>
 </html>
