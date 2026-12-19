@@ -947,3 +947,11 @@ html[data-theme=dark] .pairbtn,html[data-theme=dark] .pairbtn[aria-expanded=true
 .sermbtn:not(.reflbtn) .sh,.sermbtn:not(.reflbtn) .chev,.sermbtn:not(.reflbtn) .mtxt{color:var(--sech-ink)!important}
 html[data-theme=dark] .sermbtn:not(.reflbtn),html.dark .sermbtn:not(.reflbtn){background:var(--sech-bg)!important;border-color:var(--sech-line)!important}
 html[data-theme=dark] .sermbtn:not(.reflbtn) .sh,html[data-theme=dark] .sermbtn:not(.reflbtn) .chev,html.dark .sermbtn:not(.reflbtn) .sh,html.dark .sermbtn:not(.reflbtn) .chev{color:var(--sech-ink)!important}
+
+/* ١٩ ديسمبر (تكليف أبونا الكامل للتابات): «عظات» بمقاس تاب «باكر/قداس» بالظبط (عرض تلقائي ١٧٤×٥٠ على ٣٩٠،
+   padding 8px 22px، radius 999px، نفس حجم الخط 19.71px)، و«تأمل اليوم» بمقاس «هدف اليوم» (خانة 1fr في نفس الصف).
+   ولون النص للتلاتة = درجة تاب تأمل #7a5410 (dark: #ecc875). */
+.sermrow.sermtop .sermbtn:not(.reflbtn){width:auto!important;margin:8px auto 0!important;padding:8px 22px!important;min-height:50px!important;height:50px!important;border-radius:999px!important}
+.sermrow.sermtop .sermbtn:not(.reflbtn) .sh{font-size:calc(17px*var(--z))!important;color:#7a5410!important}
+.sermrow.sermtop .sermbtn:not(.reflbtn) .chev{color:#7a5410!important}
+html[data-theme=dark] .sermrow.sermtop .sermbtn:not(.reflbtn) .sh,html[data-theme=dark] .sermrow.sermtop .sermbtn:not(.reflbtn) .chev,html.dark .sermrow.sermtop .sermbtn:not(.reflbtn) .sh,html.dark .sermrow.sermtop .sermbtn:not(.reflbtn) .chev{color:#ecc875!important}

@@ -318,7 +318,7 @@ function render() {
     /* ١٩ ديسمبر · طلب أبونا: «عظات» واخد مكان «تأمل» (التاب العريض فوق)، و«تأمل» بقى كبسولة
        جنب «هدف اليوم». المحتوى زي ما هو، والترتيب بس اللي اتبدّل. */
     h += secHtml(blk, c) + `<div class="sermrow sermtop">` + sermBlock(g) + `</div>`;
-    h += `<div class="pairrow"><button class="pairbtn" type="button" data-pair="goal" aria-expanded="false">هدف اليوم</button><button class="pairbtn" type="button" data-pair="refl" aria-expanded="false">تأمل</button></div>`;
+    h += `<div class="pairrow"><button class="pairbtn" type="button" data-pair="goal" aria-expanded="false">هدف اليوم</button><button class="pairbtn" type="button" data-pair="refl" aria-expanded="false">تأمل اليوم</button></div>`;
     h += goalHtml(g) + (synHosted ? '' : synSection(c));
     h += `<div class="sermrow reflrow">` + reflBlock(blk) + `</div>`;
   }
@@ -867,7 +867,7 @@ function reflBlock(blk) {
     if (rows) { const nm = secName0(sec); body += `<h4 class="rsec">${esc(nm === 'قداس' ? 'القداس' : nm)}</h4>${rows}`; }
   }
   if (!n) return '';
-  return `<button class="sermbtn reflbtn" aria-expanded="false"><span class="sh">تأمل</span><span class="chev">▾</span></button>
+  return `<button class="sermbtn reflbtn" aria-expanded="false"><span class="sh">تأمل اليوم</span><span class="chev">▾</span></button>
     <div class="sermbox reflbox">${body}</div>`;
 }
 
