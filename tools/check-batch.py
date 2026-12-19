@@ -137,6 +137,15 @@ def _loose(nm):
     if nm.startswith('ال'): nm = nm[2:]
     return nm
 
+# ===== ١٩ ديسمبر ٢٠٢٦: أسماء الأسفار كانت بتتجاب من صفحات merged-multi بس،
+# فلما الملف ده مش موجود في مجلد الفحص كان كل مرجع بيطلع «سفر-غير-معروف»
+# حتى في أيام منشورة ومقبولة. المصدر الصح للأسفار موجود في الريبو نفسه.
+for _b in json.load(open(REPO + '/data/book-aliases.json'))['books']:
+    _bid = str(_b.get('id'))
+    for _n in [_b.get('name', '')] + list(_b.get('aliases') or []):
+        if _n:
+            NAME2ID.setdefault(norm_ar(_n), set()).add(_bid)
+
 NAME2ID_L = {}
 for _nm, _ids in NAME2ID.items():
     NAME2ID_L.setdefault(_loose(_nm), set()).update(_ids)
