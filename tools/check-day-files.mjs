@@ -184,7 +184,9 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
   if (sel.sermons) {
     v2days++;
     /* عدد العظات المسموح ٧ إلى ١٠: الأيام القديمة ٧، والشكل الجديد المعتمد ١٠ */
-    if (!TITLE_SHAPE.has(key) && (sel.sermons.length < 7 || sel.sermons.length > 10)) add(`عدد العظات ${sel.sermons.length} برّه المدى ٧–١٠`);
+    /* أيام البصخة عدد عظاتها بيختلف (ساعات اليوم) — فالمدى ٧–١٠ لباقي الأيام بس */
+    if (!TITLE_SHAPE.has(key) && !OPEN_COUNT.has(key) && (sel.sermons.length < 7 || sel.sermons.length > 10)) add(`عدد العظات ${sel.sermons.length} برّه المدى ٧–١٠`);
+    if (OPEN_COUNT.has(key) && sel.sermons.length < 1) add('مفيش عظات');
     if (TITLE_SHAPE.has(key) && sel.sermons.length < 1) add('مفيش عظات');
     const seqs = [];
     sel.sermons.forEach((s, si) => {
@@ -215,7 +217,7 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
         const missing = mandatory.filter(x => !slotsNow.includes(x));
         if (missing.length) add(`خانات ناقصة: ${missing.join(' · ')}`, { sermon: si + 1 });
       } else if (OPEN_COUNT.has(key)) {
-        if (its.length < 5) add(`عناصر العظة ${its.length} أقل من ٥`, { sermon: si + 1 });
+        if (its.length < 1) add('عظة فاضية — صفر عناصر', { sermon: si + 1 });
       } else if (its.length !== expectedItems) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
       const slots = its.map(it => String(it.slot || '').trim());
       /* ١٩ ديسمبر ٢٠٢٦ · قرار المالك: الشكل الجديد للعظات (العنصر فيه حقل k) بيختار ٧ آيات
@@ -223,7 +225,9 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
          القواعد للشكل ده: ٧ عناصر بالظبط · كل الخانات من خانات اليوم (بدون شرط الترتيب أو تغطية
          كل الخانات) · قراءة واحدة مكررة كحد أقصى في العظة · والمرجع لازم يكون جوه مدى قراءة اليوم. */
       const isNewShape = its.some(it => it.k);
-      if (isNewShape) {
+      /* قرار المالك ١٩ ديسمبر: أيام البصخة (OPEN_COUNT) مستثناة من فحص الشكل الجديد كمان —
+         عدد العناصر والخانات المكررة، لأن البصخة بتتقرا بالساعات وبتكرر الخانة بشكل مقصود. */
+      if (isNewShape && !OPEN_COUNT.has(key)) {
         if (its.length !== expectedItems) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
         if (expect) {
           const bad = slots.filter(sl => !expect.includes(sl));
