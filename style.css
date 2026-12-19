@@ -934,3 +934,16 @@ html[data-theme="dark"] .squote{border-inline-start-color:#4a3a22;color:#e6dcc9}
 .prhead{font-family:var(--head);font-weight:800;color:var(--brand2,#7c2233);margin:2px 0 8px;font-size:calc(14px*var(--z,1))}
 .prline{margin:0 0 6px;font-size:calc(16.5px*var(--z,1));line-height:var(--lh);color:var(--ink)}
 html[data-theme="dark"] .gpoints .gpt,html[data-theme="dark"] .prline{color:#e6dcc9}
+
+/* ===== ١٩ ديسمبر · طلب أبونا: تبديل تاب «عظات» مع تاب «تأمل» + التلات تابات بنفس درجة لون «تأمل» =====
+   المرجع: لون تاب تأمل الحالي = --sech-bg / --sech-line / --sech-ink (نفس لون رؤوس الأقسام).
+   الحالة المفتوحة والمقفولة بنفس الدرجة، ومفيش أي تاب تاني اتغيّر. */
+.sermrow.sermtop .sermbtn:not(.reflbtn){display:flex}
+.sermrow.reflrow .sermbtn.reflbtn{display:none}
+.pairbtn,.pairbtn[aria-expanded=true]{background:var(--sech-bg);border-color:var(--sech-line);color:var(--sech-ink)}
+.pairbtn:active{background:var(--sech-bg);filter:brightness(.95)}
+html[data-theme=dark] .pairbtn,html[data-theme=dark] .pairbtn[aria-expanded=true],html.dark .pairbtn,html.dark .pairbtn[aria-expanded=true]{background:var(--sech-bg);border-color:var(--sech-line);color:var(--sech-ink)}
+.sermbtn:not(.reflbtn){background:var(--sech-bg)!important;border-color:var(--sech-line)!important}
+.sermbtn:not(.reflbtn) .sh,.sermbtn:not(.reflbtn) .chev,.sermbtn:not(.reflbtn) .mtxt{color:var(--sech-ink)!important}
+html[data-theme=dark] .sermbtn:not(.reflbtn),html.dark .sermbtn:not(.reflbtn){background:var(--sech-bg)!important;border-color:var(--sech-line)!important}
+html[data-theme=dark] .sermbtn:not(.reflbtn) .sh,html[data-theme=dark] .sermbtn:not(.reflbtn) .chev,html.dark .sermbtn:not(.reflbtn) .sh,html.dark .sermbtn:not(.reflbtn) .chev{color:var(--sech-ink)!important}

@@ -315,10 +315,12 @@ function render() {
   } else {
     /* الترتيب (طلب أبونا): تأمل ← ثم كبسولتا «هدف اليوم» و«عظات» جنب بعض ← عن التطبيق.
        الكبسولتان بديل رأس القسم: المحتوى بيتفتح تحتهما بعرض الشاشة زي ما هو. */
-    h += secHtml(blk, c) + `<div class="sermrow">` + reflBlock(blk) + `</div>`;
-    h += `<div class="pairrow"><button class="pairbtn" type="button" data-pair="goal" aria-expanded="false">هدف اليوم</button><button class="pairbtn" type="button" data-pair="serm" aria-expanded="false">عظات</button></div>`;
+    /* ١٩ ديسمبر · طلب أبونا: «عظات» واخد مكان «تأمل» (التاب العريض فوق)، و«تأمل» بقى كبسولة
+       جنب «هدف اليوم». المحتوى زي ما هو، والترتيب بس اللي اتبدّل. */
+    h += secHtml(blk, c) + `<div class="sermrow sermtop">` + sermBlock(g) + `</div>`;
+    h += `<div class="pairrow"><button class="pairbtn" type="button" data-pair="goal" aria-expanded="false">هدف اليوم</button><button class="pairbtn" type="button" data-pair="refl" aria-expanded="false">تأمل</button></div>`;
     h += goalHtml(g) + (synHosted ? '' : synSection(c));
-    h += `<div class="sermrow">` + sermBlock(g) + `</div>`;
+    h += `<div class="sermrow reflrow">` + reflBlock(blk) + `</div>`;
   }
   h += footBlock() + indexPill() + `</main>`;
   $('#app').innerHTML = h;
@@ -1065,7 +1067,9 @@ function bind() {
   });
   /* كبسولتا «هدف اليوم» و«عظات»: بيفتحوا الأقسام اللي رؤوسها اتشالت، والمحتوى بيفضل بعرض الشاشة */
   document.querySelectorAll('.pairbtn').forEach(b => b.onclick = () => {
-    const src = b.dataset.pair === 'goal' ? document.querySelector('#goalsec .sech') : document.querySelector('.sermbtn:not(.reflbtn)');
+    const src = b.dataset.pair === 'goal' ? document.querySelector('#goalsec .sech')
+      : b.dataset.pair === 'refl' ? document.querySelector('.sermbtn.reflbtn')
+      : document.querySelector('.sermbtn:not(.reflbtn)');
     if (!src) return;
     src.click();
     b.setAttribute('aria-expanded', src.getAttribute('aria-expanded') === 'true' ? 'true' : 'false');
