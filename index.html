@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="kat-metabuild-3090">
+<meta name="app-build" content="kat-metabuild-3100">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -16,9 +16,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عظات يومية">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=kat-metabuild-3090">
+<link rel="stylesheet" href="style.css?v=kat-metabuild-3100">
 <link rel="stylesheet" href="/shared/datewheel.css">
-<link rel="stylesheet" href="appbar.css?v=kat-metabuild-3090">
+<link rel="stylesheet" href="appbar.css?v=kat-metabuild-3100">
 <style id="kap-align-katamares">
 /* قاعدة أبونا ١٢ ديسمبر: كل الكروت والصناديق والأزرار على نفس العمود ونفس الهوامش. */
 html #app main .sec>.sech{width:100%!important;max-width:none!important;margin-inline:0!important;box-sizing:border-box!important}
@@ -218,12 +218,12 @@ html #app main .sermrow>.sermbox{flex:1 1 100%!important;width:100%!important;mi
 <div id="app" aria-live="polite"></div>
 <noscript>يحتاج التطبيق إلى تفعيل جافاسكريبت.</noscript>
 <script>window.LITE = { base: '/katamares/', maxSermons: 0 };</script>
-<script src="coptic.js?v=kat-metabuild-3090"></script>
-<script src="seasons.js?v=kat-metabuild-3090"></script>
+<script src="coptic.js?v=kat-metabuild-3100"></script>
+<script src="seasons.js?v=kat-metabuild-3100"></script>
 <script src="/shared/datewheel.js" defer></script>
-<script src="app.js?v=kat-metabuild-3090" defer></script>
+<script src="app.js?v=kat-metabuild-3100" defer></script>
 <style>.appcredit{padding:10px 18px 14px;text-align:center}.appcredit p{color:#6b5d4d;font-size:.7rem;opacity:.85;line-height:1.7;margin:0}html[data-theme="dark"] .appcredit p{color:#b3a693}</style><footer class="appcredit"><p>تم تصميم وتطوير هذا التطبيق تحت إشراف <span class="credit-name">القس تاوضروس ربيع ويصا</span> وهدفه مساعدة الكاهن والخادم في خدمتهم · <a href="/privacy/" style="color:inherit;text-decoration:underline;text-underline-offset:2px">الخصوصية</a></p></footer>
-<script src="appbar.js?v=kat-metabuild-3090" defer></script>
+<script src="appbar.js?v=kat-metabuild-3100" defer></script>
 <script src="/boot-guard.js" defer></script>
 <script src="/update-pill.js" defer></script>
 <script>/* رجوع خطوة واحدة داخل الموقع: خطوة للخلف، والصفحة الأب لو مفيش خطوة، وممنوع الخروج بره الموقع */(function(){var K='site-nav-v1',S='a.bk[href],a.tbk[href],a.bkhub[href],a[data-back][href],a.back[href],a[aria-label="رجوع"][href],a.home[aria-label="رجوع"][href],.appbar-back[href]',c=location.pathname+location.search,s=[];try{s=JSON.parse(sessionStorage.getItem(K)||'[]')||[]}catch(e){s=[]}if(s[s.length-1]!==c){if(s.length>1&&s[s.length-2]===c)s.pop();else s.push(c);try{sessionStorage.setItem(K,JSON.stringify(s.slice(-40)))}catch(e){}}var d=s.length>1;document.addEventListener('click',function(e){if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var t=e.target&&e.target.closest?e.target.closest(S):null;if(!t)return;var h=t.getAttribute('href')||'';if(!h||h.charAt(0)==='#')return;var u;try{u=new URL(h,location.href)}catch(x){return}if(u.origin!==location.origin)return;if(u.pathname+u.search===c&&!u.hash)return;if((t.classList&&t.classList.contains('bkhub'))||(u.pathname==='/'&&!u.search&&!u.hash))return;e.preventDefault();e.stopPropagation();if(d&&history.length>1){history.back();return}location.href=u.pathname+u.search+u.hash},true)})();</script>
