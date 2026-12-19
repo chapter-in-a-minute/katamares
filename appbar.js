@@ -81,6 +81,13 @@
        بنراقبه، فالمراقب كان بيعيد تركيب الشريط كل ١٨٠ مللي بلا نهاية. */
     if (chipTitle && chipTitle.textContent !== txt) chipTitle.textContent = txt;
     var href = back ? (back.getAttribute('href') || '') : '';
+    /* ١٩ ديسمبر ٢٠٢٦: تطبيقات زي «عظات يومية» الستارة فيها أيقونة التطبيق بس (مفيش لينك رجوع)،
+       فالبطاقة الرفيعة كانت بتطلع بالاسم من غير رجوع — وزر الرجوع كان بيغيب خالص مع النزول
+       في الصفحة. بناخد هدف حبة «رجوع» اللي في الصفحة لو الستارة مالهاش لينك. */
+    if (!href) {
+      var pill = document.getElementById('backPill');
+      if (pill) href = pill.getAttribute('href') || '';
+    }
     if (href) {
       chipBack.setAttribute('href', href);
       chip.classList.add('has-back');

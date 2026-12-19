@@ -1514,3 +1514,60 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
   else boot();
   window.__vocMark = scan;                    // للتأكد الآلي في الفحوص
 })();
+
+/* ===== رجوع خطوة واحدة جوه التطبيق (طلب أبونا ١٩ ديسمبر ٢٠٢٦) =====
+   كان زر «رجوع» رايح على بيت أبويا على طول: الواحد يقرا عظة أو يفتح سنكسار،
+   يدوس رجوع، يطلع برة التطبيق ويضيّع اليوم اللي هو فيه، وما فيش أي خطوة جوه.
+   دلوقتي الزر بيقفل آخر حاجة اتفتحت الأول — عظة ← صندوق العظات ← قراءة/سنكسار
+   ← تأمل/هدف — وبعد ما صفحة اليوم ترجع زي ما هي، بيسيب الرابط يروح بيت أبويا. */
+(function () {
+  'use strict';
+  var SEL = '#backPill, .appbar-back';
+  function shown(el) { return !!(el && !el.hidden && el.getClientRects().length); }
+  function to(el) { if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { } } }
+
+  function step() {
+    /* ١) عظة مفتوحة جوه صندوق العظات: نقفلها ونرجّع لكارت العظة اللي كانت مفتوحة */
+    var panels = [].filter.call(document.querySelectorAll('.sermpanel'), shown);
+    var panel = panels[panels.length - 1];
+    if (panel) {
+      var box = panel.closest('.sermbox'), i = panel.dataset.i || '';
+      var card = box && (box.querySelector('.sermcard[data-i="' + i + '"]') || box.querySelector('.selcard[data-i="' + i + '"]'));
+      panel.hidden = true; panel.innerHTML = '';
+      to(card || box);
+      return true;
+    }
+    /* ٢) قراءة أو سنكسار مفتوح — وبنشوف الكارت اتقفل فعلًا قبل ما نعتبره خطوة */
+    var rd = document.querySelector('.rd.open');
+    if (rd) {
+      var rb = rd.querySelector('button');
+      if (rb) { rb.click(); if (!rd.classList.contains('open')) { to(rd); return true; } }
+    }
+    /* ٣) صندوق العظات نفسه (أو التأمل) */
+    var sb = document.querySelector('.sermbox.open');
+    if (sb) {
+      var sbtn = sb.previousElementSibling;
+      if (sbtn && sbtn.classList.contains('sermbtn')) {
+        sbtn.click();
+        if (!sb.classList.contains('open')) { to(sbtn); return true; }
+      }
+    }
+    /* ٤) «نقاط للتأمل» أو صندوق المصدر */
+    var xb = document.querySelector('.xbtn[aria-expanded="true"]');
+    if (xb) { xb.click(); if (xb.getAttribute('aria-expanded') !== 'true') { to(xb); return true; } }
+    /* ٥) قسم فتحه هو بنفسه (القراءات مفتوحة أصلًا، فمش بنقفلها) */
+    var sec = document.querySelector('.sec:not(.reading):not(.closed) > .sech[aria-expanded="true"]');
+    if (sec) { sec.click(); if (sec.getAttribute('aria-expanded') !== 'true') { to(sec); return true; } }
+    return false;
+  }
+
+  /* على window وفي مرحلة الالتقاط: بيمسك الضغطة قبل سكربت التنقّل القديم،
+     وإلا كان history.back() بياخدها ويطلع لصفحة تانية. */
+  window.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    if (!t) return;
+    if (!step()) return;                 /* مفيش حاجة مفتوحة: الرابط يروح بيت أبويا زي الأصل */
+    e.preventDefault();                  /* بنمنع التنقّل، وبنسيب باقي المستمعين يشوفوا إنه اتمنع */
+  }, true);
+})();
