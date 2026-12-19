@@ -987,7 +987,7 @@ function secHtml(blk, c) {
   return h;
 }
 
-function fill(card) {
+async function fill(card) {
   const box = $('.txt', card);
   if (box.dataset.done) return;
   const rs = JSON.parse(card.dataset.r);
@@ -995,7 +995,7 @@ function fill(card) {
   if (card.dataset.in) h += `<p class="intro">${esc(str(+card.dataset.in))}</p>`;
   for (const p of rs) {
     h += `<div class="ps">${passageHtml(p)}</div>`;
-    const bk = V && V[p[0]];
+    const bk = await loadBookVerses(p[0]);
     let last = null; const seen = new Set();
     for (const [c, a, z] of parseRef(p[2])) {
       const ch = bk && bk[c]; if (!ch) continue;
@@ -1018,6 +1018,24 @@ function fill(card) {
 async function loadVerses() {
   if (V) return;
   try { V = await (await fetch(DB + 'data/verses.json')).json(); } catch (_) { V = {}; }
+}
+/* ١٩ ديسمبر ٢٠٢٦ (أداء): verses.json كان ٨.٥ ميجا (١.٩٦ م مضغوط) بينزل كله قبل أول قراءة.
+   بقى لكل سفر ملفه في data/verses/<رقم السفر>.json، وبننزّل أسفار اليوم بس.
+   لو ملف سفر مش موجود، بنرجع للملف الكامل مرة واحدة — فالسلوك ما يتغيّرش. */
+const VB = {};
+async function loadBookVerses(id) {
+  const k = String(id);
+  if (VB[k]) return VB[k];
+  let j = null;
+  try { const r = await fetch(DB + 'data/verses/' + k + '.json'); if (r.ok) j = await r.json(); } catch (_) { j = null; }
+  if (!j) { await loadVerses(); j = (V && V[k]) || {}; }
+  VB[k] = j; return j;
+}
+async function loadVersesFor(refsJson) {
+  let rs = [];
+  try { rs = JSON.parse(refsJson || '[]'); } catch (_) { rs = []; }
+  const ids = [...new Set(rs.map(p => String(p[0])))];
+  await Promise.all(ids.map(id => loadBookVerses(id).catch(() => null)));
 }
 
 function setFromG(g) { cur = g; st.set('kat-last', ''); render(); }
@@ -1091,9 +1109,9 @@ function bind() {
       await fillSyn(panel);
       box.insertAdjacentHTML('beforeend', SRC_NOTE);
     } else {
-      await loadVerses();
+      await loadVersesFor(tile.dataset.r);
       Object.assign(panel.dataset, { r: tile.dataset.r, k: tile.dataset.k, in: tile.dataset.in, co: tile.dataset.co });
-      fill(panel);
+      await fill(panel);
     }
     panel.hidden = false; tile.classList.add('open'); b.setAttribute('aria-expanded', 'true');
     panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
