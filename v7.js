@@ -70,7 +70,9 @@
     }
     return false;
   }
-  function moveTitle() {
+  function moveTitle() { return;
+    /* اتلغى: التطبيق بيعيد رسم الهيدر فالعنوان كان بيتكرر — رجعنا لشريط التطبيق زي ما هو */
+    // tslint:disable-next-line
     if (document.querySelector('.kat-title-out')) return;
     var h1 = document.querySelector('.tplhead h1');
     var m = document.querySelector('main');
@@ -84,7 +86,6 @@
     m.insertBefore(box, m.firstChild);
   }
   function ensure() {
-    moveTitle();
     if (false) {
       var box = document.createElement('div');
       box.id = 'v7z'; box.className = 'v7zin';
