@@ -70,7 +70,21 @@
     }
     return false;
   }
+  function moveTitle() {
+    if (document.querySelector('.kat-title-out')) return;
+    var h1 = document.querySelector('.tplhead h1');
+    var m = document.querySelector('main');
+    if (!h1 || !m) return;
+    var box = document.createElement('div');
+    box.className = 'kat-title-out';
+    h1.parentNode.removeChild(h1);
+    box.appendChild(h1);
+    var p = document.querySelector('.tplhead p');
+    if (p) { p.parentNode.removeChild(p); box.appendChild(p); }
+    m.insertBefore(box, m.firstChild);
+  }
   function ensure() {
+    moveTitle();
     if (false) {
       var box = document.createElement('div');
       box.id = 'v7z'; box.className = 'v7zin';
@@ -100,20 +114,6 @@
 
   function boot() {
     sync(); applyBar(); ensure();
-    /* عنوان الصفحة يخرج من الستارة الثابتة ويبقى أول حاجة جوه الصفحة (قرار ٢٠ ديسمبر) */
-    (function () {
-      var h1 = document.querySelector('.tplhead h1');
-      var m = document.querySelector('main');
-      if (h1 && m && !document.querySelector('.kat-title-out')) {
-        var box = document.createElement('div');
-        box.className = 'kat-title-out';
-        h1.parentNode.removeChild(h1);
-        box.appendChild(h1);
-        var p = document.querySelector('.tplhead p');
-        if (p) { p.parentNode.removeChild(p); box.appendChild(p); }
-        m.insertBefore(box, m.firstChild);
-      }
-    })();
     if (document.querySelector('.tplhead')) {
       window.addEventListener('scroll', function () {
         document.body.classList.toggle('kat-min', (window.pageYOffset || 0) > 60);
