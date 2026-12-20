@@ -95,6 +95,10 @@ function lxx(n) {                          // Hebrew psalm number -> Greek (LXX)
 /* جزء الأرقام: كل مقطع بين الفواصل في span.vnum لوحده — القطع مسموح عند «،» بس */
 const vnumHtml = (num) => { const a = String(num).split(/\s*،\s*/).filter(Boolean);
   return a.map((x, i) => '<span class="vnum">' + '\u2066' + esc(x) + '\u2069' + (i < a.length - 1 ? '،' : '') + '</span>').join(' '); };
+/* عزل نصي لأي تعبير رقمي جوه نص عادي: مدى/قائمة/نسبة (كل رقم لوحده والفاصل بره) */
+const isoText = t => String(t || '')
+  .replace(/\b(?:PG|PL)\s*[0-9]+(?:\s*:\s*[0-9]+(?:\s*[-\u2013]\s*[0-9]+)?)?/g, m => '\u2066' + m + '\u2069')
+  .replace(/[0-9\u0660-\u0669]+(?:\s*[:\uFF1A\-\u2013\/]\s*[0-9\u0660-\u0669]+)*\s*[%\u066a]?/g, m => '\u2066' + m + '\u2069');
 /* نفس الشاهد بس HTML: اسم السفر نص عادي وجزء الأرقام في span.vnum ما يتلفّش */
 function passageHtml(p) {
   const t = passageLabel(p);
@@ -885,7 +889,7 @@ function medBlock(blk) {                     // شريط تفاعلي: يفتح 
       ? `أُضيفت نقاط التأمل لـ ${have} من ${rows.length} قراءات اليوم، والباقي سيُضاف قريبًا.`
       : 'ستُضاف نقاط التأمل لهذا اليوم قريبًا.';
   return `<button class="xbtn medbtn" aria-expanded="false"><b>نقاط للتأمل</b><span class="chev">▾</span></button>
-    <div class="medbox">${rows.map(r => `<p class="${r.ok ? 'yes' : 'no'}"><span class="dot">${r.ok ? '✦' : '○'}</span>${esc(r.lab)} · ${esc(r.ref)}</p>`).join('')}</div>`;
+    <div class="medbox">${rows.map(r => `<p class="${r.ok ? 'yes' : 'no'}"><span class="dot">${r.ok ? '✦' : '○'}</span>${esc(r.lab)} · ${isoText(esc(r.ref))}</p>`).join('')}</div>`;
 }
 
 function indexPill() {                      // رجوع للفهرس في آخر اليوم
