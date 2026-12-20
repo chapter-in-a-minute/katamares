@@ -713,7 +713,7 @@ function fillSelSerm(panel, s) {
     const kKind = kRaw || (sp0.type === 'father' ? 'quote' : sp0.type === 'نص حرفي' ? 'quote' : sp0.type === 'شرح من تفسيره' ? 'malaty' : sp0.type === 'شرح الكاتب' ? 'writer' : '');
     const kPlace = String(it.where || sp0.where || '').trim();
     const kLbl = String(it.lbl || sp0.label || '').trim();
-    const kName = kKind === 'quote' ? fa : kKind === 'malaty' ? (kLbl || 'شرح من تفسير القمص تادرس يعقوب ملطي') : kKind === 'writer' ? 'شرح' : '';
+    const kName = (kKind === 'quote' ? fa : kKind === 'malaty' ? (kLbl || 'شرح من تفسير القمص تادرس يعقوب ملطي') : kKind === 'writer' ? 'شرح' : '') + (sp0.nv || it.nv ? ' · غير متحقَّق' : '');
     const kLine = kName ? `<p class="skind"><span class="skname">${esc(kName)}</span>${kPlace ? `<span class="skwhere"> · ${esc(kPlace)}</span>` : ''}</p>` : '';
     const kQuote = (kKind === 'quote' && qq && !hasSup) ? `<p class="squote">«${esc(qq)}»</p>` : '';
     /* قرار أبونا ١٦ ديسمبر: السند ما يظهرش. التحقق من وجوده فاضل زي ما هو (hasSup)،

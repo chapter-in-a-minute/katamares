@@ -231,6 +231,12 @@ def main():
                     tot['father_type'] += 1
                     q = (x.get('quote') or '').strip()
                     declared = x.get('father') or x.get('name') or x.get('source') or ''
+                    if x.get('nv') or it.get('nv'):
+                        # قرار أبونا ١٩ ديسمبر (بند ٨): سند غير موجود في الكوربس يتعلَّم «غير متحقَّق» ولا يُحذف
+                        tot['nv'] = tot.get('nv', 0) + 1
+                        rows.append(dict(day=day, ref=it.get('ref') or '', declared=declared,
+                                         quote=q[:90], how='', corpus_father='', verdict='غير متحقَّق (معلَّم)'))
+                        continue
                     rp = ref_parts(it.get('ref'))
                     row = dict(day=day, ref=it.get('ref') or '', declared=declared,
                                quote=q[:90], how='', corpus_father='', verdict='')
@@ -246,6 +252,10 @@ def main():
                     if cands:
                         dl = loose(declared)
                         pick = [c for c in cands if dl and (dl in loose(c['father']) or loose(c['father']) in dl)]
+                        if not pick and dl:
+                            # ٢٠٢٦-١٢-٢٠: الاقتباس جوّه قسم عنوانه هو الأب المعلن (سلسلة «يقول القديس X» متداخلة)
+                            pick = [dict(c, father=c.get('section') or c['father']) for c in cands
+                                    if dl and (dl in loose(c.get('section') or '') or loose(c.get('section') or '') in dl)]
                         good = [c for c in cands if c['how'] in ('post-star', 'bracket', 'own-section', 'whole-section')]
                         res = (pick or good or cands)[0]
                         if pick:
