@@ -92,9 +92,12 @@ function lxx(n) {                          // Hebrew psalm number -> Greek (LXX)
   if ((n >= 11 && n <= 113) || (n >= 117 && n <= 146)) return n - 1;
   return null;                              // 9-10, 114-116, 147: split or merged in the Greek numbering
 }
-/* جزء الأرقام: كل مقطع بين الفواصل في span.vnum لوحده — القطع مسموح عند «،» بس */
-const vnumHtml = (num) => { const a = String(num).split(/\s*،\s*/).filter(Boolean);
-  return a.map((x, i) => '<span class="vnum">' + '\u2066' + esc(x) + '\u2069' + (i < a.length - 1 ? '،' : '') + '</span>').join(' '); };
+const vnumHtml = (num) => {
+  /* العزل مرة واحدة حوالين الشاهد كله (LRI…PDI): الترتيب بيتحفظ جوه السياق اللاتيني،
+     وبدون span لكل مقطع (كان بيكبّر عرض الكارت ١٠px ويتقص آخر رقم على 390px) */
+  const run = String(num).split(/\s*،\s*/).filter(Boolean).join('، ');
+  return '<span class="vnum">' + '\u2066' + esc(run) + '\u2069' + '</span>';
+};
 /* عزل نصي لأي تعبير رقمي جوه نص عادي: مدى/قائمة/نسبة (كل رقم لوحده والفاصل بره) */
 const isoText = t => String(t || '')
   .replace(/\b(?:PG|PL)\s*[0-9]+(?:\s*:\s*[0-9]+(?:\s*[-\u2013]\s*[0-9]+)?)?/g, m => '\u2066' + m + '\u2069')
@@ -274,6 +277,24 @@ function renderGoal(g) {
   });
 }
 
+/* الشواهد الطويلة: تصغير الخط بدرجة أو اتنين بدل القص أو اللف.
+   الحد الأدنى ٨٠٪ من مقاس الكارت، واللي مايدخلش بعد كده يلف عادي. */
+function fitRefs() {
+  const els = [...document.querySelectorAll('.rd .refs span.vnum')];
+  for (const e of els) {
+    e.style.removeProperty('font-size');
+    if (e.scrollWidth <= e.clientWidth + 1) continue;
+    const base = parseFloat(getComputedStyle(e).fontSize), min = base * 0.80;
+    let fs = base;
+    for (let i = 0; i < 4 && e.scrollWidth > e.clientWidth + 1; i++) {
+      fs = Math.max(min, fs * 0.94);
+      e.style.fontSize = fs.toFixed(2) + 'px';
+      if (fs <= min) break;
+    }
+  }
+}
+addEventListener('resize', () => fitRefs());
+
 function render() {
   const g = cur, c = C.gregorianToCoptic(g.y, g.m, g.d), wd = C.WEEKDAYS[c.wd];
   const seas = S.season(g.y, g.m, g.d);
@@ -334,6 +355,7 @@ function render() {
   if (has) renderGoal(g);
   if (has) renderPrayer(g);
   if (has) synLabel();
+  fitRefs();
 }
 
 /* ١٩ ديسمبر · تأمل اليوم في الشكل الجديد: صلاة واحدة بدل شروح الخانات القديمة.
