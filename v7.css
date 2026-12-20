@@ -99,3 +99,12 @@ html[data-theme="dark"] #v7z button,html[data-theme="night"] #v7z button{backgro
 html body main{padding-bottom:8px}
 html body .rdpanel{border:1px solid var(--v7-gold)!important;border-radius:var(--v7-radius)!important;box-shadow:var(--v7-shadow)!important}
 html body header.top .tbtn,html body header.top .kbtn{width:30px!important;min-width:30px!important;padding:0!important}
+/* ===== شريط عظات يومية: تقليص من حوالين التاريخ من غير ما نلمس أرقامه (قرار ٢٠ ديسمبر) ===== */
+html body header.top{padding:2px 0!important}
+html body header.top .tplhead{padding:2px 0!important;gap:4px!important;min-height:0!important}
+html body header.top .bk,html body header.top .bk img{width:40px!important;height:40px!important}
+html body header.top h1{font-size:17px!important;line-height:1.25!important;margin:0!important;padding:0!important}
+html body header.top .tplhead p{display:none!important}
+/* عند التمرير: عنوان الصفحة يختفي والستارة تفضل صغيرة */
+html body.kat-min header.top h1{display:none!important}
+html body.kat-min header.top .tplhead{padding:0!important}

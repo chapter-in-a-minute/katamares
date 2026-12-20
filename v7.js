@@ -100,6 +100,11 @@
 
   function boot() {
     sync(); applyBar(); ensure();
+    if (document.querySelector('.tplhead')) {
+      window.addEventListener('scroll', function () {
+        document.body.classList.toggle('kat-min', (window.pageYOffset || 0) > 60);
+      }, { passive: true });
+    }
     try {
       var root = document.getElementById('app') || document.body;
       var t = null;
