@@ -33,6 +33,7 @@
   }
 
   function applyBar() {
+    return; /* عظات يومية: الشريط فيه شريط التاريخ (١٨٩px) — ضغطه لـ٤٨ بيقص المحتوى. محتاج قرار. */
     var hd = document.querySelector('header.top');
     if (!hd) return;
     hd.style.setProperty('height', '48px', 'important');
@@ -70,7 +71,7 @@
     return false;
   }
   function ensure() {
-    if (!document.getElementById('v7z') && !hasOwnZoom()) {
+    if (false) {
       var box = document.createElement('div');
       box.id = 'v7z'; box.className = 'v7zin';
       var mk = function (id, txt, dlt, label) {
