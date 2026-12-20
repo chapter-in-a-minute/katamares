@@ -230,7 +230,7 @@ def main():
                         continue
                     tot['father_type'] += 1
                     q = (x.get('quote') or '').strip()
-                    declared = x.get('father') or x.get('name') or ''
+                    declared = x.get('father') or x.get('name') or x.get('source') or ''
                     rp = ref_parts(it.get('ref'))
                     row = dict(day=day, ref=it.get('ref') or '', declared=declared,
                                quote=q[:90], how='', corpus_father='', verdict='')
