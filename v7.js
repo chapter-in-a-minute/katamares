@@ -55,8 +55,7 @@
 
   function sync() {
     d.style.setProperty('--fsn', String(FS));
-    /* ممنوع نلمس --z في تطبيق عنده تكبيره الخاص — كنا بنصفّر تكبير المستخدم */
-    if (!hasOwnZoom()) d.style.setProperty('--z', String(FS / 100));
+    /* ممنوع نلمس --z خالص: التطبيقات بتضبطه بنفسها وكتير منها بيبدأ على ١٢٩٪ */
     try { localStorage.setItem('v7.fs', String(FS)); } catch (e) { }
     apply();
   }
