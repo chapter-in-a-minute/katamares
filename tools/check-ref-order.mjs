@@ -74,17 +74,17 @@ const bookNum = nm => { const k = normName(EN(nm)); if (BOOKNUM[k] !== undefined
   const k3 = 'ال' + k; return BOOKNUM[k3]; };
 const BOOKNUM = {};
 for (const [num, name] of Object.entries(D.books)) BOOKNUM[normName(EN(name))] = +num;
-const dayBlockId = date => +D.days[String(dayIndex(date))];
+const dayBlockId = date => +D.days[dayIndex(date)];   /* ٢٠/١٢/٢٠٢٦: D.days قائمة مش كائن مفاتيحه أرقام */
 const dayIndex = date => Math.round((Date.parse(date + 'T00:00:00Z') - Date.parse(D.start + 'T00:00:00Z')) / 86400000);
 const blockPassages = date => {
   const idx = dayIndex(date);
-  const id = D.days[String(idx)];
+  const id = D.days[idx];
   const out = [];
   (function walk(x) {
     if (!x || typeof x !== 'object') return;
     if (Array.isArray(x) && x.length === 3 && typeof x[0] === 'number' && typeof x[2] === 'string') out.push({ book: x[0], ref: x[2] });
     for (const k of Object.keys(x)) walk(x[k]);
-  })(id === undefined ? null : D.blocks[String(id)]);
+  })(id === undefined ? null : D.blocks[id]);   /* ٢٠/١٢/٢٠٢٦: D.blocks قائمة */
   return out;
 };
 const versesOf = body => { const t = (toEN(body).match(/\d+/g) || []).map(Number); return t.filter((v, i) => i === 0 || v !== t[i - 1]); };   // «٤٠-٤٠» = ٤٠
@@ -101,20 +101,36 @@ const passageSegs = (book, ref) => {
   return segs;
 };
 const sameList = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);   // الترتيب جزء من المطابقة
+
+/* ٢٠/١٢/٢٠٢٦: goals.json مابقاش فيه elements — المراجع بقت في data/sermons/*.json.
+   بنبني العناصر من هناك عشان الفاحص يشتغل تاني بدل ما يرمي TypeError. */
+const SDIR = new URL('../data/sermons/', import.meta.url);
+const DAYS = fs.readdirSync(SDIR).filter(f => f.endsWith('.json')).sort().map(f => {
+  const d = JSON.parse(fs.readFileSync(new URL(f, SDIR)));
+  const elements = [];
+  ((d.sel && d.sel.sermons) || []).forEach((s, si) => { for (const it of (s.items || [])) elements.push(Object.assign({ _s: si }, it)); });
+  return [d.date || f.slice(0, 10), { elements }];
+});
+/* أيام البصخة ٢٦–٣٠ أبريل ٢٠٢٧ بنودها بالساعات — تكرار اسم الخانة جواها مقصود
+   (نفس الاستثناء المكتوب في check-day-files.mjs، قرار المالك ١٣ ديسمبر). */
+const HOURS_DAYS = new Set(['2027-04-26','2027-04-27','2027-04-28','2027-04-29','2027-04-30']);
 const problems = [];
 const labelProblems = [];
-for (const [date, day] of Object.entries(G.days)) {
+for (const [date, day] of DAYS) {
+  if (HOURS_DAYS.has(date)) continue;
   const seen = new Map();
   for (const el of day.elements) {
+    /* ٢٠/١٢/٢٠٢٦: تكرار الاسم ممنوع جوه العظة الواحدة، مسموح بين العظات (نفس الخانة بتتكرر في كل عظة). */
     const lab = String(el.slot || '').trim();
-    seen.set(lab, (seen.get(lab) || 0) + 1);
+    const key = (el._s || 0) + '|' + lab;
+    seen.set(key, (seen.get(key) || 0) + 1);
   }
-  for (const [lab, n] of seen) if (n > 1) labelProblems.push({ date, label: lab, count: n });
+  for (const [key, n] of seen) if (n > 1) labelProblems.push({ date, sermon: +key.split('|')[0] + 1, label: key.split('|')[1], count: n });
 }
 if (labelProblems.length) { console.error('فشل: يوم فيه عنصرين بنفس الاسم — لازم الأول/الثاني/الثالث في اسم العنصر'); console.error(JSON.stringify(labelProblems.slice(0, 8), null, 1)); process.exit(1); }
 const nonAsc = [];
 let refs = 0, glued = 0;
-for (const [date, day] of Object.entries(G.days)) {
+for (const [date, day] of DAYS) {
   for (const el of day.elements) {
     if (!/[٠-٩0-9]/.test(el.ref)) continue;
     refs++;
@@ -145,7 +161,7 @@ const refSegs = ref => {
 };
 const unmatched = [];
 let matchedRefs = 0, checkedRefs = 0;
-for (const [date, day] of Object.entries(G.days)) {
+for (const [date, day] of DAYS) {
   const psg = blockPassages(date);
   for (const el of day.elements) {
     if (el.slot === 'السنكسار' || !/[٠-٩0-9]/.test(el.ref)) continue;
@@ -176,7 +192,7 @@ const blockRows = x => {
 };
 const versesOfRef = s => { const t = (toEN(s).match(/\d+/g) || []).map(Number).slice(1); return t.filter((v, i) => i === 0 || v !== t[i - 1]); };   // بعد الإصحاح، والمدى المكرر «٤٠-٤٠» = ٤٠
 const seqProblems = [];
-for (const [date, day] of Object.entries(G.days)) {
+for (const [date, day] of DAYS) {
   const idx = dayIndex(date);
   const R = blockRows(D.days[idx] === undefined ? null : D.blocks[D.days[idx]]);
   for (const el of day.elements) {
