@@ -798,6 +798,9 @@ html[data-theme="dark"] .sec.goal .secb{background:#171310}
 .sec.goal .gqt{font-size:13.6px!important;line-height:1.95!important;color:var(--ink2,#3b2f24)!important}
 .sec.goal .gq{padding:11px 13px!important}
 .rd .refs .rfsep{opacity:.65}
+/* الفاصل «·» بين الشاهدين ما يقفش لوحده على سطر: بيتشال، وبين الشاهدين مسافة رقيقة */
+.rd .refs .rfsep{display:none!important}
+.rd .refs>span+span{margin-top:2px}
 
 
 /* ===== العظات المختارة: مسمى كنسي + آية حمراء + شرح + خدمة هدف اليوم (١٣ ديسمبر، طلب أبونا) ===== */
