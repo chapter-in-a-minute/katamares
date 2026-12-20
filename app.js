@@ -94,7 +94,7 @@ function lxx(n) {                          // Hebrew psalm number -> Greek (LXX)
 }
 /* جزء الأرقام: كل مقطع بين الفواصل في span.vnum لوحده — القطع مسموح عند «،» بس */
 const vnumHtml = (num) => { const a = String(num).split(/\s*،\s*/).filter(Boolean);
-  return a.map((x, i) => '<span class="vnum">' + esc(x) + (i < a.length - 1 ? '،' : '') + '</span>').join(' '); };
+  return a.map((x, i) => '<span class="vnum">' + '\u2066' + esc(x) + '\u2069' + (i < a.length - 1 ? '،' : '') + '</span>').join(' '); };
 /* نفس الشاهد بس HTML: اسم السفر نص عادي وجزء الأرقام في span.vnum ما يتلفّش */
 function passageHtml(p) {
   const t = passageLabel(p);
@@ -1428,7 +1428,7 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
         if (bi) frag.appendChild(document.createTextNode(' '));
         var sp = document.createElement('span');
         sp.className = 'vnum';
-        sp.textContent = bits[bi] + (bi < bits.length - 1 ? '،' : '');
+        sp.textContent = '\u2066' + bits[bi] + '\u2069' + (bi < bits.length - 1 ? '،' : '');
         frag.appendChild(sp);
       }
       last = m.index + m[0].length;
