@@ -1444,7 +1444,15 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
     if (!s || !/[0-9\u0660-\u0669\u2066\u2069]/.test(s)) return;
     var t = vrefText(s);
     var p = node.parentNode;
-    if (p && p.className === 'vnum') { if (t !== s) node.nodeValue = t; return; }
+    if (p && p.className === 'vnum') {          /* نصوص الشاهد: العزل يتعاد بعد ما CTRL بيتشال، والفاصل يفضل بره */
+      var raw = String(t).replace(CTRL, '');
+      var mm = raw.match(/^([\s\S]*?)([\s،,؛;]*)$/);
+      var core = mm ? mm[1].replace(/^\s+|\s+$/g, '') : raw;
+      var tail = mm ? mm[2] : '';
+      var v = core ? LRI + core + PDI + tail : raw;
+      if (node.nodeValue !== v) node.nodeValue = v;
+      return;
+    }
     if (t !== s) node.nodeValue = t;
     REF.lastIndex = 0;
     var has = REF.test(t);
