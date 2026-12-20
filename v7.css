@@ -1,0 +1,101 @@
+/* v7 — الطبقة المشتركة لكل تطبيقات بيت أبويا (٢٠ ديسمبر ٢٠٢٦)
+   قرار أبونا: «نفذ على الكل». الملف ده بيتحمّل آخر واحد في كل تطبيق.
+   فيه التوكنز والمكوّنات المشتركة بس — وكل تطبيق بياخد هويته (أيقونته ولونه) من توكنزه.
+   ممنوع أي تغيير في المحتوى أو البيانات: عرض بس. */
+
+:root{
+  --v7-ink:#800020;          /* نبيتي النص */
+  --v7-verse:#c62828;        /* أحمر الآيات */
+  --v7-gold:#c9a227;         /* الحد الذهبي hairline */
+  --v7-gold2:#e6d3a3;
+  --v7-card:#ffffff;
+  --v7-mut:#7a6a58;
+  --v7-radius:20px;
+  --v7-fs:22.5px;            /* خط القراءة */
+  --v7-lh:1.45;              /* تباعد الأسطر */
+  --v7-inset:34px;           /* هامش النص من حرف الشاشة */
+  --v7-bar:48px;             /* الشريط العلوي */
+  --v7-shadow:0 10px 26px -16px rgba(74,50,24,.35);
+}
+
+/* ===== مكوّن: بطاقة القراءة ===== */
+.v7-card{
+  background:var(--v7-card);
+  border:1px solid var(--v7-gold);
+  border-radius:var(--v7-radius);
+  box-shadow:var(--v7-shadow);
+}
+html[data-theme="dark"] .v7-card,html[data-theme="night"] .v7-card{background:#241d17;border-color:#3A332C}
+
+/* ===== مكوّن: نص القراءة ===== */
+.v7-read{
+  font-size:calc(var(--v7-fs) * var(--fsn,100) / 100);
+  line-height:var(--v7-lh);
+  text-align:start;
+  hyphens:manual;
+  overflow-wrap:anywhere;
+}
+
+/* ===== مكوّن: زر العودة لأعلى ===== */
+#v7top{
+  position:fixed;inset-inline-start:14px;bottom:16px;width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--v7-gold);background:var(--v7-card);color:var(--v7-ink);
+  font-size:18px;display:none;place-items:center;box-shadow:var(--v7-shadow);
+  cursor:pointer;z-index:60;font-family:inherit;padding:0;
+}
+#v7top.on{display:grid}
+html[data-theme="dark"] #v7top,html[data-theme="night"] #v7top{background:#241d17;color:#e8dcc8}
+
+/* ===== جسر: إصحاح × دقيقة ===== */
+body.p2 main{
+  background:var(--v7-card);
+  border:1px solid var(--v7-gold);
+  border-radius:var(--v7-radius);
+  box-shadow:var(--v7-shadow);
+  margin:10px 12px 18px;
+  padding:18px 22px 22px;
+  max-width:820px;
+}
+html[data-theme="dark"] body.p2 main,html[data-theme="night"] body.p2 main{background:#241d17;border-color:#3A332C}
+/* النص: التطبيق بيحسب الخط من متغيّراته هو (--p-fs-read · --lh · --tf-verse)
+   فبدل ما نطارد الأسبقية، بنعيد تعريف المتغيّرات نفسها على جذر التطبيق — أنضف وبيأثر على كل النص */
+html,html body,html body #app,html body #app#app{
+  --p-fs-read: calc(var(--v7-fs) * var(--fsn,100) / 100)!important;
+  --lh: var(--v7-lh)!important;
+  --tf-verse: var(--v7-verse)!important;
+}
+body.p2 main .pt .ptx,body.p2 main .pt .pt-origin{line-height:var(--v7-lh)}
+@media (max-width:640px){
+  body.p2 main{padding:16px 17px 20px;margin:8px 12px 16px}
+}
+
+/* ===== جسر: شريط إصحاح ≤ ٥٠px (بند v7) ===== */
+html body header.top{
+  height:var(--v7-bar,48px)!important;min-height:0!important;padding:3px 0!important;
+  overflow:hidden!important;align-items:center!important;
+}
+html body header.top .wrap{gap:6px!important;align-items:center!important;padding:0 10px!important}
+html body header.top .ib img{width:26px!important;height:26px!important}
+html body header.top h1{font-size:calc(16px*var(--z))!important;line-height:1.2!important;padding-block:0!important}
+html body header.top .ttlwrap p{display:none!important}
+html body header.top .tbtn,html body header.top .bkhub{height:34px!important;min-height:34px!important;padding:0 10px!important}
+/* أزرار التكبير v7 في الشريط */
+html body header.top .tbtn.v7z{font-family:inherit;font-size:13px!important;font-weight:800!important;line-height:1!important;padding:0 8px!important}
+/* مساحة: أزرار v7 أضيق + الشريط يفضل ≤٤٨px من غير ما يخفي أزرار التطبيق */
+html body header.top .tbtn.v7z{width:28px!important;min-width:28px!important;padding:0!important;font-size:12px!important}
+html body header.top .wrap{gap:4px!important}
+html body header.top .bkhub{padding:0 8px!important;font-size:12px!important}
+html body header.top .tbtn{width:32px!important;min-width:32px!important;padding:0!important}
+/* أزرار التكبير العائمة */
+#v7z{position:fixed;inset-inline-start:14px;bottom:68px;display:flex;gap:6px;z-index:60}
+#v7z button{width:44px;height:36px;border-radius:12px;border:1px solid var(--v7-gold);background:var(--v7-card);
+ color:var(--v7-ink);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0;box-shadow:var(--v7-shadow)}
+html[data-theme="dark"] #v7z button,html[data-theme="night"] #v7z button{background:#241d17;color:#e8dcc8}
+/* أزرار التكبير جوه صف أدوات القراءة بتاع التطبيق (مش عائمة فوق النص) */
+#v7z.v7zin{display:flex;gap:6px;flex:0 0 auto}
+#v7z.v7zin button{height:38px;min-width:46px;border-radius:999px;border:1px solid var(--v7-gold);
+ background:var(--v7-card);color:var(--v7-ink);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;padding:0 10px}
+/* ===== جسر: عظات يومية (katamares) ===== */
+html body main{padding-bottom:8px}
+html body .rdpanel{border:1px solid var(--v7-gold)!important;border-radius:var(--v7-radius)!important;box-shadow:var(--v7-shadow)!important}
+html body header.top .tbtn,html body header.top .kbtn{width:30px!important;min-width:30px!important;padding:0!important}
