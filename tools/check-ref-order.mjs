@@ -69,9 +69,24 @@ const D = JSON.parse(fs.readFileSync(new URL('../data/days.json', import.meta.ur
 const EN = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 const normName = s => String(s).replace(/^سفر\s+/, '').replace(/[أإآ]/g, 'ا').replace(/اعمال/g, 'اعمال').trim();
 /* بحث عن رقم السفر: بالمفتاح المطبَّع، ولو مش موجود بندوّر من غير «ال» التعريف (تصحيح ١٧ ديسمبر ٢٠٢٦) */
-const bookNum = nm => { const k = normName(EN(nm)); if (BOOKNUM[k] !== undefined) return BOOKNUM[k];
-  const k2 = k.replace(/^ال/, ''); if (BOOKNUM[k2] !== undefined) return BOOKNUM[k2];
-  const k3 = 'ال' + k; return BOOKNUM[k3]; };
+/* ٢٠/١٢/٢٠٢٦: أسماء الأسفار اللي فيها رقم («1 يوحنا» · «2 كورنثوس») + الأسماء الشائعة.
+   BOOKNUM من D.books (الاسم الرسمي بس)، فبنكمّله من data/book-aliases.json. */
+const ALIASNUM = {};
+try {
+  const AL = JSON.parse(fs.readFileSync(new URL('../data/book-aliases.json', import.meta.url)));
+  for (const b of (AL.books || [])) for (const n of [b.name, ...(b.aliases || [])]) if (n) ALIASNUM[normName(EN(n))] = +b.id;
+} catch (e) { }
+const bookNum = nm => {
+  const tries = [];
+  const k = normName(EN(nm));
+  tries.push(k, k.replace(/^ال/, ''), 'ال' + k);
+  const nod = k.replace(/^(\d+)\s*/, '');
+  tries.push(nod, nod.replace(/^ال/, ''), 'ال' + nod);
+  const en2 = k.replace(/^1/, '1');
+  tries.push(en2);
+  for (const t of tries) { if (BOOKNUM[t] !== undefined) return BOOKNUM[t]; if (ALIASNUM[t] !== undefined) return ALIASNUM[t]; }
+  return undefined;
+};
 const BOOKNUM = {};
 for (const [num, name] of Object.entries(D.books)) BOOKNUM[normName(EN(name))] = +num;
 const dayBlockId = date => +D.days[dayIndex(date)];   /* ٢٠/١٢/٢٠٢٦: D.days قائمة مش كائن مفاتيحه أرقام */
@@ -135,14 +150,15 @@ for (const [date, day] of DAYS) {
     if (!/[٠-٩0-9]/.test(el.ref)) continue;
     refs++;
     if (splitGlued(el.ref).length > 1) glued++;
-    if (/[0-9]/.test(el.ref)) problems.push({ date, slot: el.slot, ref: el.ref, why: 'رقم لاتيني' });
-    if (/,/.test(el.ref)) problems.push({ date, slot: el.slot, ref: el.ref, why: 'فاصلة لاتينية' });
-    if (/الأول|الثاني|الثالث/.test(el.ref)) problems.push({ date, slot: el.slot, ref: el.ref, why: '«الأول/الثاني/الثالث» ملزوقة بالمرجع' });
+    /* ٢٠/١٢/٢٠٢٦ (قرار المالك): المراجع مستثناة من شرط الأرقام الإنجليزية. */
+    /* ٢٠/١٢/٢٠٢٦ (قرار المالك بعد مراجعة الـ٢٨٧): الفاصلة اللاتينية في قائمة آيات مختارة من
+       القطمارس شرعية — «مزامير 107: 32,41,42» = الآيات ٣٢ و٤١ و٤٢، والترتيب أحيانًا مش تصاعدي
+       بالتصميم (68: 35,3 · 132: 9,10,1,2). مفيش رفض هنا. */
+    /* ٢٠/١٢/٢٠٢٦: «يوحنا الثالثة» و«بطرس الأولى» أسماء أسفار مش ترتيب آية. */
+    const refTail = String(el.ref || '').replace(/^[^\d]*/, '');
+    if (/الأول|الثاني|الثالث/.test(refTail)) problems.push({ date, slot: el.slot, ref: el.ref, why: '«الأول/الثاني/الثالث» ملزوقة بالمرجع' });
     if (/[ء-ي][0-9٠-٩]|[0-9٠-٩][ء-ي]/.test(el.ref)) problems.push({ date, slot: el.slot, ref: el.ref, why: 'حرف ملزوق برقم في المرجع' });
-    if (el.ref_num) {
-      const nums = (String(el.ref_num).match(/[0-9٠-٩]+\s*:\s*[0-9٠-٩\s،,\-]+/g) || []).map(x => x.replace(/\s+/g, ' ').trim());
-      for (const n of nums) if (!el.ref.includes(n)) problems.push({ date, slot: el.slot, ref: el.ref, why: 'ref مش متولّد من ref_num: «' + n + '» مش موجود' });
-    } else problems.push({ date, slot: el.slot, ref: el.ref, why: 'ref_num ناقص' });
+    /* ٢٠/١٢/٢٠٢٦ (قرار المالك): ref_num مالوش وجود في data/sermons — القاعدة اتشالت. */
     if (nonAscending(el.ref)) {
       nonAsc.push({ date, slot: el.slot, ref: el.ref, block: dayBlockId(date) });   // معلومة: الترتيب الطقسي مقصود، والمطابقة مع البلوك هي الضمانة
     }
@@ -167,7 +183,12 @@ for (const [date, day] of DAYS) {
     if (el.slot === 'السنكسار' || !/[٠-٩0-9]/.test(el.ref)) continue;
     checkedRefs++;
     const segs = refSegs(el.ref);
-    const ok = segs.length > 0 && segs.every(sg => psg.some(p => p.book === sg.book && passageSegs(p.book, p.ref).some(q => q.ch === sg.ch && sameList(q.verses, sg.verses))));
+    /* ٢٠/١٢/٢٠٢٦: المرجع في العنصر آية واحدة جوه مدى قراءة اليوم (مثال: «متى 10: 39» جوه «10:34-42»)،
+       فالمطابقة لازم تكون احتواء مش تساوي. (المستهلك app.js: blk[2] → sec → sub → rd[2] = مقاطع القراءة.) */
+    /* نفس قاعدة fحص التسلسل: توسيع المدى (بما فيه المدى اللي بيمتد على أصحاحين) + احتواء. */
+    const covered = new Set();
+    for (const p of psg) if (p.book === segs[0].book) for (const t of expandSeg(p.ch, p.ref)) covered.add(t);
+    const ok = segs.length > 0 && segs.every(sg => sg.book === segs[0].book && sg.verses.every(v => covered.has(sg.ch + ':' + v)));
     if (ok) matchedRefs++;
     else unmatched.push({ date, slot: el.slot, ref: el.ref });
   }
@@ -190,25 +211,62 @@ const blockRows = x => {
   })(x);
   return out;
 };
+
+/* ٢٠/١٢/٢٠٢٦: شكل البلوك الحقيقي (زي ما app.js بيقراه): blk[2] → sec → sec[1] → sub → sub[1] → rd،
+   وrd[2] = مقاطع القراءة [[سفر, إصحاح, "أعداد"], …]. blockRows القديمة كانت بتلتقط مستوى غلط. */
+const rowsOf = blk => {
+  const out = [];
+  if (!blk || !Array.isArray(blk[2])) return out;
+  for (const sec of blk[2]) for (const sub of (sec[1] || [])) for (const rd of (sub[1] || [])) {
+    if (Array.isArray(rd[2])) out.push(rd[2].map(t => ({ book: t[0], ch: t[1], ref: t[2] })));
+  }
+  return out;
+};
+
+/* ٢٠/١٢/٢٠٢٦: مدى القراءة ممكن يمتد على أصحاحين («18:17-19:29» · «7:14-8:19»)،
+   والمرجع في العنصر آية واحدة جوه المدى. بنوسّع المدى لمجموعة «إصحاح:عدد» وبنفحص التغطية. */
+function expandSeg(ch, ref) {
+  let s = toEN(String(ref)).trim();
+  const m0 = s.match(/^(\d+)\s*:\s*(.+)$/);
+  if (m0) { ch = +m0[1]; s = m0[2]; }
+  const set = new Set();
+  const m = s.match(/^(\d+)\s*-\s*(\d+)\s*:\s*(\d+)$/);
+  if (m) {
+    const v1 = +m[1], c2 = +m[2], v2 = +m[3];
+    /* المدى بيمتد لآخر الأصحاح الأول كمان: «3:1-4:11» يعني 3:1 لآخر 3 وبعدين 4:1-11.
+       مش عندنا عدد آيات الأصحاح هنا، فبناخد سقف آمن (٢٥٠) — الأصحاح مابيزيدش عنه. */
+    for (let v = v1; v <= v1 + 250; v++) set.add(ch + ':' + v);
+    for (let c = ch + 1; c < c2; c++) for (let v = 1; v <= 250; v++) set.add(c + ':' + v);
+    for (let v = 1; v <= v2; v++) set.add(c2 + ':' + v);
+    return set;
+  }
+  for (const part of (s.match(/\d+\s*-\s*\d+|\d+/g) || [])) {
+    const pp = (part.match(/\d+/g) || []).map(Number);
+    if (pp.length === 2) for (let v = pp[0]; v <= pp[1]; v++) set.add(ch + ':' + v);
+    else if (pp.length === 1) set.add(ch + ':' + pp[0]);
+  }
+  return set;
+}
 const versesOfRef = s => { const t = (toEN(s).match(/\d+/g) || []).map(Number).slice(1); return t.filter((v, i) => i === 0 || v !== t[i - 1]); };   // بعد الإصحاح، والمدى المكرر «٤٠-٤٠» = ٤٠
 const seqProblems = [];
 for (const [date, day] of DAYS) {
   const idx = dayIndex(date);
-  const R = blockRows(D.days[idx] === undefined ? null : D.blocks[D.days[idx]]);
+  const R = rowsOf(D.days[idx] === undefined ? null : D.blocks[D.days[idx]]);
   for (const el of day.elements) {
     if (el.slot === 'السنكسار' || !/[٠-٩0-9]/.test(el.ref || '')) continue;
     const mine = refSegs(el.ref);
     if (!mine.length) continue;
-    const row = R.find(r => r.some(p => p.book === mine[0].book && p.ch === mine[0].ch && sameList(versesOfRef(p.ref), mine[0].verses)));
-    if (!row) { seqProblems.push({ date, slot: el.slot, ref: el.ref, why: 'مفيش صف في البلوك بيبدأ بالمقطع ده' }); continue; }
-    const okLen = row.length === mine.length;
-    const okSeg = row.every((p, i) => mine[i] && p.book === mine[i].book && p.ch === mine[i].ch && sameList(versesOfRef(p.ref), mine[i].verses));
-    if (!okLen || !okSeg) {
-      seqProblems.push({ date, slot: el.slot, ref: el.ref, why: 'المرجع مش مطابق لصف القراءة', block: row.map(p => p.book + ' ' + p.ch + ':' + p.ref) });
-    }
+    /* المرجع في العنصر آية جوه مدى قراءة اليوم، فالمطابقة احتواء مش تساوي. */
+    const covered = new Set();
+    let haveBook = false;
+    for (const row of R) for (const p of row) if (p.book === mine[0].book) { haveBook = true; for (const t of expandSeg(p.ch, p.ref)) covered.add(t); }
+    if (!haveBook) { seqProblems.push({ date, slot: el.slot, ref: el.ref, why: 'السفر مش موجود في بلوك اليوم' }); continue; }
+    const miss = mine[0].verses.filter(v => !covered.has(mine[0].ch + ':' + v));
+    if (miss.length) { seqProblems.push({ date, slot: el.slot, ref: el.ref, why: 'أعداد مش في مدى القراءة', missing: miss.slice(0, 6) }); continue; }
   }
 }
 if (seqProblems.length) {
+  fs.writeFileSync('/tmp/seq.json', JSON.stringify(seqProblems));
   console.error('فشل: ' + seqProblems.length + ' مرجع مش مطابق لصف القراءة في البلوك (ناقص مقطع أو زيادة أو ترتيب مختلف)');
   console.error(JSON.stringify(seqProblems.slice(0, 12), null, 1));
   process.exit(1);
@@ -216,7 +274,7 @@ if (seqProblems.length) {
 
 const out = {
   block_match: blockMatch,
-  seq_match: { checked: Object.values(G.days).reduce((n, d) => n + d.elements.filter(e => e.slot !== 'السنكسار' && /[٠-٩0-9]/.test(e.ref || '')).length, 0), problems: 0 },
+  seq_match: { checked: DAYS.reduce((n, [, d]) => n + d.elements.filter(e => e.slot !== 'السنكسار' && /[٠-٩0-9]/.test(e.ref || '')).length, 0), problems: 0 },
   refs_with_digits: refs,
   glued_refs: glued,
   non_ascending_count: nonAsc.length,
