@@ -425,14 +425,14 @@ async function synLabel() {
 function synSection(c) {
   return `<section class="sec closed"><button class="sech" aria-expanded="false"><span class="sh">السنكسار</span><span class="sc">سير القديسين</span><span class="chev">▾</span></button><div class="secb">
     <div class="rd syn" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">سنكسار اليوم</span><span class="refs"><span class="synsub">سير قديسي اليوم</span></span><span class="chev">▾</span></button><div class="txt"></div></div>
-    <button class="xbtn srcbtn" aria-expanded="false"><span class="srct">المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي.</span><span class="chev">▾</span></button>
+    <button class="xbtn srcbtn" aria-expanded="false"><span class="srct">المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس 2012، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي.</span><span class="chev">▾</span></button>
     <div class="srcbox">
-      <p>النص منقول كما هو من الصفحة المنشورة على موقع مركز بوباسطس للتاريخ القبطي، وهي تنسبه إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢. النسبة هنا كما وردت في المصدر، ولم يصل إلينا من جهة كنسية ما يؤكدها.</p>
-      <p>الطبعة المذكورة: اللجنة الطقسية بالمجمع المقدس، ٢٠١٢.</p>
+      <p>النص منقول كما هو من الصفحة المنشورة على موقع مركز بوباسطس للتاريخ القبطي، وهي تنسبه إلى طبعة اللجنة الطقسية بالمجمع المقدس 2012. النسبة هنا كما وردت في المصدر، ولم يصل إلينا من جهة كنسية ما يؤكدها.</p>
+      <p>الطبعة المذكورة: اللجنة الطقسية بالمجمع المقدس، 2012.</p>
       <p><a href="https://bubastis.deltamultisys.com/Synaxarium/Edition/4" target="_blank" rel="noopener">فتح صفحة المصدر</a></p>
     </div></div></section>`;
 }
-const SRC_NOTE = `<div class="srcnote"><p>المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس ٢٠١٢، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي. النسبة هنا كما وردت في المصدر، ولم يصل إلينا من جهة كنسية ما يؤكدها.</p><p><a href="https://bubastis.deltamultisys.com/Synaxarium/Edition/4" target="_blank" rel="noopener">فتح صفحة المصدر</a></p></div>`;
+const SRC_NOTE = `<div class="srcnote"><p>المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس 2012، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي. النسبة هنا كما وردت في المصدر، ولم يصل إلينا من جهة كنسية ما يؤكدها.</p><p><a href="https://bubastis.deltamultisys.com/Synaxarium/Edition/4" target="_blank" rel="noopener">فتح صفحة المصدر</a></p></div>`;
 async function fillSyn(card) {
   const box = $('.txt', card);
   if (box.dataset.done) return;
