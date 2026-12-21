@@ -1377,7 +1377,9 @@ init();
   var b = document.createElement('button');
   b.type = 'button'; b.className = 'totop'; b.id = 'toTop';
   b.setAttribute('aria-label', 'العودة إلى أعلى الصفحة');
-  b.innerHTML = '<span class="tarr" aria-hidden="true">\u2191</span><span class="ttl">\u0623\u0639\u0644\u0649</span>';
+  /* ٢١/١٢/٢٠٢٦ (أبونا): السهم النصي «↑» كان بيبان زي الرقم «١» في مربع أبيض.
+     بقى SVG واضح في دايرة بلون الهوية، والكلمة «أعلى» تفضل للشاشات العريضة. */
+  b.innerHTML = '<span class="tarr" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg></span><span class="ttl">\u0623\u0639\u0644\u0649</span>';
   b.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   function upd() { b.classList.toggle('on', (window.scrollY || window.pageYOffset || 0) > 480); }
   function mount() { if (!document.body.contains(b)) document.body.appendChild(b); upd(); }
