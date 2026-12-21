@@ -1,0 +1,65 @@
+/* ==========================================================================
+   ch.css — بصمة «إصحاح» على عظات يومية (قطمارس) — قرار أبونا ٢١ ديسمبر ٢٠٢٦
+   ذهبي #c9a227 · نبيتي #800020 · إطار hairline · زوايا 16px · معيّن للعناوين
+   بصري فقط: صفر تغيير في المحتوى أو الوظائف أو مفاتيح التخزين.
+   ========================================================================== */
+:root{
+  --ch-gold:#c9a227; --ch-hair:rgba(201,162,39,.55); --ch-hair-soft:rgba(201,162,39,.28);
+  --ch-maroon:#800020; --ch-ink:#1d2b2a; --ch-ink2:#5b4a3a; --ch-card:#fff; --ch-bg:#f7f4ee;
+  --ch-sh:0 2px 8px rgba(90,60,30,.10); --ch-sh-hover:0 10px 24px rgba(90,60,30,.18);
+  --ch-r:16px; --ch-pill:999px;
+}
+html[data-theme="dark"],html[data-theme="night"]{
+  --ch-gold:#e3b45c; --ch-hair:rgba(227,180,92,.50); --ch-hair-soft:rgba(227,180,92,.26);
+  --ch-maroon:#d98a97; --ch-card:#1a2321; --ch-bg:#111716;
+  --ch-sh:0 2px 10px rgba(0,0,0,.42); --ch-sh-hover:0 12px 28px rgba(0,0,0,.55);
+}
+html body #app#app#app#app#app#app#app#app .sec,html body #app#app#app#app#app#app#app#app .selcard,html body #app#app#app#app#app#app#app#app .refs,
+html body #app#app#app#app#app#app#app#app .sermrow,html body #app#app#app#app#app#app#app#app .pairrow,html body #app#app#app#app#app#app#app#app .reflrow,
+html body #app#app#app#app#app#app#app#app .sermpanel,html body #app#app#app#app#app#app#app#app .sermnote{
+  background:var(--ch-card)!important;background-image:none!important;
+  border:1.5px solid var(--ch-hair)!important;border-width:1.5px!important;
+  border-radius:var(--ch-r)!important;box-shadow:var(--ch-sh)!important;
+}
+html body #app#app#app#app#app#app#app#app .sec > .sh{
+  color:var(--ch-gold)!important;-webkit-text-fill-color:var(--ch-gold)!important;
+  display:flex!important;align-items:center!important;gap:8px!important;
+}
+html body {A} .zz-nodiamond{{
+  content:""!important;width:7px!important;height:7px!important;flex:none!important;
+  background:var(--ch-gold)!important;transform:rotate(45deg)!important;border-radius:1px!important;display:block!important;
+}
+html body #app#app#app#app#app#app#app#app .sec .sech,html body #app#app#app#app#app#app#app#app .sech{color:var(--ch-maroon)!important;-webkit-text-fill-color:var(--ch-maroon)!important}
+html body #app#app#app#app#app#app#app#app .kbtn,html body #app#app#app#app#app#app#app#app .sermbtn,html body #app#app#app#app#app#app#app#app .zbtn{
+  background:var(--ch-card)!important;background-image:none!important;
+  border:1.5px solid var(--ch-hair)!important;border-width:1.5px!important;
+  border-radius:var(--ch-pill)!important;
+  box-shadow:var(--ch-sh)!important;
+}
+/* ملاحظاتي */
+html body #notesBox{
+  background:var(--ch-card)!important;border:1.5px solid var(--ch-hair)!important;border-width:1.5px!important;
+  border-radius:var(--ch-r)!important;box-shadow:var(--ch-sh)!important;padding:14px!important;margin:18px 0 6px!important;
+}
+html body #notesBox .nb-h{
+  color:var(--ch-gold)!important;-webkit-text-fill-color:var(--ch-gold)!important;
+  font-weight:800!important;display:flex!important;align-items:center!important;gap:8px!important;margin:0 0 10px!important;
+}
+html body #notesBox .nb-h::before{
+  content:""!important;width:7px!important;height:7px!important;background:var(--ch-gold)!important;
+  transform:rotate(45deg)!important;border-radius:1px!important;flex:none!important;
+}
+html body #notesBox textarea{
+  width:100%!important;box-sizing:border-box!important;min-height:64px!important;
+  background:var(--ch-bg)!important;border:1.5px solid var(--ch-hair-soft)!important;border-radius:12px!important;
+  padding:10px 12px!important;color:var(--ch-ink)!important;font:inherit!important;resize:vertical!important;
+}
+html body #notesBox #noteAdd{
+  margin-top:8px!important;background:var(--ch-card)!important;border:1.5px solid var(--ch-hair)!important;
+  border-radius:var(--ch-pill)!important;color:var(--ch-maroon)!important;-webkit-text-fill-color:var(--ch-maroon)!important;
+  padding:8px 18px!important;font-weight:700!important;min-height:40px!important;cursor:pointer!important;
+}
+html body #notesBox .noteitem{border-top:1px solid var(--ch-hair-soft)!important;padding-top:8px!important;margin-top:8px!important}
+html body #notesBox .nh{display:flex!important;justify-content:space-between!important;align-items:center!important;color:var(--ch-ink2)!important;font-size:.8em!important}
+html body #notesBox .xbtn{background:none!important;border:0!important;color:var(--ch-ink2)!important;cursor:pointer!important;font-size:1em!important;padding:2px 6px!important}
+html body #notesBox .nb-empty{color:var(--ch-ink2)!important;font-size:.9em!important;margin-top:6px!important}
