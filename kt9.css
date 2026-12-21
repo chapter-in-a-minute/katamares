@@ -1,0 +1,17 @@
+html body .tplhead.hdr2:not(#zz9):not(#zz8):not(#zz7):not(#zz6):not(#zz5):not(#zz4):not(#zz3):not(#zz2){grid-template-columns:minmax(0,124px) minmax(0,1fr) minmax(0,110px)!important;column-gap:4px!important}
+html body .tplhead.hdr2 #chg:not(#zz9):not(#zz8):not(#zz7):not(#zz6):not(#zz5):not(#zz4):not(#zz3):not(#zz2),
+html body .tplhead.hdr2 #daybtn:not(#zz9):not(#zz8):not(#zz7):not(#zz6):not(#zz5):not(#zz4):not(#zz3):not(#zz2),
+html body .tplhead.hdr2 .daybar:not(#zz9):not(#zz8):not(#zz7):not(#zz6):not(#zz5):not(#zz4):not(#zz3):not(#zz2){min-width:0!important;width:100%!important;max-width:100%!important;padding-inline:6px!important;box-sizing:border-box!important;overflow:hidden!important}
+html body .tplhead.hdr2 #chg *:not(#zz9):not(#zz8):not(#zz7):not(#zz6):not(#zz5):not(#zz4):not(#zz3):not(#zz2),
+html body .tplhead.hdr2 #daybtn *:not(#zz9):not(#zz8):not(#zz7):not(#zz6):not(#zz5):not(#zz4):not(#zz3):not(#zz2){min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body .tplhead.hdr2 #backPill:not(#zz9):not(#zz8):not(#zz7):not(#zz6):not(#zz5):not(#zz4):not(#zz3):not(#zz2){grid-area:r2!important;width:44px!important;min-width:44px!important;max-width:44px!important;
+  height:44px!important;min-height:44px!important;padding:0!important;font-size:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  justify-self:start!important;margin-inline-end:2px!important;box-sizing:border-box!important}
+html body .tplhead.hdr2 #backPill:not(#zz9):not(#zz8):not(#zz7):not(#zz6):not(#zz5):not(#zz4):not(#zz3):not(#zz2)::before{content:none!important;display:none!important}
+html body .tplhead.hdr2 #backPill:not(#zz9):not(#zz8):not(#zz7):not(#zz6):not(#zz5):not(#zz4):not(#zz3):not(#zz2)::after{content:''!important;display:block!important;position:static!important;right:auto!important;left:auto!important;
+  width:9px!important;height:9px!important;border-radius:0!important;margin:0!important;background:none!important;
+  border:0!important;border-top:2.5px solid currentColor!important;border-right:2.5px solid currentColor!important;
+  transform:rotate(45deg)!important}
+html body .wh button.whi:not(#zz9):not(#zz8):not(#zz7):not(#zz6):not(#zz5):not(#zz4):not(#zz3):not(#zz2){min-height:44px!important;height:44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+html body .appbar-chip a.appbar-back:not(#zz9):not(#zz8):not(#zz7):not(#zz6):not(#zz5):not(#zz4):not(#zz3):not(#zz2){display:none!important}
