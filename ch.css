@@ -1,48 +1,98 @@
 /* ==========================================================================
-   ch.css — بصمة «إصحاح» على عظات يومية (قطمارس) — قرار أبونا ٢١ ديسمبر ٢٠٢٦
+   ch.css — بصمة «إصحاح» على كاتاماريس — قرار أبونا ٢١ ديسمبر ٢٠٢٦
    ذهبي #c9a227 · نبيتي #800020 · إطار hairline · زوايا 16px · معيّن للعناوين
+   أزرار بيضاء بإطار ذهبي رفيع (قاعدة أبونا ١٤ ديسمبر: كل الأزرار بيضاء)
    بصري فقط: صفر تغيير في المحتوى أو الوظائف أو مفاتيح التخزين.
    ========================================================================== */
 :root{
   --ch-gold:#c9a227; --ch-hair:rgba(201,162,39,.55); --ch-hair-soft:rgba(201,162,39,.28);
   --ch-maroon:#800020; --ch-ink:#1d2b2a; --ch-ink2:#5b4a3a; --ch-card:#fff; --ch-bg:#f7f4ee;
   --ch-sh:0 2px 8px rgba(90,60,30,.10); --ch-sh-hover:0 10px 24px rgba(90,60,30,.18);
-  --ch-r:16px; --ch-pill:999px;
+  --ch-r:16px; --ch-pill:999px; --ch-hair-w:1px;
 }
 html[data-theme="dark"],html[data-theme="night"]{
   --ch-gold:#e3b45c; --ch-hair:rgba(227,180,92,.50); --ch-hair-soft:rgba(227,180,92,.26);
-  --ch-maroon:#d98a97; --ch-card:#1a2321; --ch-bg:#111716;
+  --ch-maroon:#e8a3ae; --ch-card:#1a2321; --ch-bg:#111716; --ch-ink:#ece4d8; --ch-ink2:#cbbfae;
   --ch-sh:0 2px 10px rgba(0,0,0,.42); --ch-sh-hover:0 12px 28px rgba(0,0,0,.55);
 }
-html body #app#app#app#app#app#app#app#app .sec,html body #app#app#app#app#app#app#app#app .selcard,html body #app#app#app#app#app#app#app#app .refs,
-html body #app#app#app#app#app#app#app#app .sermrow,html body #app#app#app#app#app#app#app#app .pairrow,html body #app#app#app#app#app#app#app#app .reflrow,
-html body #app#app#app#app#app#app#app#app .sermpanel,html body #app#app#app#app#app#app#app#app .sermnote{
+/* ===== ١) إطارات الكروت ===== */
+html body #app#app#app#app#app#app#app#app .sec,
+html body #app#app#app#app#app#app#app#app .selcard,
+html body #app#app#app#app#app#app#app#app .refs,
+html body #app#app#app#app#app#app#app#app .sermrow,
+html body #app#app#app#app#app#app#app#app .pairrow,
+html body #app#app#app#app#app#app#app#app .reflrow,
+html body #app#app#app#app#app#app#app#app .sermpanel,
+html body #app#app#app#app#app#app#app#app .sermnote,
+html body #app#app#app#app#app#app#app#app .sermbox,
+html body #app#app#app#app#app#app#app#app .tile{
   background:var(--ch-card)!important;background-image:none!important;
-  border:1.5px solid var(--ch-hair)!important;border-width:1.5px!important;
+  border:var(--ch-hair-w) solid var(--ch-hair)!important;
   border-radius:var(--ch-r)!important;box-shadow:var(--ch-sh)!important;
 }
-html body #app#app#app#app#app#app#app#app .sec > .sh{
-  color:var(--ch-gold)!important;-webkit-text-fill-color:var(--ch-gold)!important;
+/* ===== ٢) الأزرار كلها بيضاء بإطار ذهبي رفيع ونص نبيتي — ممنوع خلفية عنابي أو كريمي على زر ===== */
+html body #app#app#app#app#app#app#app#app button.sech,
+html body #app#app#app#app#app#app#app#app button.sermbtn,
+html body #app#app#app#app#app#app#app#app button.kbtn,
+html body #app#app#app#app#app#app#app#app button.zbtn,
+html body #app#app#app#app#app#app#app#app button.footbtn,
+html body #app#app#app#app#app#app#app#app .sech,
+html body #app#app#app#app#app#app#app#app .sermbtn,
+html body #app#app#app#app#app#app#app#app .kbtn,
+html body #app#app#app#app#app#app#app#app .zbtn,
+html body #app#app#app#app#app#app#app#app .footbtn{
+  background:var(--ch-card)!important;background-image:none!important;
+  border:var(--ch-hair-w) solid var(--ch-hair)!important;
+  border-radius:var(--ch-pill)!important;box-shadow:var(--ch-sh)!important;
+}
+html body #app#app#app#app#app#app#app#app .sech:active,
+html body #app#app#app#app#app#app#app#app .sermbtn:active,
+html body #app#app#app#app#app#app#app#app .kbtn:active{
+  background:var(--ch-bg)!important;filter:none!important;transform:none!important;
+}
+html body #app#app#app#app#app#app#app#app .sech .sh,
+html body #app#app#app#app#app#app#app#app .sermbtn .sh,
+html body #app#app#app#app#app#app#app#app .kbtn .sh,
+html body #app#app#app#app#app#app#app#app .footbtn .fl{
+  color:var(--ch-maroon)!important;-webkit-text-fill-color:var(--ch-maroon)!important;
+  font-weight:800!important;
+}
+html body #app#app#app#app#app#app#app#app .sech .chev,
+html body #app#app#app#app#app#app#app#app .sermbtn .chev{
+  color:var(--ch-maroon)!important;-webkit-text-fill-color:var(--ch-maroon)!important;opacity:.7!important;
+}
+/* المعيّن الذهبي جنب عنوان القسم بس — مش جوه أي زر (قاعدة أبونا) */
+html body #app#app#app#app#app#app#app#app .sech .sh::before,
+html body #app#app#app#app#app#app#app#app .sermbtn .sh::before,
+html body #app#app#app#app#app#app#app#app .footbtn .fl::before{display:none!important;content:none!important}
+/* ===== ٣) عناوين الأقسام اللي مش أزرار (h4.rsec) ===== */
+html body #app#app#app#app#app#app#app#app h4.rsec,
+html body #app#app#app#app#app#app#app#app .rsec{
+  color:var(--ch-maroon)!important;-webkit-text-fill-color:var(--ch-maroon)!important;
   display:flex!important;align-items:center!important;gap:8px!important;
 }
-html body {A} .zz-nodiamond{{
+html body #app#app#app#app#app#app#app#app h4.rsec::before,
+html body #app#app#app#app#app#app#app#app .rsec::before{
   content:""!important;width:7px!important;height:7px!important;flex:none!important;
   background:var(--ch-gold)!important;transform:rotate(45deg)!important;border-radius:1px!important;display:block!important;
 }
-html body #app#app#app#app#app#app#app#app .sec .sech,html body #app#app#app#app#app#app#app#app .sech{color:var(--ch-maroon)!important;-webkit-text-fill-color:var(--ch-maroon)!important}
-html body #app#app#app#app#app#app#app#app .kbtn,html body #app#app#app#app#app#app#app#app .sermbtn,html body #app#app#app#app#app#app#app#app .zbtn{
+/* ===== ٤) شاشة القراءة ===== */
+html body #app#app#app#app#app#app#app#app .rdpanel{
   background:var(--ch-card)!important;background-image:none!important;
-  border:1.5px solid var(--ch-hair)!important;border-width:1.5px!important;
-  border-radius:var(--ch-pill)!important;
-  box-shadow:var(--ch-sh)!important;
+  border:var(--ch-hair-w) solid var(--ch-hair)!important;
+  border-radius:var(--ch-r)!important;box-shadow:var(--ch-sh)!important;
 }
-/* ملاحظاتي */
+html body #app#app#app#app#app#app#app#app .rdpanel .ps,
+html body #app#app#app#app#app#app#app#app .rdpanel .vnum{
+  color:var(--ch-maroon)!important;-webkit-text-fill-color:var(--ch-maroon)!important;
+}
+/* ===== ٥) ملاحظاتي ===== */
 html body #notesBox{
-  background:var(--ch-card)!important;border:1.5px solid var(--ch-hair)!important;border-width:1.5px!important;
+  background:var(--ch-card)!important;border:var(--ch-hair-w) solid var(--ch-hair)!important;
   border-radius:var(--ch-r)!important;box-shadow:var(--ch-sh)!important;padding:14px!important;margin:18px 0 6px!important;
 }
 html body #notesBox .nb-h{
-  color:var(--ch-gold)!important;-webkit-text-fill-color:var(--ch-gold)!important;
+  color:var(--ch-maroon)!important;-webkit-text-fill-color:var(--ch-maroon)!important;
   font-weight:800!important;display:flex!important;align-items:center!important;gap:8px!important;margin:0 0 10px!important;
 }
 html body #notesBox .nb-h::before{
@@ -51,15 +101,11 @@ html body #notesBox .nb-h::before{
 }
 html body #notesBox textarea{
   width:100%!important;box-sizing:border-box!important;min-height:64px!important;
-  background:var(--ch-bg)!important;border:1.5px solid var(--ch-hair-soft)!important;border-radius:12px!important;
+  background:var(--ch-bg)!important;border:var(--ch-hair-w) solid var(--ch-hair-soft)!important;border-radius:12px!important;
   padding:10px 12px!important;color:var(--ch-ink)!important;font:inherit!important;resize:vertical!important;
 }
 html body #notesBox #noteAdd{
-  margin-top:8px!important;background:var(--ch-card)!important;border:1.5px solid var(--ch-hair)!important;
+  margin-top:8px!important;background:var(--ch-card)!important;border:var(--ch-hair-w) solid var(--ch-hair)!important;
   border-radius:var(--ch-pill)!important;color:var(--ch-maroon)!important;-webkit-text-fill-color:var(--ch-maroon)!important;
   padding:8px 18px!important;font-weight:700!important;min-height:40px!important;cursor:pointer!important;
 }
-html body #notesBox .noteitem{border-top:1px solid var(--ch-hair-soft)!important;padding-top:8px!important;margin-top:8px!important}
-html body #notesBox .nh{display:flex!important;justify-content:space-between!important;align-items:center!important;color:var(--ch-ink2)!important;font-size:.8em!important}
-html body #notesBox .xbtn{background:none!important;border:0!important;color:var(--ch-ink2)!important;cursor:pointer!important;font-size:1em!important;padding:2px 6px!important}
-html body #notesBox .nb-empty{color:var(--ch-ink2)!important;font-size:.9em!important;margin-top:6px!important}
