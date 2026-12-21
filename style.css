@@ -664,7 +664,7 @@ body::before,body::after{border:0!important}
 }
 
 /* ===== زرار «أعلى»: يتحرك بعيد عن نص الكروت ويصغر (٩ ديسمبر) ===== */
-.totop{inset-inline-start:auto!important;inset-inline-end:10px!important;width:36px!important;min-width:36px!important;height:44px!important;padding:0!important;border-radius:14px!important}
+.totop{inset-inline-start:auto!important;inset-inline-end:12px!important;width:44px!important;min-width:44px!important;height:44px!important;padding:0!important;border-radius:50%!important}
 .totop .ttl{display:none!important}
 @media(min-width:700px){.totop{inset-inline-end:12px!important}}
 
