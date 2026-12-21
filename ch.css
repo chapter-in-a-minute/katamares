@@ -109,3 +109,31 @@ html body #notesBox #noteAdd{
   border-radius:var(--ch-pill)!important;color:var(--ch-maroon)!important;-webkit-text-fill-color:var(--ch-maroon)!important;
   padding:8px 18px!important;font-weight:700!important;min-height:40px!important;cursor:pointer!important;
 }
+/* ===== ٦) أزرار الحالة (زر اليوم + تاب التاريخ) — ممنوع عنابي، والاختيار يبان بالذهبي ===== */
+/* غير مختار: أبيض + hairline + نص نبيتي عادي */
+html body #app#app#app#app#app#app#app#app button.daybtn,
+html body #app#app#app#app#app#app#app#app button.voc{
+  background:var(--ch-card)!important;background-image:none!important;
+  border:1px solid var(--ch-hair)!important;box-shadow:var(--ch-sh)!important;
+  color:var(--ch-maroon)!important;-webkit-text-fill-color:var(--ch-maroon)!important;font-weight:600!important;
+}
+html body #app#app#app#app#app#app#app#app button.daybtn .dn{
+  color:var(--ch-maroon)!important;-webkit-text-fill-color:var(--ch-maroon)!important;
+}
+/* مختار: خلفية ذهبية فاتحة #f7edd6 + إطار ذهبي 2px + نص نبيتي عريض */
+html body #app#app#app#app#app#app#app#app button.daybtn[aria-expanded="true"],
+html body #app#app#app#app#app#app#app#app button.voc[aria-pressed="true"]{
+  background:#f7edd6!important;background-image:none!important;
+  border:2px solid rgba(201,162,39,.9)!important;
+  color:#800020!important;-webkit-text-fill-color:#800020!important;font-weight:800!important;
+}
+html body #app#app#app#app#app#app#app#app button.daybtn[aria-expanded="true"] .dn{
+  color:#800020!important;-webkit-text-fill-color:#800020!important;font-weight:800!important;
+}
+html[data-theme="dark"] body #app#app#app#app#app#app#app#app button.daybtn[aria-expanded="true"],
+html[data-theme="dark"] body #app#app#app#app#app#app#app#app button.voc[aria-pressed="true"],
+html[data-theme="night"] body #app#app#app#app#app#app#app#app button.daybtn[aria-expanded="true"],
+html[data-theme="night"] body #app#app#app#app#app#app#app#app button.voc[aria-pressed="true"]{
+  background:#2b2418!important;border-color:rgba(227,180,92,.9)!important;
+  color:#f0d9a8!important;-webkit-text-fill-color:#f0d9a8!important;
+}
