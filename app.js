@@ -1196,7 +1196,12 @@ function warmOffline(opts) {
       try {
         /* واحد ورا التاني مش مع بعض، عشان ما نزحمش الشبكة */
         if (!resume || newDay) {
-          for (const u of ['data/verses.json', 'data/synaxarium.json']) { try { await fetch(DB + u); } catch (_) { } }
+          /* ٢١ ديسمبر ٢٠٢٦ (قياس Slow 4G): verses.json = ١٫٩٦ م.ب = ٤٧٪ من نقل أول فتحة،
+             وكان بينزل في الخمول بعد load مباشرة. بقى ما ينزلش غير لما قسم الآيات يتفتح،
+             أو على شبكة سريعة (4g) ووقت خمول، عشان الفتحة الأولى تفضل خفيفة. */
+          const _c = navigator.connection || {};
+          const _fast = !_c.saveData && (_c.effectiveType === '4g' || _c.effectiveType === '');
+          for (const u of (_fast ? ['data/verses.json', 'data/synaxarium.json'] : ['data/synaxarium.json'])) { try { await fetch(DB + u); } catch (_) { } }
           /* سنكسار الشهور: ملفات /saints/ على جذر الموقع — بتتخزن في كاش التطبيق عشان تشتغل أوفلاين */
           for (const f of Object.keys(SAINT_F).map(k => SAINT_F[k])) { try { await cachedJson('/saints/' + f); } catch (_) { } }
         }
