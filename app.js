@@ -546,6 +546,10 @@ const smData = r => (r && typeof r === 'object' && r.__rev !== undefined) ? r.da
 const smRev = r => (r && typeof r === 'object' && r.__rev !== undefined) ? r.__rev : undefined;
 async function smFetchDay(k) {
   try {
+    /* ٢٣ ديسمبر ٢٠٢٦: أي يوم مش في الفهرس مايتطلبش أصلًا — أول السلسلة والفجوات
+       كانت بتطلّع 404 في الكونسول. لو الفهرس نفسه مش متاح، بنكمل زي الأول. */
+    const idx0 = await smIndex();
+    if (idx0 && idx0.size && !idx0.has(k)) return null;
     const r = await Promise.race([
       fetch(DB + 'data/sermons/' + k + '.json', { cache: 'no-store' }),
       new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000))
@@ -629,7 +633,16 @@ async function smLoad(g, keep) {
 }
 function smPre(g) {
   if (!g || navigator.onLine === false) return;
-  [smShift(g, -1), smShift(g, 1)].forEach(x => { if (!smNoDay.has(iso(x))) smLoad(x); });
+  /* ٢٣ ديسمبر ٢٠٢٦: التنزيل المسبق لليوم اللي قبله/بعده بيتخطى اليوم اللي مش في
+     الفهرس بهدوء (أول السلسلة أو أي فجوة) — بدل ما يبعت طلب بيرجع 404. */
+  Promise.resolve(smIndex()).then(idx => {
+    [smShift(g, -1), smShift(g, 1)].forEach(x => {
+      const k = iso(x);
+      if (smNoDay.has(k)) return;
+      if (idx && idx.size && !idx.has(k)) { smNoDay.add(k); return; }
+      smLoad(x);
+    });
+  }).catch(() => { });
 }
 function softRepaint() {
   if (!cur || !D) return;
