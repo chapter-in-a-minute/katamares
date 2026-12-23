@@ -108,7 +108,16 @@ function parseRefPart(part) {
   let cur = +m[2];
   const ranges = [];
   for (const raw of m[3].split(',').map(x => x.trim()).filter(Boolean)) {
-    let r = raw.match(/^(\d+)\s*:\s*(\d+)\s*-\s*(\d+)$/);
+    /* ٢٣ ديسمبر: المدى اللي بيعدي إصحاح («2:23-3:5») كان بيسقط بصمت، فكان بيطلع
+       «مرجع بره مدى قراءة اليوم» على ٩ عناصر سليمة (كلها النبوات). الفحص بقى يفكّه. */
+    let r = raw.match(/^(\d+)\s*:\s*(\d+)\s*-\s*(\d+)\s*:\s*(\d+)$/);
+    if (r) {
+      const c1 = +r[1], v1 = +r[2], c2 = +r[3], v2 = +r[4];
+      if (c1 === c2) ranges.push([c1, v1, v2]);
+      else { ranges.push([c1, v1, 999]); ranges.push([c2, 1, v2]); }
+      cur = c2; continue;
+    }
+    r = raw.match(/^(\d+)\s*:\s*(\d+)\s*-\s*(\d+)$/);
     if (r) { cur = +r[1]; ranges.push([cur, +r[2], +r[3]]); continue; }
     r = raw.match(/^(\d+)\s*:\s*(\d+)$/);
     if (r) { cur = +r[1]; ranges.push([cur, +r[2], +r[2]]); continue; }
