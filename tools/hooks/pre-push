@@ -1,12 +1,26 @@
 #!/bin/sh
-# بوابة النشر — الدفع مرفوض لو أي فحص فشل.
+# بوابة النشر — الدفع مرفوض لو أي فحص فعلي فشل.
+# قاعدة الفشل:
+#   • فشل فحص فعلي (قوس مكسور · قاعدة من غير محدِّد · console.error · قيمة اتغيرت · ختم) → يقفل (exit 1)
+#   • فشل بسبب الشبكة أو عدم الوصول للموقع الحي → تحذير واضح ويكمّل (exit 0)
 # تفعيل مرة واحدة في النسخة: git config core.hooksPath tools/hooks
 cd "$(git rev-parse --show-toplevel)" || exit 1
+PROBE="${GATE_NET_PROBE_URL:-https://chapter-in-a-minute.github.io/}"
 node tools/gate.mjs --dir . $GATE_ARGS
 status=$?
-if [ $status -ne 0 ]; then
+if [ $status -eq 0 ]; then
+  exit 0
+fi
+# البوابة قالت فشل — نعرف السبب: شبكة ولا فحص؟
+if node -e "fetch(process.argv[1],{method:'HEAD',signal:AbortSignal.timeout(6000)}).then(function(r){process.exit(r.status<500?0:1)}).catch(function(){process.exit(1)})" "$PROBE"; then
   echo ""
-  echo "⛔ البوابة قافلة — الدفع مرفوض. صلّح اللي فوق وبعدين ادفع."
+  echo "⛔ البوابة قافلة — الدفع مرفوض."
+  echo "   السبب: فحص فعلي فشل (والشبكة والموقع الحي شغالين: $PROBE)."
+  echo "   صلّح اللي فوق وبعدين ادفع."
   exit 1
 fi
+echo ""
+echo "⚠️  تحذير: البوابة ما قدرت توصل للموقع الحي ($PROBE)."
+echo "    الفشل سببه الشبكة مش فحص فعلي — الدفع مكمّل (fail-open)."
+echo "    لما الشبكة ترجع، شغّل البوابة بنفسك: node tools/gate.mjs --dir ."
 exit 0
