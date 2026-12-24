@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="katamares-20261224-214428">
+<meta name="app-build" content="katamares-20261224-221904">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -555,6 +555,29 @@ html #app .sermrow.sermtop>.sermbtn:not(.reflbtn) .sh{font-size:calc(min(15px,3.
 html[data-theme="dark"] #app .sermrow.sermtop>.sermbtn:not(.reflbtn) .sh,html.dark #app .sermrow.sermtop>.sermbtn:not(.reflbtn) .sh,html[data-theme="dark"] #app .sermrow.sermtop>.sermbtn:not(.reflbtn) .chev,html.dark #app .sermrow.sermtop>.sermbtn:not(.reflbtn) .chev{color:#ecc875!important}
 html[data-theme="dark"] #app .sermrow.sermtop>.sermbtn:not(.reflbtn),html.dark #app .sermrow.sermtop>.sermbtn:not(.reflbtn){background:var(--sech-bg)!important;border-color:var(--sech-line)!important}
 </style>
+<style id="reading-cards-320">
+/* ===== ٢٤ ديسمبر ٢٠٢٦ · كروت القراءات على ٣٢٠ وتكبير ١٢٤٪ =====
+   الكارت فضل ٣ أعمدة زي ما أبونا طلب، والتعديل جوه الكارت نفسه:
+   ١) الليبل فوق والمرجع تحته بعرض الكارت كله، بدل ما المرجع يتزنق في عمود ٥٨px جنب الليبل.
+   ٢) خط الكارت بيتصغّر لحد سقف بيسمح بالعمود التلاتة (الليبل ١٥.٥px والمرجع ١٢.٥px على ١٢٤٪ عند ٣٢٠).
+   ٣) النص كله جوه الكارت: مفيش خروج ولا تراكب، والمراجع بتلفّ عند الفاصلة أو بين شابترين مش جوه الرقم.
+   ٤) كروت الصف الواحد بنفس الارتفاع. */
+@media (max-width:420px){
+html body #app .tiles .rd:not(#zz9):not(#zz8):not(#zz7){overflow:hidden!important;align-items:stretch!important}
+html body #app .tiles .rd:not(#zz9):not(#zz8):not(#zz7)>button{flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:4px!important;padding:8px 4px!important;min-height:0!important;height:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+html body #app .tiles .rd:not(#zz9):not(#zz8):not(#zz7)>button .k{flex:none!important;width:100%!important;max-width:100%!important;text-align:center!important;font-size:clamp(11px,calc(13px*var(--z,1)),16px)!important;line-height:1.2!important}
+html body #app .tiles .rd:not(#zz9):not(#zz8):not(#zz7)>button .refs,
+html body #app .tiles .rd:not(#zz9):not(#zz8):not(#zz7)>button .refs span:not(.rfsep){flex:none!important;max-width:100%!important;min-width:0!important;text-align:center!important;font-size:clamp(10px,calc(12px*var(--z,1)),13.5px)!important;line-height:1.25!important;overflow-wrap:break-word!important;word-break:normal!important}
+html body #app .tiles .rd:not(#zz9):not(#zz8):not(#zz7)>button .refs{width:100%!important;padding:4px 2px!important;box-sizing:border-box!important;overflow:hidden!important}
+html body #app .tiles .rd:not(#zz9):not(#zz8):not(#zz7)>button .refs>span:not(.rfsep),
+html body #app .tiles .rd:not(#zz9):not(#zz8):not(#zz7)>button .refs .vnum{display:block!important;max-width:100%!important}
+}
+@media (max-width:359px){
+html body #app .tiles .rd:not(#zz9):not(#zz8):not(#zz7)>button .k{font-size:clamp(11px,calc(13px*var(--z,1)),15.5px)!important}
+html body #app .tiles .rd:not(#zz9):not(#zz8):not(#zz7)>button .refs,
+html body #app .tiles .rd:not(#zz9):not(#zz8):not(#zz7)>button .refs span:not(.rfsep){font-size:clamp(10px,calc(12px*var(--z,1)),12.5px)!important}
+}
+</style>
 <style id="hdr-grid-v2">
 /* ===== ١٩ ديسمبر ٢٠٢٦ · هيدر «عظات يومية»: تخطيط واحد ثابت بالـCSS، صفر تحريك بالجافاسكريبت ===== */
 html #app .tplhead.hdr2{
@@ -619,6 +642,30 @@ html body #app .tplhead.hdr2>#backPill#backPill{
   height:44px!important;min-height:44px!important;max-height:44px!important;
   margin:0!important;padding:0!important;z-index:auto!important;
 }
+</style>
+<style id="tabs-one-size">
+/* ===== ٢٤ ديسمبر ٢٠٢٦ · عائلة تابات «عظات يومية» على مقاس واحد =====
+   العشية · باكر · القداس (رؤوس أقسام القراءات) و«عظات» و«هدف اليوم» و«تأمل اليوم»:
+   قبل كده كانوا ١٧٨ / ١٧٣ / ١٧٤ على ٣٩٠ و١٤٣ / ١٣٨ / ١٣٩ على ٣٢٠، وخط ٢٢.٥ في الأولين
+   و٢٧.٣ في التانيين، وإطارين ذهبيين مختلفين. بقوا عرض واحد (نص العمود ناقص نص المسافة)،
+   وارتفاع ٥٠، ونفس الكبسولة، ونفس الإطار الذهبي الرفيع، ونفس حجم الخط — زي طلب أبونا
+   ١٣ ديسمبر: «عشية · باكر · قداس · هدف اليوم» بنفس عرض «عظات» وشكله، في النص. */
+html body #app main :is(.sec.reading>.sech,.sermrow.sermtop>.sermbtn:not(.reflbtn)):not(#zz9):not(#zz8):not(#zz7){width:calc(50% - 4px)!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:50px!important;max-height:none!important;margin:0 auto!important;padding:8px 18px!important;box-sizing:border-box!important;border:1px solid rgba(201,162,39,.55)!important;border-radius:999px!important;background:#FFFFFF!important;background-image:none!important;box-shadow:0 2px 8px rgba(90,60,30,.12)!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body #app main .pairrow>.pairbtn:not(#zz9):not(#zz8):not(#zz7){width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:50px!important;max-height:none!important;margin:0 auto!important;padding:8px 18px!important;box-sizing:border-box!important;border:1px solid rgba(201,162,39,.55)!important;border-radius:999px!important;background:#FFFFFF!important;background-image:none!important;box-shadow:0 2px 8px rgba(90,60,30,.12)!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body #app main :is(.sec.reading>.sech,.sermrow.sermtop>.sermbtn:not(.reflbtn)):not(#zz9):not(#zz8):not(#zz7),
+html body #app main :is(.sec.reading>.sech,.sermrow.sermtop>.sermbtn:not(.reflbtn)):not(#zz9):not(#zz8):not(#zz7) .sh,
+html body #app main .pairrow>.pairbtn:not(#zz9):not(#zz8):not(#zz7),
+html body #app main .pairrow>.pairbtn:not(#zz9):not(#zz8):not(#zz7) .sh{font-size:calc(min(15px,3.6vw)*var(--z,1))!important;line-height:1.25!important;font-weight:800!important;color:#800020!important;-webkit-text-fill-color:#800020!important;white-space:normal!important;text-align:center!important}
+html body #app main :is(.sec.reading>.sech,.sermrow.sermtop>.sermbtn:not(.reflbtn)):not(#zz9):not(#zz8):not(#zz7) .chev{color:#800020!important;font-size:11px!important}
+html[data-theme="dark"] body #app main :is(.sec.reading>.sech,.sermrow.sermtop>.sermbtn:not(.reflbtn)):not(#zz9):not(#zz8):not(#zz7),
+html[data-theme="dark"] body #app main .pairrow>.pairbtn:not(#zz9):not(#zz8):not(#zz7){background:#1A2321!important;border-color:rgba(227,180,92,.5)!important;box-shadow:none!important}
+html[data-theme="dark"] body #app main :is(.sec.reading>.sech,.sermrow.sermtop>.sermbtn:not(.reflbtn)):not(#zz9):not(#zz8):not(#zz7),
+html[data-theme="dark"] body #app main :is(.sec.reading>.sech,.sermrow.sermtop>.sermbtn:not(.reflbtn)):not(#zz9):not(#zz8):not(#zz7) .sh,
+html[data-theme="dark"] body #app main .pairrow>.pairbtn:not(#zz9):not(#zz8):not(#zz7),
+html[data-theme="dark"] body #app main .pairrow>.pairbtn:not(#zz9):not(#zz8):not(#zz7) .sh{color:#E8A3AE!important;-webkit-text-fill-color:#E8A3AE!important}
+html[data-theme="dark"] body #app main :is(.sec.reading>.sech,.sermrow.sermtop>.sermbtn:not(.reflbtn)):not(#zz9):not(#zz8):not(#zz7) .chev{color:#E8A3AE!important}
+html body #app main :is(.sec.reading>.sech,.sermrow.sermtop>.sermbtn:not(.reflbtn)):not(#zz9):not(#zz8):not(#zz7){gap:8px!important}
+html body #app main :is(.sec.reading>.sech,.sermrow.sermtop>.sermbtn:not(.reflbtn)):not(#zz9):not(#zz8):not(#zz7) .chev{position:static!important;inset:auto!important;margin:0!important;flex:none!important;line-height:1!important}
 </style>
 <script src="v7.js?v=v7-20261220-1150" defer></script>
 </body>
