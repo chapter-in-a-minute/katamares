@@ -960,3 +960,40 @@ html[data-theme=dark] .sermbtn:not(.reflbtn) .sh,html[data-theme=dark] .sermbtn:
 .sermrow.sermtop .sermbtn:not(.reflbtn) .sh{font-size:calc(17px*var(--z))!important;color:#7a5410!important}
 .sermrow.sermtop .sermbtn:not(.reflbtn) .chev{color:#7a5410!important}
 html[data-theme=dark] .sermrow.sermtop .sermbtn:not(.reflbtn) .sh,html[data-theme=dark] .sermrow.sermtop .sermbtn:not(.reflbtn) .chev,html.dark .sermrow.sermtop .sermbtn:not(.reflbtn) .sh,html.dark .sermrow.sermtop .sermbtn:not(.reflbtn) .chev{color:#ecc875!important}
+
+
+/* ===== M1 · ٢٤ ديسمبر ٢٠٢٦ — اليوم/السابق/التالي + زر تاريخ واحد (ميلادي وقبطي) =====
+   الكالندر كان واخد أول الشاشة وبيتحفظش في الرابط. الزر ده بيلخّص التاريخين ويفتح اللوحة. */
+.daynav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;width:100%;max-width:520px;margin:0 auto 8px}
+.daynav .navb{min-height:44px;min-width:66px;padding:6px 16px;border-radius:999px;border:1.5px solid #b08d3f;background:#fffdf7;color:#7c2233;font-family:var(--head);font-weight:800;font-size:calc(15px*var(--z));line-height:1.3;cursor:pointer;box-shadow:0 2px 6px rgba(90,60,30,.08)}
+.daynav .navb:hover{background:#f7ecd6}
+.daynav .navb:focus-visible{outline:3px solid #7c2233;outline-offset:2px}
+.daynav .navb[aria-current="date"]{background:#7c2233;border-color:#7c2233;color:#fffdf7}
+html[data-theme=dark] .daynav .navb,html.dark .daynav .navb{background:#2f261d;border-color:#d9b36a;color:#efe7da}
+html[data-theme=dark] .daynav .navb:hover,html.dark .daynav .navb:hover{background:#3a2f24}
+html[data-theme=dark] .daynav .navb[aria-current="date"],html.dark .daynav .navb[aria-current="date"]{background:#d9b36a;border-color:#d9b36a;color:#241d17}
+.daterow.datebtn{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:6px 12px!important;width:100%;max-width:520px;margin-inline:auto;min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid #b08d3f;background:#f7ecd6;color:#7c2233;font:inherit;cursor:pointer;box-shadow:0 2px 6px rgba(90,60,30,.08)}
+.daterow.datebtn:focus-visible{outline:3px solid #7c2233;outline-offset:2px}
+.daterow.datebtn[aria-expanded=true]{background:#7c2233;border-color:#7c2233}
+.daterow.datebtn[aria-expanded=true] .cd b,.daterow.datebtn[aria-expanded=true] .gd b,.daterow.datebtn[aria-expanded=true] .cd span,.daterow.datebtn[aria-expanded=true] .gd span{color:#fffdf7!important}
+.daterow.datebtn[aria-expanded=true] .gd::before{color:#fffdf7!important}
+.daterow.datebtn .dchev{font-size:11px;opacity:.8;transition:transform .25s}
+.daterow.datebtn[aria-expanded=true] .dchev{transform:rotate(180deg)}
+html[data-theme=dark] .daterow.datebtn,html.dark .daterow.datebtn{background:#2f261d;border-color:#d9b36a;color:#efe7da}
+html[data-theme=dark] .daterow.datebtn[aria-expanded=true],html.dark .daterow.datebtn[aria-expanded=true]{background:#d9b36a;border-color:#d9b36a}
+html[data-theme=dark] .daterow.datebtn[aria-expanded=true] .cd b,html.dark .daterow.datebtn[aria-expanded=true] .cd b,html[data-theme=dark] .daterow.datebtn[aria-expanded=true] .gd b,html.dark .daterow.datebtn[aria-expanded=true] .gd b{color:#241d17!important}
+html[data-theme=dark] .daterow.datebtn[aria-expanded=true] .cd span,html.dark .daterow.datebtn[aria-expanded=true] .cd span,html[data-theme=dark] .daterow.datebtn[aria-expanded=true] .gd span,html.dark .daterow.datebtn[aria-expanded=true] .gd span{color:#3d2f22!important}
+/* إلغاء / تطبيق جوه اللوحة */
+.picker .nav{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px}
+.picker .nav button{min-width:104px}
+/* ٣٢٠ بكسل: صف التنقل يفضل ٤٤ بكسل، وزر التاريخ يتراكم بدل ما النص يتقص */
+@media (max-width:359px){
+  .daynav{gap:6px}
+  .daynav .navb{flex:1 1 0;min-width:0;padding:6px 8px;font-size:calc(14px*var(--z))}
+  .daterow.datebtn{flex-direction:column!important;gap:0!important;padding:6px 10px}
+  .daterow.datebtn .gd::before{content:none!important}
+  .daterow.datebtn .cd,.daterow.datebtn .gd{width:100%;justify-content:center}
+  .picker .nav button{min-width:0;flex:1 1 0}
+}
+/* إخفاء الأسهم الافتراضية للعناصر الزخرفية */
+.daterow.datebtn .cd,.daterow.datebtn .gd{pointer-events:none}

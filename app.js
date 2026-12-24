@@ -14,7 +14,7 @@ const GM = ['يناير','فبراير','مارس','أبريل','مايو','يو
 const P = n => String(n).padStart(2, '0');
 let MIN = 2026, MAX = 2035, CY0 = 1742, CY1 = 1752;   // تُضبط من بيانات days.json نفسها عند التشغيل
 let D = null, V = null, M = {}, SM = {}, mode = 'g', cur = null;     // cur = {y,m,d} gregorian
-let pkOpen = true;                         // date picker open/closed — must survive render()
+let pkOpen = false;                        // date picker open/closed — must survive render(). M1: مقفول في الأول (الكالندر كان واخد أول الشاشة)
 const st = { get(k, f) { try { return localStorage.getItem(k) ?? f; } catch (_) { return f; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
 
 // theme + zoom
@@ -133,26 +133,36 @@ function wheelHTML(id, label, values, sel, txt) {
 
 function commitWheel(kind, v) {
   const act = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('wh') ? document.activeElement.id : null;
+  const base = pkSel();
   if (mode === 'g') {
-    let y = cur.y, m = cur.m, d = cur.d;
+    let y = base.y, m = base.m, d = base.d;
     if (kind === 'gy') y = v; else if (kind === 'gm') m = v; else d = v;
     const nd = new Date(y, m, 0).getDate();
     if (d > nd) d = nd;
     if (!C.validG(y, m, d)) return;
-    cur = { y, m, d };
+    draft = { y, m, d };
   } else {
-    const c0 = C.gregorianToCoptic(cur.y, cur.m, cur.d);
+    const c0 = C.gregorianToCoptic(base.y, base.m, base.d);
     let y = c0.y, m = c0.m, d = c0.d;
     if (kind === 'cy') y = v; else if (kind === 'cm') m = v; else d = v;
     const ml = C.monthLength(y, m);
     if (d > ml) d = ml;
     if (!C.validC(y, m, d)) return;
     const gg = C.copticToGregorian(y, m, d);
-    cur = { y: gg.y, m: gg.m, d: gg.d };
+    draft = { y: gg.y, m: gg.m, d: gg.d };
   }
-  st.set('kat-last', '');
-  render();
+  paintDayBtn();                       /* معاينة في زر التاريخ بس — الصفحة ما بتتغيّرش قبل «تطبيق» */
   if (act) { const el = document.getElementById(act); if (el) el.focus({ preventScroll: true }); }
+}
+
+/* زر التاريخ بيكتب الميلادي والقبطي للمختار الحالي (أو المسوّدة) من غير إعادة رسم الصفحة */
+function paintDayBtn() {
+  const b = document.getElementById('daybtn'); if (!b) return;
+  const g2 = pkSel(), c2 = C.gregorianToCoptic(g2.y, g2.m, g2.d); if (!c2) return;
+  const cd = b.querySelector('.cd'), gd = b.querySelector('.gd');
+  if (cd) { cd.querySelector('b').textContent = String(c2.d) + ' ' + C.MONTHS[c2.m - 1]; cd.querySelector('span').textContent = String(c2.y) + ' ق'; }
+  if (gd) { gd.querySelector('b').textContent = String(g2.d) + ' ' + GM[g2.m - 1]; gd.querySelector('span').textContent = String(g2.y) + ' م'; }
+  b.setAttribute('aria-label', 'تغيير التاريخ — ' + AR(c2.d) + ' ' + C.MONTHS[c2.m - 1] + ' ' + AR(c2.y) + ' ق، ' + AR(g2.d) + ' ' + GM[g2.m - 1] + ' ' + AR(g2.y) + ' م');
 }
 
 function initWheels() { DateWheel.mount(document, commitWheel); }   /* السلوك من المكوّن المشترك */
@@ -201,11 +211,9 @@ function barWheels() {
 }
 const BAR_T = (window.LITEHDR && window.LITEHDR.title) || 'عظات يومية';
 const BAR_S = (window.LITEHDR && window.LITEHDR.sub) || '';
-/* صف الأدوات: زر «المزيد» + حبتَي التاريخ (تغيير التاريخ واسم اليوم) — البكرات طلعت للبار */
+/* صف الأدوات: زر «المزيد» بس — التاريخ بقى في زر واحد فوق مع صف اليوم/السابق/التالي (M1) */
 function toolStrip(dayName) {
   return `<div class="ktools">`
-    + `<button class="chg" id="chg" type="button" aria-expanded="${pkOpen}" aria-controls="pk">${pkOpen ? 'إخفاء التاريخ' : 'تغيير التاريخ'}</button>`
-    + `<div class="daybar"><button class="daybtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk"><span class="dn">${esc(dayName || '')}</span></button></div>`
     + `<button class="kbtn" type="button" data-more aria-label="المزيد"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>`
     + `</div>`;
 }
@@ -317,6 +325,8 @@ function render() {
   const info = blk && blk[1] != null ? str(blk[1]) : '';
   const monthLen = C.monthLength(c.y, c.m);
   const dayName = dayNameOf(title, info, wd);
+  /* M1: زر التاريخ بيعرض التاريخ المختار — أثناء فتح اللوحة بيعرض المسوّدة (معاينة) قبل «تطبيق» */
+  const dg = pkSel(), dgc = C.gregorianToCoptic(dg.y, dg.m, dg.d) || { y: '', m: 1, d: '' };
   const extraPill = title && info && title !== info ? title : '';
   let h = `<header class="top"><div class="wrap ktbarwrap">
     <div class="tplhead ktbar">
@@ -328,23 +338,32 @@ function render() {
     </div>
   </div></header>
   <section class="hero"><div class="wrap col">
-    <div class="daterow">
-      <div class="cd"><b>${String(c.d)} ${C.MONTHS[c.m - 1]}</b><span>${String(c.y)} ق</span></div>
-      <div class="gd"><b>${String(g.d)} ${GM[g.m - 1]}</b><span>${String(g.y)} م</span></div>
+    <div class="daynav" role="group" aria-label="التنقل بين الأيام">
+      <button class="navb" type="button" data-nav="0"${isTodayG(g) ? ' aria-current="date"' : ''}>اليوم</button>
+      <button class="navb" type="button" data-nav="-1">السابق</button>
+      <button class="navb" type="button" data-nav="1">التالي</button>
     </div>
+    <button class="daterow datebtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk" aria-label="تغيير التاريخ — ${AR(dgc.d)} ${C.MONTHS[dgc.m - 1]} ${AR(dgc.y)} ق، ${AR(dg.d)} ${GM[dg.m - 1]} ${AR(dg.y)} م">
+      <span class="cd"><b>${String(dgc.d)} ${C.MONTHS[dgc.m - 1]}</b><span>${String(dgc.y)} ق</span></span>
+      <span class="gd"><b>${String(dg.d)} ${GM[dg.m - 1]}</b><span>${String(dg.y)} م</span></span>
+      <span class="dchev" aria-hidden="true">▾</span>
+    </button>
     <div class="tags">${extraPill ? `<span class="pill">${esc(extraPill)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}</div>
   </div></section>
   <main class="wrap col">
   ${toolStrip(dayName)}
   <div class="picker${pkOpen ? '' : ' closed'}" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
+  /* البكرات بتقرأ المسوّدة (أو التاريخ الحالي) — والاختيار ما بيوصلش للصفحة غير بـ«تطبيق» */
   if (mode === 'g') {
-    const nd = new Date(g.y, g.m, 0).getDate();
-    h += `<div class="fields dw">${wheelHTML('gd', 'اليوم', range(1, nd), g.d, String)}${wheelHTML('gm', 'الشهر', range(1, 12), g.m, i => GM[i - 1])}${wheelHTML('gy', 'السنة', range(GY_MIN, GY_MAX), g.y, String)}</div>`;
+    const nd = new Date(dg.y, dg.m, 0).getDate();
+    h += `<div class="fields dw">${wheelHTML('gd', 'اليوم', range(1, nd), dg.d, String)}${wheelHTML('gm', 'الشهر', range(1, 12), dg.m, i => GM[i - 1])}${wheelHTML('gy', 'السنة', range(GY_MIN, GY_MAX), dg.y, String)}</div>`;
   } else {
-    const ml = C.monthLength(c.y, c.m);
-    h += `<div class="fields dw">${wheelHTML('cd', 'اليوم', range(1, ml), c.d, String)}${wheelHTML('cm', 'الشهر', range(1, 13), c.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}${wheelHTML('cy', 'السنة القبطية', range(CY_MIN, CY_MAX), c.y, String)}</div>`;
+    const ml = C.monthLength(dgc.y, dgc.m);
+    h += `<div class="fields dw">${wheelHTML('cd', 'اليوم', range(1, ml), dgc.d, String)}${wheelHTML('cm', 'الشهر', range(1, 13), dgc.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}${wheelHTML('cy', 'السنة القبطية', range(CY_MIN, CY_MAX), dgc.y, String)}</div>`;
   }
-  h += `</div>`;   /* ١١ ديسمبر (طلب أبونا): زر «اليوم» اللي تحت البكرات اتشال نهائيًا */
+  /* M1: إلغاء بيرمي المسوّدة، وتطبيق بيثبّت الاختيار مرة واحدة (طلب البريف) */
+  h += `<div class="nav"><button id="pkcancel" type="button">إلغاء</button><button id="pkapply" class="main" type="button">تطبيق</button></div>`;
+  h += `</div>`;
   if (!has) {
     h += `<div class="note">قراءات القطمارس متوفرة للسنوات ${MIN} إلى ${MAX} فقط، لأن القراءات الخاصة (الصوم الكبير والخمسين وغيرها) تتبع عيد القيامة وتتغير كل سنة. التاريخ القبطي أعلاه صحيح لأي سنة.</div>`;
     /* بره مدى القراءات: مفيش قراءات، بس العظات بتتجاب من أرشيف السنة المطابقة (طلب أبونا ١٤ ديسمبر) */
@@ -1087,7 +1106,23 @@ async function loadVersesFor(refsJson) {
   await Promise.all(ids.map(id => loadBookVerses(id).catch(() => null)));
 }
 
-function setFromG(g) { cur = g; st.set('kat-last', ''); render(); }
+function setFromG(g) { cur = g; st.set('kat-last', ''); syncURL(g); render(); }
+
+/* M1 · التاريخ المختار في الرابط: ?d=YYYY-MM-DD، واليوم بدون ?d.
+   replaceState مش pushState — كل زحلقة بكرة ما تعملش سجل جديد. باقي مكوّنات الرابط (?serm=) بتفضل زي ما هي. */
+function syncURL(g) {
+  try {
+    const u = new URL(location.href), t = today();
+    if (!g || (g.y === t.y && g.m === t.m && g.d === t.d)) u.searchParams.delete('d');
+    else u.searchParams.set('d', iso(g));
+    const q = u.searchParams.toString();
+    history.replaceState(history.state, '', u.pathname + (q ? '?' + q : '') + u.hash);
+  } catch (_) { }
+}
+const isTodayG = g => { const t = today(); return g && g.y === t.y && g.m === t.m && g.d === t.d; };
+/* مسوّدة لوحة التاريخ: البكرات بتحرّك المسوّدة، والصفحة ما بتتغيّرش غير بـ«تطبيق» */
+let draft = null;
+const pkSel = () => draft || cur;
 
 function bind() {
   $('#th').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; st.set('kat-theme', t); applyPrefs(); };
@@ -1130,22 +1165,27 @@ function bind() {
   requestAnimationFrame(() => { realignWheels(); requestAnimationFrame(reveal); });
   setTimeout(reveal, 350);
   if (pkOpen) { requestAnimationFrame(realignWheels); setTimeout(realignWheels, 120); setTimeout(realignWheels, 320); }
-  const chg = $('#chg'), dayb = $('#daybtn'), pk = $('#pk');
-  if (pk && (chg || dayb)) {
-    const tg = () => {
-      pkOpen = !pkOpen;
-      pk.classList.toggle('closed', !pkOpen);
-      [chg, dayb].forEach(b => { if (b) b.setAttribute('aria-expanded', String(pkOpen)); });
-      if (chg) chg.textContent = pkOpen ? 'إخفاء التاريخ' : 'تغيير التاريخ';
-      if (pkOpen) {                      // البكرات كانت مخفية وقت التهيئة: نعيد ضبط موضعها على التاريخ المختار
-        pk.scrollIntoView({ block: 'nearest' });
-        requestAnimationFrame(realignWheels); setTimeout(realignWheels, 80); setTimeout(realignWheels, 300);
-      }
-    };
-    if (chg) chg.onclick = tg;
-    /* زر «اليوم»: يرجّع تاريخ النهارده (طلب أبونا ١٢ ديسمبر) — الإخفاء بقى على #chg */
-    if (dayb) dayb.onclick = () => { try { dayb.blur(); } catch (_) { } setFromG(today()); };
-  }
+  /* M1: صف اليوم/السابق/التالي — اليوم بيرجّع التاريخ الحيّ (وبيشيل ?d من الرابط) */
+  document.querySelectorAll('.daynav [data-nav]').forEach(b => b.onclick = () => {
+    const k = +b.dataset.nav;
+    draft = null; pkOpen = false;
+    if (!k) { setFromG(today()); return; }
+    const g2 = C.dayToG(C.gToDay(cur.y, cur.m, cur.d) + k);
+    setFromG({ y: g2.y, m: g2.m, d: g2.d });
+  });
+  const dayb = $('#daybtn'), pk = $('#pk');
+  if (pk && dayb) dayb.onclick = () => {
+    pkOpen = !pkOpen;
+    draft = pkOpen ? { y: cur.y, m: cur.m, d: cur.d } : null;
+    render();                            // إعادة الرسم بتظبّط aria-expanded والبكرات على المسوّدة
+    if (pkOpen) { const p2 = $('#pk'); if (p2) p2.scrollIntoView({ block: 'nearest' }); }
+  };
+  const cbtn = $('#pkcancel'), abtn = $('#pkapply');
+  if (cbtn) cbtn.onclick = () => { draft = null; pkOpen = false; render(); };   /* إلغاء: المسوّدة تترمي */
+  if (abtn) abtn.onclick = () => {                                              /* تطبيق: تثبيت مرة واحدة */
+    const d2 = draft || cur; draft = null; pkOpen = false;
+    setFromG({ y: d2.y, m: d2.m, d: d2.d });
+  };
   document.querySelectorAll('.sech').forEach(b => b.onclick = () => {
     const sec = b.closest('.sec'), o = b.getAttribute('aria-expanded') !== 'true';
     b.setAttribute('aria-expanded', o); sec.classList.toggle('closed', !o);
@@ -1376,6 +1416,7 @@ async function init() {
     if (c0) CY0 = c0.y; if (c1) CY1 = c1.y; }
   const q = new URLSearchParams(location.search).get('d');
   cur = q && /^\d{4}-\d{2}-\d{2}$/.test(q) && C.validG(...q.split('-').map(Number)) ? (([y, m, d]) => ({ y, m, d }))(q.split('-').map(Number)) : today();
+  syncURL(cur);                            /* تاريخ صالح في الرابط بيكسب الساعة، والتاريخ الغلط بيتشال من الرابط */
   render();
   loadExtras();                            /* التأملات والعظات بعد أول رسم، مش قبله */
   warmOffline();                           /* تسخين ملفات القراءات والسنكسار بهدوء بعد الفتح */
