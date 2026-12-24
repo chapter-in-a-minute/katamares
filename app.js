@@ -352,7 +352,7 @@ function render() {
   </div></section>
   <main class="wrap col">
   ${toolStrip(dayName)}
-  <div class="picker${pkOpen ? '' : ' closed'}" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
+  <div class="picker${pkOpen ? '' : ' closed'}" id="pk" role="dialog" aria-modal="true" aria-label="اختيار التاريخ"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
   /* البكرات بتقرأ المسوّدة (أو التاريخ الحالي) — والاختيار ما بيوصلش للصفحة غير بـ«تطبيق» */
   if (mode === 'g') {
     const nd = new Date(dg.y, dg.m, 0).getDate();
@@ -360,6 +360,25 @@ function render() {
   } else {
     const ml = C.monthLength(dgc.y, dgc.m);
     h += `<div class="fields dw">${wheelHTML('cd', 'اليوم', range(1, ml), dgc.d, String)}${wheelHTML('cm', 'الشهر', range(1, 13), dgc.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}${wheelHTML('cy', 'السنة القبطية', range(CY_MIN, CY_MAX), dgc.y, String)}</div>`;
+  }
+  /* M1 · ٢٤ ديسمبر ٢٠٢٦: بديل كيبورد للبكرات. البكرة سحب باللمس/الماوس؛ البريف بيطلب
+     «ضوابط خطوات أو قوائم للكيبورد». القوائم دي بتكتب في نفس المسوّدة (commitWheel)
+     بنفس قواعد التحقق، فما بتغيّرش الصفحة غير بـ«تطبيق» زي البكرة بالحرف. */
+  const selOpts = (vals, sel, txt) => vals.map(v => `<option value="${v}"${String(v) === String(sel) ? ' selected' : ''}>${txt(v)}</option>`).join('');
+  if (mode === 'g') {
+    const nd2 = new Date(dg.y, dg.m, 0).getDate();
+    h += `<div class="pksel" role="group" aria-label="اختيار التاريخ بالقوائم">
+      <label>اليوم<select data-w="gd" aria-label="اليوم">${selOpts(range(1, nd2), dg.d, String)}</select></label>
+      <label>الشهر<select data-w="gm" aria-label="الشهر">${selOpts(range(1, 12), dg.m, i => GM[i - 1])}</select></label>
+      <label>السنة<select data-w="gy" aria-label="السنة">${selOpts(range(GY_MIN, GY_MAX), dg.y, String)}</select></label>
+    </div>`;
+  } else {
+    const ml2 = C.monthLength(dgc.y, dgc.m);
+    h += `<div class="pksel" role="group" aria-label="اختيار التاريخ بالقوائم">
+      <label>اليوم<select data-w="cd" aria-label="اليوم">${selOpts(range(1, ml2), dgc.d, String)}</select></label>
+      <label>الشهر<select data-w="cm" aria-label="الشهر">${selOpts(range(1, 13), dgc.m, i => (i === 13 ? 'النسيء' : C.MONTHS[i - 1]))}</select></label>
+      <label>السنة القبطية<select data-w="cy" aria-label="السنة القبطية">${selOpts(range(CY_MIN, CY_MAX), dgc.y, String)}</select></label>
+    </div>`;
   }
   /* M1: إلغاء بيرمي المسوّدة، وتطبيق بيثبّت الاختيار مرة واحدة (طلب البريف) */
   h += `<div class="nav"><button id="pkcancel" type="button">إلغاء</button><button id="pkapply" class="main" type="button">تطبيق</button></div>`;
@@ -380,6 +399,7 @@ function render() {
   }
   h += footBlock() + indexPill() + `</main>`;
   $('#app').innerHTML = h;
+  fitDateBtn();
   bind();
   if (has) renderGoal(g);
   if (has) renderPrayer(g);
@@ -1124,7 +1144,35 @@ const isTodayG = g => { const t = today(); return g && g.y === t.y && g.m === t.
 let draft = null;
 const pkSel = () => draft || cur;
 
+/* M1: ارتفاع زر التاريخ على ٣٦٠px وأقل — inline مهم لأن فيه قاعدة في ورقة تانية
+   بتحط min-height:44px مهمة، والـinline المهم هو الوحيد اللي بيغلبها. */
+function fitDateBtn() {
+  const b = document.getElementById('daybtn');
+  if (!b) return;
+  /* السطران (القبطي/الميلادي) كانوا متراكبين بسبب margin-top سالب (-13px) جاي من ورقة
+     مشتركة؛ بنصفّره inline مهم عشان يغلب أي قاعدة. ده في كل المقاسات لأن التراكب
+     موجود عند ٣٩٠ كمان (‎-11px)، والارتفاع الزيادة على ٣٦٠ بس. */
+  ['cd', 'gd'].forEach(function (k) {
+    const e = b.querySelector('.' + k);
+    if (!e) return;
+    e.style.setProperty('margin-top', '0', 'important');
+    e.style.setProperty('margin-bottom', '0', 'important');
+  });
+  if (window.innerWidth <= 360) {
+    b.style.setProperty('min-height', '72px', 'important');
+    b.style.setProperty('height', 'auto', 'important');
+  } else {
+    b.style.removeProperty('min-height');
+    b.style.removeProperty('height');
+  }
+}
+window.addEventListener('resize', () => { fitDateBtn(); }, { passive: true });
+
 function bind() {
+  /* M1 · ٢٤ ديسمبر ٢٠٢٦: على ٣٦٠px وأقل، سطرَي زر التاريخ (القبطي والميلادي) كانوا بيتداخلوا
+     لأن الزر ٤٤px والخط ٢٣px بسطر ٢٩px. قاعدة style.css:975 (min-height:44px) بتغلب أي
+     قاعدة في bar.css، والحل إن الارتفاع يتضبط inline — وبيتنادى من render() بعد كل رسم
+     لأن إعادة الرسم بتبني الزر من جديد فبتشيل أي ستايل inline قديم. */
   $('#th').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; st.set('kat-theme', t); applyPrefs(); };
   const zoom = k => { const z = Math.min(ZMAX, Math.max(ZMIN, +(+st.get('kat-z', String(ZBASE)) + k).toFixed(3))); st.set('kat-z', z); applyPrefs(); syncZval(); };
   if (window.BAWWhl) {
@@ -1181,6 +1229,16 @@ function bind() {
     if (pkOpen) { const p2 = $('#pk'); if (p2) p2.scrollIntoView({ block: 'nearest' }); }
   };
   const cbtn = $('#pkcancel'), abtn = $('#pkapply');
+  /* M1: القوائم بتكتب في المسوّدة بنفس commitWheel، وبعد الرسم بنرجّع الفوكس لنفس القائمة */
+  document.querySelectorAll('#pk select[data-w]').forEach(sel => {
+    sel.onchange = () => {
+      const k = sel.getAttribute('data-w'), v = +sel.value;
+      commitWheel(k, v);
+      render();
+      const back = document.querySelector('#pk select[data-w="' + k + '"]');
+      if (back) back.focus({ preventScroll: true });
+    };
+  });
   if (cbtn) cbtn.onclick = () => { draft = null; pkOpen = false; render(); };   /* إلغاء: المسوّدة تترمي */
   if (abtn) abtn.onclick = () => {                                              /* تطبيق: تثبيت مرة واحدة */
     const d2 = draft || cur; draft = null; pkOpen = false;
