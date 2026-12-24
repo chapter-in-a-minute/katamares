@@ -997,3 +997,40 @@ html[data-theme=dark] .daterow.datebtn[aria-expanded=true] .cd span,html.dark .d
 }
 /* إخفاء الأسهم الافتراضية للعناصر الزخرفية */
 .daterow.datebtn .cd,.daterow.datebtn .gd{pointer-events:none}
+
+
+/* ===== M1c · ٢٤ ديسمبر ٢٠٢٦ — أربع إصلاحات بس من الفحص الحيّ، من غير أي تغيير في شكل الهيرو ===== */
+/* ١) صف اليوم/السابق/التالي: عرض أدنى 48px والتفاف بدل الانضغاط */
+html body #app .daynav{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important}
+html body #app .daynav .navb{flex:0 0 auto!important;min-width:48px!important;min-height:44px!important;padding:6px 14px!important;box-sizing:border-box!important;white-space:nowrap!important;font-size:calc(15px*var(--z))!important}
+@media (max-width:359px){
+  html body #app .daynav{gap:6px!important}
+  html body #app .daynav .navb{min-width:48px!important;padding:6px 10px!important;font-size:calc(13.5px*var(--z))!important}
+}
+/* ٢) زر التاريخ: النص جوه حدوده — الزر بياخد السطر كله، والتاريخين فوق بعض، وأي زيادة بتتقصّ بـellipsis */
+html body #app .daterow.datebtn{flex:1 1 100%!important;width:auto!important;min-width:0!important;max-width:100%!important;
+  box-sizing:border-box!important;overflow:hidden!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:2px!important;padding:8px 14px!important;min-height:44px!important;height:auto!important}
+html body #app .daterow.datebtn .cd,html body #app .daterow.datebtn .gd{
+  width:100%!important;max-width:100%!important;min-width:0!important;display:flex!important;flex-direction:row!important;
+  align-items:baseline!important;justify-content:center!important;gap:6px!important;position:static!important;flex-wrap:wrap!important}
+html body #app .daterow.datebtn .cd b,html body #app .daterow.datebtn .gd b,
+html body #app .daterow.datebtn .cd span,html body #app .daterow.datebtn .gd span{
+  display:inline!important;position:static!important;max-width:100%!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;font-size:calc(15px*var(--z))!important;line-height:1.35!important}
+html body #app .daterow.datebtn .cd span,html body #app .daterow.datebtn .gd span{font-size:calc(12px*var(--z))!important}
+html body #app .daterow.datebtn .gd::before{content:none!important;display:none!important}
+html body #app .daterow.datebtn .dchev{display:none!important}
+@media (max-width:359px){
+  html body #app .daterow.datebtn{padding:6px 10px!important}
+  html body #app .daterow.datebtn .cd b,html body #app .daterow.datebtn .gd b{font-size:calc(13.5px*var(--z))!important}
+  html body #app .daterow.datebtn .cd span,html body #app .daterow.datebtn .gd span{font-size:calc(11.5px*var(--z))!important}
+}
+/* ٤) بكرة حجم النص في الهيدر: مساحة محجوزة، مفيش تراكب على العنوان */
+html body #app .tplhead.ktbar .ktb-whl{flex:0 0 auto!important;width:104px!important;min-width:104px!important;max-width:104px!important;height:46px!important;overflow:hidden!important;position:relative!important;z-index:2!important}
+html body #app .tplhead.ktbar .ktb-whl .whl{width:50px!important;min-width:50px!important;max-width:50px!important}
+html body #app .tplhead.ktbar .ktb-t{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;position:relative!important;z-index:1!important}
+@media (max-width:359px){
+  html body #app .tplhead.ktbar .ktb-whl{width:88px!important;min-width:88px!important;max-width:88px!important}
+  html body #app .tplhead.ktbar .ktb-whl .whl{width:42px!important;min-width:42px!important;max-width:42px!important}
+}
