@@ -187,11 +187,21 @@ function openAap() {
   p.classList.add('on'); document.documentElement.style.overflow = 'hidden';
   syncDl();
 }
-/* صف الأدوات (زي اعرف): ٤ حبات ٤٤×٤٤ و«١٠٠٪» ٥٢ — الفهرس، تصغير، الحجم الأصلي، تكبير، الوضع */
-function toolStrip() {
+/* ٢٤ ديسمبر ٢٠٢٦ (طلب أبونا: بار موحّد في كل التطبيقات): بكرة التكبير/التباعد بقت في البار
+   نفسه بدل صف الأدوات، بترتيب من اليمين للشمال: بكرة · رجوع · لوجو ٢٦ · عنوان · زر الوضع. */
+function barWheels() {
+  if (!window.BAWWhl) return '';
+  return BAWWhl.html('fs', Math.round((+st.get('kat-z', String(ZBASE))) / ZBASE * 140))
+    + BAWWhl.html('lh', Math.round((+st.get('kat-lh', '1.4')) * 1.4 * 10) / 10);
+}
+const BAR_T = (window.LITEHDR && window.LITEHDR.title) || 'عظات يومية';
+const BAR_S = (window.LITEHDR && window.LITEHDR.sub) || '';
+/* صف الأدوات: زر «المزيد» + حبتَي التاريخ (تغيير التاريخ واسم اليوم) — البكرات طلعت للبار */
+function toolStrip(dayName) {
   return `<div class="ktools">`
+    + `<button class="chg" id="chg" type="button" aria-expanded="${pkOpen}" aria-controls="pk">${pkOpen ? 'إخفاء التاريخ' : 'تغيير التاريخ'}</button>`
+    + `<div class="daybar"><button class="daybtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk"><span class="dn">${esc(dayName || '')}</span></button></div>`
     + `<button class="kbtn" type="button" data-more aria-label="المزيد"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>`
-    + `<span class="bawwhl" role="group" aria-label="ضبط الكتابة">${window.BAWWhl ? BAWWhl.html('fs', Math.round((+st.get('kat-z', String(ZBASE))) / ZBASE * 140)) + BAWWhl.html('lh', Math.round((+st.get('kat-lh', '1.4')) * 1.4 * 10) / 10) : ''}</span>`
     + `</div>`;
 }
 
@@ -303,16 +313,13 @@ function render() {
   const monthLen = C.monthLength(c.y, c.m);
   const dayName = dayNameOf(title, info, wd);
   const extraPill = title && info && title !== info ? title : '';
-  const chgLabel = pkOpen ? 'إخفاء التاريخ' : 'تغيير التاريخ';
-  let h = `<header class="top"><div class="wrap">
-    <div class="tplhead hdr2">
-      <div class="hdl daterow">
-        <button class="chg" id="chg" type="button" aria-expanded="${pkOpen}" aria-controls="pk">${chgLabel}</button>
-        <div class="daybar"><button class="daybtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk"><span class="dn">${esc(dayName)}</span></button></div>
-      </div>
+  let h = `<header class="top"><div class="wrap ktbarwrap">
+    <div class="tplhead ktbar">
+      <span class="bawwhl ktb-whl" role="group" aria-label="ضبط الكتابة">${barWheels()}</span>
+      <a id="backPill" class="bkhub ktb-back" href="/" aria-label="رجوع" data-back>رجوع</a>
+      <img class="ktb-lg" src="${ICON}" alt="" width="26" height="26">
+      <h1 class="ktb-t">${esc(BAR_T)}${BAR_S ? `<small>${esc(BAR_S)}</small>` : ''}</h1>
       <button class="tbtn thm" id="th" type="button" aria-label="تغيير الوضع" title="تغيير الوضع" aria-pressed="${document.documentElement.dataset.theme==='dark'}"><svg class="i-sun" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.8 6.8 0 0 0 9.7 9.7Z"/></svg></button>
-      ${AT_ROOT ? `<span class="bk" aria-hidden="true" style="pointer-events:none"><img src="${ICON}" alt="" width="84" height="84"></span>` : `<a class="bk" href="${HOME}" aria-label="رجوع"><img src="${ICON}" alt="" width="84" height="84"><span class="bl">رجوع</span></a>`}
-      <a id="backPill" class="bkhub" href="/" aria-label="رجوع" data-back>رجوع</a>
     </div>
   </div></header>
   <section class="hero"><div class="wrap col">
@@ -323,7 +330,7 @@ function render() {
     <div class="tags">${extraPill ? `<span class="pill">${esc(extraPill)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}</div>
   </div></section>
   <main class="wrap col">
-  ${toolStrip()}
+  ${toolStrip(dayName)}
   <div class="picker${pkOpen ? '' : ' closed'}" id="pk"><div class="seg" role="group" aria-label="نوع التاريخ"><button data-m="g" aria-pressed="${mode === 'g'}">أدخل تاريخًا ميلاديًا</button><button data-m="c" aria-pressed="${mode === 'c'}">أدخل تاريخًا قبطيًا</button></div>`;
   if (mode === 'g') {
     const nd = new Date(g.y, g.m, 0).getDate();
@@ -1081,7 +1088,15 @@ function bind() {
   $('#th').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; st.set('kat-theme', t); applyPrefs(); };
   const zoom = k => { const z = Math.min(ZMAX, Math.max(ZMIN, +(+st.get('kat-z', String(ZBASE)) + k).toFixed(3))); st.set('kat-z', z); applyPrefs(); syncZval(); };
   if (window.BAWWhl) {
+    /* ٢٤ ديسمبر ٢٠٢٦: تهيئة البكرة بتزحلق القايمة على القيمة المحفوظة، وكل زحلقة بتطلّع
+       onChange بقيمة وسيطة — فكانت بتكتب في التخزين تكبير مش بتاع المستخدم (١٠٠٪ بقت ٥٩٪).
+       البكرة ما بتتحسبش «لمس المستخدم» إلا لما حد يلمسها فعلاً. */
+    const whlBox = document.querySelector('.ktb-whl');
+    let whlLive = !whlBox;
+    if (whlBox) ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'wheel'].forEach(ev =>
+      whlBox.addEventListener(ev, () => { whlLive = true; }, { passive: true }));
     BAWWhl.init(document, (k, v) => {
+      if (!whlLive) return;
       if (k === 'fs') { const z = Math.min(ZMAX, Math.max(ZMIN, +(v / 140 * ZBASE).toFixed(3))); st.set('kat-z', z); applyPrefs(); syncZval(); }
       else { const n = Math.min(2.2, Math.max(1.1, Math.round(v / 1.4 * 10) / 10)); st.set('kat-lh', n); applyPrefs(); }
     });

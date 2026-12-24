@@ -1,0 +1,248 @@
+/* bar.css — الشريط الموحّد في «عظات يومية» (٢٤ ديسمبر ٢٠٢٦، طلب أبونا).
+   ترتيب واحد من اليمين للشمال: بكرة التكبير/التباعد · رجوع · لوجو ٢٦×٢٦ · العنوان · زر الوضع.
+   البار بيتبني من app.js، والملف ده بيحرس الشكل بالـ!important لأن index.html فيه
+   أجيال ستايلات قديمة على .tplhead وعناصره — المحدِّدات هنا بأربع ids عشان تكسبها كلها. */
+
+/* صندوق البار: صف واحد، من غير التفاف، وارتفاعه ما يتعداش ١٦٪ من الشاشة */
+html #app#app#app#app header.top .wrap.ktbarwrap{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  max-width:820px!important;
+  margin:0 auto!important;
+  padding:0 12px!important;
+  box-sizing:border-box!important;
+}
+/* الخط الذهبي القديم كان ::after في الـwrap؛ بقى حدّ سفلي للستارة نفسها */
+html header.top .wrap.ktbarwrap::after{display:none!important;content:none!important;height:0!important;margin:0!important}
+html #app#app#app#app .tplhead.ktbar::after{display:none!important;content:none!important;height:0!important;margin:0!important}
+
+html #app#app#app#app .tplhead.ktbar{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+  direction:rtl!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  position:relative!important;
+  text-align:right!important;
+  line-height:1.15!important;
+  border-bottom:1.5px solid #b08d3f;
+}
+html[data-theme="dark"] #app#app#app#app .tplhead.ktbar,html.dark #app#app#app#app .tplhead.ktbar{border-bottom-color:#d9b36a}
+
+/* كل عنصر في البار: مكانه في الصف، مش absolute ولا fixed */
+html #app#app#app#app .tplhead.ktbar > *{
+  flex:0 0 auto!important;
+  order:0!important;
+  position:static!important;
+  float:none!important;
+  inset:auto!important;
+  top:auto!important;
+  right:auto!important;
+  left:auto!important;
+  transform:none!important;
+  margin:0!important;
+}
+
+/* (١) البكرة — بكرة التكبير وبكرة التباعد جنب بعض في أقصى اليمين */
+html #app#app#app#app .tplhead.ktbar > .ktb-whl{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  gap:2px!important;
+  color:inherit!important;
+}
+html #app#app#app#app .tplhead.ktbar .whl{
+  width:52px!important;
+  min-width:52px!important;
+  max-width:52px!important;
+  color:inherit!important;
+}
+
+/* (٢) رجوع — حبة بيضاء بإطار ذهبي رفيع، بنفس شكل باقي التطبيقات */
+html #app#app#app#app .tplhead.ktbar > #backPill{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:40px!important;
+  min-height:40px!important;
+  max-height:40px!important;
+  padding:0 12px 0 10px!important;
+  border-radius:20px!important;
+  border:1px solid #a97b22!important;
+  background:#FFFFFF!important;
+  color:#7c2233!important;
+  font-family:var(--head)!important;
+  font-weight:800!important;
+  font-size:13px!important;
+  line-height:1!important;
+  box-shadow:none!important;
+  z-index:auto!important;
+}
+html[data-theme="dark"] #app#app#app#app .tplhead.ktbar > #backPill,html.dark #app#app#app#app .tplhead.ktbar > #backPill{
+  background:#241d17!important;
+  border-color:rgba(217,179,106,.75)!important;
+  color:#efe7da!important;
+}
+
+/* (٣) اللوجو ٢٦×٢٦ — صورة بس، مش زر (الرجوع بقى ليه حبته) */
+html #app#app#app#app .tplhead.ktbar > .ktb-lg{
+  display:block!important;
+  width:26px!important;
+  height:26px!important;
+  min-width:26px!important;
+  max-width:26px!important;
+  border-radius:8px!important;
+  object-fit:cover!important;
+  pointer-events:none!important;
+}
+
+/* (٤) العنوان — سطر واحد في العادي، وبيلف بدل ما يتقص في أضيق الشاشات */
+html #app#app#app#app .tplhead.ktbar > h1.ktb-t{
+  flex:1 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  font-family:var(--head)!important;
+  font-size:16px!important;
+  line-height:1.15!important;
+  font-weight:700!important;
+  color:#7C2233!important;
+  text-align:center!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  transform:none!important;
+}
+html[data-theme="dark"] #app#app#app#app .tplhead.ktbar > h1.ktb-t,html.dark #app#app#app#app .tplhead.ktbar > h1.ktb-t{color:#f2e8d4!important}
+html #app#app#app#app .tplhead.ktbar > h1.ktb-t small{
+  display:block!important;
+  width:auto!important;
+  max-width:100%!important;
+  margin:1px 0 0!important;
+  font-family:var(--body)!important;
+  font-size:9.5px!important;
+  line-height:1.2!important;
+  font-weight:400!important;
+  color:inherit!important;
+  opacity:.8!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+/* على الموبايل مفيش مساحة لسطر الوصف: العنوان لوحده. الوصف بيرجع من ٥٢٠px وطالع. */
+@media (max-width:519px){
+  html #app#app#app#app .tplhead.ktbar > h1.ktb-t small{display:none!important}
+}
+
+/* (٥) زر الوضع — في أقصى الشمال */
+html #app#app#app#app .tplhead.ktbar > #th{
+  width:44px!important;
+  min-width:44px!important;
+  max-width:44px!important;
+  height:44px!important;
+  min-height:44px!important;
+  max-height:44px!important;
+  flex:0 0 44px!important;
+}
+
+/* الستارة نفسها: ٦px فوق وتحت بدل ٨ — عشان البار يفضل تحت ١٦٪ ولو الجهاز فيه شريط حالة */
+html #app header.top[data-appbar]{
+  padding-top:calc(env(safe-area-inset-top) + 6px)!important;
+  padding-bottom:6px!important;
+}
+
+/* صف الأدوات في الصفحة: حبتَي التاريخ + زر «المزيد» (البكرات طلعت للبار) */
+html #app .ktools{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  margin:10px 0 6px!important;
+}
+html #app .ktools > .chg{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:40px!important;
+  min-height:40px!important;
+  padding:0 12px!important;
+  border-radius:999px!important;
+  border:1.5px solid #b08d3f!important;
+  background:#FFFFFF!important;
+  color:#7C2233!important;
+  font-family:var(--head)!important;
+  font-weight:700!important;
+  font-size:calc(12.5px*min(var(--z,1),1.1))!important;
+  line-height:1.2!important;
+  box-shadow:0 2px 6px rgba(90,60,30,.08)!important;
+}
+html #app .ktools > .daybar{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  margin:0!important;
+  padding:0!important;
+}
+html #app .ktools .daybtn{
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:40px!important;
+  min-height:40px!important;
+  padding:0 14px!important;
+  border-radius:999px!important;
+  font-size:calc(14px*min(var(--z,1),1.1))!important;
+  gap:6px!important;
+}
+html #app .ktools .daybtn .dn{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+html[data-theme="dark"] #app .ktools > .chg,html.dark #app .ktools > .chg{
+  background:#241d17!important;
+  border-color:#d9b36a!important;
+  color:#efe7da!important;
+}
+
+/* ≤٣٦٠: البكرة صف واحد ٢٦px وعرضها ٤٢px (زي ما البكرة المشتركة بتعمل لوحدها في الطول)،
+   وحبة الرجوع تبقى دائرية بالسهم بس، والعنوان والوصف ياخدوا أضيق مقاس ليهم */
+@media (max-width:360px){
+  html #app#app#app#app .tplhead.ktbar{gap:4px!important}
+  html #app#app#app#app .tplhead.ktbar .whl{
+    width:42px!important;
+    min-width:42px!important;
+    max-width:42px!important;
+  }
+  html #app#app#app#app .tplhead.ktbar > #backPill{
+    width:40px!important;
+    min-width:40px!important;
+    max-width:40px!important;
+    padding:0!important;
+    gap:0!important;
+    font-size:0!important;
+    border-radius:999px!important;
+  }
+  html #app#app#app#app .tplhead.ktbar > #backPill::before{font-size:19px!important}
+  html #app#app#app#app .tplhead.ktbar > h1.ktb-t{font-size:13px!important}
+  html #app#app#app#app .tplhead.ktbar > h1.ktb-t small{display:none!important}
+  html #app#app#app#app .tplhead.ktbar > .ktb-lg{width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important}
+  html #app .ktools{gap:6px!important}
+  html #app .ktools > .chg{font-size:calc(11.5px*min(var(--z,1),1.1))!important;padding:0 9px!important}
+  html #app .ktools .daybtn{font-size:calc(13px*min(var(--z,1),1.1))!important;padding:0 11px!important}
+}
