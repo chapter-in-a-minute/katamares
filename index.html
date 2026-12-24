@@ -240,7 +240,10 @@ html #app main .sermrow>.sermbox{flex:1 1 100%!important;width:100%!important;mi
 <link rel="stylesheet" href="bar.css?v=katamares-20261224-105349">
 <script src="/shared/ui/wheel.js?v=kat-20261224-w1"></script>
 <script src="app.js?v=katamares-20261224-104950" defer></script>
-<style>.appcredit{padding:10px 18px 14px;text-align:center}.appcredit p{color:#6b5d4d;font-size:.7rem;opacity:.85;line-height:1.7;margin:0}html[data-theme="dark"] .appcredit p{color:#b3a693}</style><footer class="appcredit"><p>تم تصميم وتطوير هذا التطبيق تحت إشراف <span class="credit-name">القس تاوضروس ربيع ويصا</span> وهدفه مساعدة الكاهن والخادم في خدمتهم · <a href="/privacy/" style="color:inherit;text-decoration:underline;text-underline-offset:2px">الخصوصية</a></p></footer>
+<style id="cls-reserve">/* ٢٤ ديسمبر ٢٠٢٦ — CLS: الفوتر ثابت بعد #app، و#app بيبدأ ارتفاعه ٠ ويتقفل بعدين،
+   فالفوتر كان يظهر في أول الشاشة وينزل مرتين (٠٫٠٩٩٨ + ٠٫١٠٩). حجز ارتفاع شاشة لـ#app
+   بيخلي الفوتر تحت الشاشة من أول لحظة، فمفيش إزاحة ظاهرة. */
+#app{min-block-size:100vh}</style><style>.appcredit{padding:10px 18px 14px;text-align:center}.appcredit p{color:#6b5d4d;font-size:.7rem;opacity:.85;line-height:1.7;margin:0}html[data-theme="dark"] .appcredit p{color:#b3a693}</style><footer class="appcredit"><p>تم تصميم وتطوير هذا التطبيق تحت إشراف <span class="credit-name">القس تاوضروس ربيع ويصا</span> وهدفه مساعدة الكاهن والخادم في خدمتهم · <a href="/privacy/" style="color:inherit;text-decoration:underline;text-underline-offset:2px">الخصوصية</a></p></footer>
 <script src="appbar.js?v=kat-20261220-2207" defer></script>
 <script src="/boot-guard.js" defer></script>
 <script src="/update-pill.js" defer></script>
