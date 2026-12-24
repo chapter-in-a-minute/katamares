@@ -252,3 +252,41 @@ html[data-theme="dark"] #app .ktools > .chg,html.dark #app .ktools > .chg{
   html #app .ktools > .chg{font-size:calc(11.5px*min(var(--z,1),1.1))!important;padding:0 9px!important}
   html #app .ktools .daybtn{font-size:calc(13px*min(var(--z,1),1.1))!important;padding:0 11px!important}
 }
+
+/* M1 · ٢٤ ديسمبر ٢٠٢٦: بديل كيبورد للبكرات — قوائم اليوم/الشهر/السنة جوه لوحة التاريخ */
+.pksel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+.pksel label{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.2}
+.pksel select{min-height:44px;width:100%;box-sizing:border-box;font:inherit;font-size:16px;
+  padding:6px 10px;border-radius:12px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit}
+.pksel select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media (max-width:360px){.pksel{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pksel label:nth-child(3){grid-column:1 / -1}}
+
+/* التباين في الليلي وقت الفتح: البيل بيبقى ذهبي (#d9b36a) والنص الصغير كان #3d2f22
+   (٦٫٦:١) — بقى نفس لون العنوان الغامق (≈١١:١). */
+html[data-theme=dark] .daterow.datebtn[aria-expanded=true] .cd span,
+html[data-theme=dark] .daterow.datebtn[aria-expanded=true] .gd span,
+html.dark .daterow.datebtn[aria-expanded=true] .cd span,
+html.dark .daterow.datebtn[aria-expanded=true] .gd span{color:#241d17!important}
+
+/* M1 · تثبيت ارتفاع زر التاريخ على ٣٢٠ — خصوصية أعلى من قاعدة style.css:975
+   (min-height:44px) اللي كانت بتغلب القاعدة السابقة. */
+@media (max-width:360px){
+  html body .hero .daterow.datebtn{min-height:72px!important;height:auto!important;
+    padding:8px 12px!important;gap:4px!important;flex-direction:column!important;flex-wrap:nowrap!important}
+  html body .hero .daterow.datebtn .cd,html body .hero .daterow.datebtn .gd{
+    display:flex!important;flex-direction:row!important;align-items:baseline!important;gap:6px!important;
+    width:100%!important;justify-content:center!important;font-size:15px!important;line-height:1.35!important}
+  html body .hero .daterow.datebtn .cd b,html body .hero .daterow.datebtn .gd b{font-size:18px!important;line-height:1.35!important}
+  html body .hero .daterow.datebtn .dchev{font-size:10px!important}
+}
+
+/* M1 · ٢٤ ديسمبر ٢٠٢٦: سطرا زر التاريخ كانوا بيتداخلوا لأن فيه قاعدة بتحط
+   margin-top:-13px على .cd و.gd (من ورقة مشتركة). بنصفّرها هنا. */
+html body .hero .daterow.datebtn .cd,
+html body .hero .daterow.datebtn .gd{margin-top:0!important;margin-bottom:0!important}
+
+/* M1 · تباين النص الصغير في زر التاريخ (النهاري): #7d6c53 على #f7ecd6 = ٤٫٣٣:١ (أقل من ٤٫٥).
+   بقى #6b5d4d = ٥٫٣٩:١. الليلي ليه قواعده لوحده. */
+html:not([data-theme="dark"]) body .hero .daterow.datebtn .cd span,
+html:not([data-theme="dark"]) body .hero .daterow.datebtn .gd span{color:#6b5d4d!important}
