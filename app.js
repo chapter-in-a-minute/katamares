@@ -29,7 +29,12 @@ function applyPrefs() {
   const tb = document.getElementById('th');
   if (tb) tb.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
   document.documentElement.style.setProperty('--z', st.get('kat-z', String(ZBASE)));
-  document.documentElement.style.setProperty('--lh', st.get('kat-lh', '1.4'));
+  /* ٢٤ ديسمبر ٢٠٢٦: v7.css بيثبّت --lh = --v7-lh بـ!important، فكانت بكرة التباعد
+     بتحفظ القيمة ومفيش أي أثر على النص. بنكتب الاتنين من نفس المصدر — اللي في البكرة
+     هو اللي بيتطبّق. */
+  const lhNow = st.get('kat-lh', '1.4');
+  document.documentElement.style.setProperty('--lh', lhNow);
+  document.documentElement.style.setProperty('--v7-lh', lhNow);
   wheelLock = Date.now() + 700;            // the text size changed row heights: browser scroll events in this window are not user choices
   requestAnimationFrame(realignWheels); setTimeout(realignWheels, 150); setTimeout(realignWheels, 450);
 }
