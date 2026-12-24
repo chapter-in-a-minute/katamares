@@ -137,6 +137,11 @@ html[data-theme="night"] body #app#app#app#app#app#app#app#app button.voc[aria-p
   background:#2b2418!important;border-color:rgba(227,180,92,.9)!important;
   color:#f0d9a8!important;-webkit-text-fill-color:#f0d9a8!important;
 }
+/* ٢٤ ديسمبر: نص «الخميس» جوه الشريحة المختارة كان بيفضل عنابي في الليلي (قاعدة .dn النهارية بلا مقابل ليلي) */
+html[data-theme="dark"] body #app#app#app#app#app#app#app#app button.daybtn[aria-expanded="true"] .dn,
+html[data-theme="night"] body #app#app#app#app#app#app#app#app button.daybtn[aria-expanded="true"] .dn{
+  color:#f0d9a8!important;-webkit-text-fill-color:#f0d9a8!important;
+}
 
 /* أبونا ٢٤ ديسمبر ٢٠٢٦: البكرة بدل +A/−A — صف ٧٢px، صف واحد على ≤٣٦٠ */
 .ktools .bawwhl{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:72px!important;overflow:visible!important}
