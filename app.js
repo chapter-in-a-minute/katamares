@@ -191,9 +191,7 @@ function openAap() {
 function toolStrip() {
   return `<div class="ktools">`
     + `<button class="kbtn" type="button" data-more aria-label="المزيد"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>`
-    + `<button class="kbtn" type="button" data-z="-5" aria-label="تصغير الخط">A−</button>`
-    + `<button class="kbtn kz" type="button" id="zp2" data-z="0" aria-label="إعادة الحجم الأصلي">${zoomPct()}</button>`
-    + `<button class="kbtn" type="button" data-z="5" aria-label="تكبير الخط">A+</button>`
+    + `<span class="bawwhl" role="group" aria-label="ضبط الكتابة">${window.BAWWhl ? BAWWhl.html('fs', Math.round((+st.get('kat-z', String(ZBASE))) / ZBASE * 140)) + BAWWhl.html('lh', Math.round((+st.get('kat-lh', '1.4')) * 1.4 * 10) / 10) : ''}</span>`
     + `</div>`;
 }
 
@@ -1082,6 +1080,14 @@ function setFromG(g) { cur = g; st.set('kat-last', ''); render(); }
 function bind() {
   $('#th').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; st.set('kat-theme', t); applyPrefs(); };
   const zoom = k => { const z = Math.min(ZMAX, Math.max(ZMIN, +(+st.get('kat-z', String(ZBASE)) + k).toFixed(3))); st.set('kat-z', z); applyPrefs(); syncZval(); };
+  if (window.BAWWhl) {
+    BAWWhl.init(document, (k, v) => {
+      if (k === 'fs') { const z = Math.min(ZMAX, Math.max(ZMIN, +(v / 140 * ZBASE).toFixed(3))); st.set('kat-z', z); applyPrefs(); syncZval(); }
+      else { const n = Math.min(2.2, Math.max(1.1, Math.round(v / 1.4 * 10) / 10)); st.set('kat-lh', n); applyPrefs(); }
+    });
+    setTimeout(() => { try { BAWWhl.realign(document); } catch (e) {} }, 700);
+    setTimeout(() => { try { BAWWhl.realign(document); } catch (e) {} }, 1800);
+  }
   document.querySelectorAll('.ktools [data-z]').forEach(b => b.onclick = () => {
     const k = b.dataset.z;
     if (k === '0') { st.set('kat-z', String(ZBASE)); applyPrefs(); return syncZval(); }

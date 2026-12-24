@@ -137,3 +137,8 @@ html[data-theme="night"] body #app#app#app#app#app#app#app#app button.voc[aria-p
   background:#2b2418!important;border-color:rgba(227,180,92,.9)!important;
   color:#f0d9a8!important;-webkit-text-fill-color:#f0d9a8!important;
 }
+
+/* أبونا ٢٤ ديسمبر ٢٠٢٦: البكرة بدل +A/−A — صف ٧٢px، صف واحد على ≤٣٦٠ */
+.ktools .bawwhl{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:72px!important;overflow:visible!important}
+.ktools .bawwhl .whl{flex:0 0 auto;color:inherit!important}
+@media (max-width:360px){.ktools .bawwhl{min-height:26px!important}}
