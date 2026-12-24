@@ -42,6 +42,7 @@ html[data-theme="dark"] #app#app#app#app .tplhead.ktbar,html.dark #app#app#app#a
 /* كل عنصر في البار: مكانه في الصف، مش absolute ولا fixed */
 html #app#app#app#app .tplhead.ktbar > *{
   flex:0 0 auto!important;
+  align-self:center!important;
   order:0!important;
   position:static!important;
   float:none!important;
@@ -113,6 +114,11 @@ html #app#app#app#app .tplhead.ktbar > .ktb-lg{
 /* (٤) العنوان — سطر واحد في العادي، وبيلف بدل ما يتقص في أضيق الشاشات */
 html #app#app#app#app .tplhead.ktbar > h1.ktb-t{
   flex:1 1 auto!important;
+  align-self:center!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  overflow:visible!important;
   width:auto!important;
   min-width:0!important;
   max-width:none!important;
