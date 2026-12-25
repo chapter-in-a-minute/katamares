@@ -342,8 +342,8 @@ function render() {
   <section class="hero"><div class="wrap col">
     <div class="heroDateRow">
     <button class="daterow datebtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk" aria-label="${String(dgc.d)} ${C.MONTHS[dgc.m - 1]} ${String(dgc.y)} ق ${String(dg.d)} ${GM[dg.m - 1]} ${String(dg.y)} م — تغيير التاريخ">
-      <span class="cd"><b>${String(dgc.d)} ${C.MONTHS[dgc.m - 1]}</b><span>${String(dgc.y)} ق</span></span>
-      <span class="gd"><b>${String(dg.d)} ${GM[dg.m - 1]}</b><span>${String(dg.y)} م</span></span>
+      <span class="cd"><b>${String(dgc.d)} ${C.MONTHS[dgc.m - 1]}</b> <span>${String(dgc.y)} ق</span></span>
+      <span class="gd"><b>${String(dg.d)} ${GM[dg.m - 1]}</b> <span>${String(dg.y)} م</span></span>
       <span class="dchev" aria-hidden="true">▾</span>
     </button>
     <div class="daywheel dw" role="group" aria-label="بكرة اليوم">${wheelHTML('hd', 'اليوم', range(1, new Date(g.y, g.m, 0).getDate()), g.d, String)}</div>
