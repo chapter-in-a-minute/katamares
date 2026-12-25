@@ -1044,6 +1044,6 @@ html body #app .tplhead.ktbar .ktb-t{flex:1 1 auto!important;min-width:0!importa
    زر الرجوع ليه هدف لمس أوسع من مستطيله، ولأنه position:static الهدف ده
    كان بيتحسب على أقرب أب متوضّع فيغطي البار كله. تثبيته relative بيحصر
    هدفه في زر الرجوع، ورفع البكرة فوقه بيضمن إن اللمس يوصلها. */
-html body .tplhead.ktbar .ktb-back{position:relative!important;z-index:1!important;max-width:72px!important}
-html body .tplhead.ktbar .ktb-whl{position:relative!important;z-index:5!important}
-html body .tplhead.ktbar .ktb-whl .whl{touch-action:pan-y!important}
+html body a.ktb-back{position:relative!important;z-index:60!important}
+html body .ktb-whl{position:relative!important;z-index:70!important}
+html body .ktb-whl .whl{touch-action:pan-y!important}
