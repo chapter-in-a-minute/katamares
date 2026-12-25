@@ -169,7 +169,7 @@
       }
       if (innerWidth <= 420) {
         S(ws[i], 'width', '42px'); S(ws[i], 'min-width', '42px'); S(ws[i], 'max-width', '42px');
-        S(ws[i], 'overflow', 'hidden');
+        S(ws[i], 'overflow-x', 'hidden'); S(ws[i], 'overflow-y', 'auto');
       }
       S(ws[i], 'color', FG); S(ws[i], '-webkit-text-fill-color', 'currentColor');
       S(ws[i], 'background', 'transparent');
