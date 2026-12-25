@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" class="lite" data-ui="v2">
+<html lang="ar" dir="rtl" class="lite" data-ui="v2" data-cu-app="katamares">
 <head>
 <link rel="stylesheet" href="/shared/ui/tokens.css?v=katamares-20261224-122024"><link rel="stylesheet" href="/shared/ui/base.css?v=katamares-20261224-122024"><link rel="stylesheet" href="/shared/ui/components.css?v=katamares-20261224-122024">
 <style id="auto-theme-boot">html{background:#f7f4ee}html[data-theme="dark"]{background:#171310}</style><script>try{var _t=localStorage.getItem("kat-theme");if(!_t){_t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
@@ -227,7 +227,9 @@ html #app main .sermrow>.sermbox{flex:1 1 100%!important;width:100%!important;mi
 }
 </style>
 <link rel="stylesheet" href="v7.css?v=v7-20261220-1150">
-<link rel="stylesheet" href="ch.css?v=katamares-20261224-122627">
+<link rel="stylesheet" href="ch.css?v=katamares-20261225-0320">
+<link rel="stylesheet" href="curtain-unified.css?v=cu1-20261225">
+<script src="curtain-unified.js?v=cu1-20261225" defer></script>
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
@@ -239,7 +241,32 @@ html #app main .sermrow>.sermbox{flex:1 1 100%!important;width:100%!important;mi
 <link rel="stylesheet" href="/shared/ui/wheel.css?v=kat-20261224-w1">
 <link rel="stylesheet" href="bar.css?v=kat-20261224-m1g">
 <script src="/shared/ui/wheel.js?v=kat-20261224-w1"></script>
-<script src="app.js?v=kat-20261224-m1g" defer></script>
+<script src="app.js?v=katamares-20261225-0330" defer></script>
+<style id="hero-tidy-25dec">
+/* ===== ٢٥ ديسمبر ٢٠٢٦ · ضبط صفحة «عظات يومية» =====
+   ١) البطل كان جريد ٣ أعمدة (٧٨ / ١٨٢ / ٦٠): اليوم/السابق/التالي متكوّمين في عمود ٧٨px،
+      والتاريخ في النص، والعمود التالت فاضي. بقى: صف واحد للتاريخ + بكرة اليوم،
+      وتحته اليوم/السابق/التالي في صف واحد بعرض متساوي، والوسوم في النص.
+   ٢) بكرة اليوم بنفس مكوّن البكرات المشترك وبنفس مقاس صفوف بكرة لوحة التاريخ (٣٠px) — طلب أبونا ٢٥ ديسمبر. */
+html body #app .hero>.col:not(#zz9):not(#zz8):not(#zz7){display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important}
+html body #app .hero .heroDateRow:not(#zz9):not(#zz8):not(#zz7){display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;max-width:520px!important;margin-inline:auto!important}
+html body #app .hero .heroDateRow>.datebtn:not(#zz9):not(#zz8):not(#zz7){flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important}
+html body #app .hero .daywheel:not(#zz9):not(#zz8):not(#zz7){flex:0 0 auto!important;width:calc(56px*var(--z,1))!important;max-width:calc(56px*var(--z,1))!important}
+html body #app .hero .daywheel .whf{width:100%!important;margin:0!important}
+/* مقاس صفوف البكرة = نفس بكرة لوحة التاريخ جوه نفس التطبيق بالحرف: صف ٣٠px، ٣ صفوف ظاهرة (٩٠px)،
+   نفس الشريط ونفس خط الصف من المكوّن المشترك (١٦px، و١٥px تحت ٣٥٩px). */
+html body #app .hero .daywheel .wh{height:calc(90px*var(--z,1))!important}
+html body #app .hero .daywheel .whs{height:calc(30px*var(--z,1))!important}
+html body #app .hero .daywheel .whi{height:calc(30px*var(--z,1))!important;min-height:calc(30px*var(--z,1))!important}
+html body #app .hero .daywheel .band{top:calc(30px*var(--z,1))!important;height:calc(30px*var(--z,1))!important}
+html body #app .hero .daynav:not(#zz9):not(#zz8):not(#zz7){display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:8px!important;width:100%!important;max-width:520px!important;margin:0 auto!important}
+html body #app .hero .daynav .navb:not(#zz9):not(#zz8):not(#zz7){flex:1 1 0!important;min-width:0!important;max-width:none!important;padding:6px 8px!important;font-size:calc(15px*var(--z,1))!important}
+html body #app .hero .tags:not(#zz9):not(#zz8):not(#zz7){grid-column:auto!important;justify-self:auto!important;justify-content:center!important;margin-top:2px!important}
+/* زر «اليوم» المختار في الوضع الليلي: كان color غامق لكن -webkit-text-fill-color ذهبي فاتح،
+   فالنص بيرسم فاتح على خلفية ذهبية (١٫٣:١) ويبان كبسولة فاضية. بنوحّد الاتنين. */
+html[data-theme="dark"] body #app .hero .daynav .navb[aria-current="date"]:not(#zz9):not(#zz8):not(#zz7),
+html.dark body #app .hero .daynav .navb[aria-current="date"]:not(#zz9):not(#zz8):not(#zz7){background:#e5bd6a!important;border-color:#e5bd6a!important;color:#241d17!important;-webkit-text-fill-color:#241d17!important}
+</style>
 <style id="cls-reserve">/* ٢٤ ديسمبر ٢٠٢٦ — CLS: الفوتر ثابت بعد #app، و#app بيبدأ ارتفاعه ٠ ويتقفل بعدين،
    فالفوتر كان يظهر في أول الشاشة وينزل مرتين (٠٫٠٩٩٨ + ٠٫١٠٩). حجز ارتفاع شاشة لـ#app
    بيخلي الفوتر تحت الشاشة من أول لحظة، فمفيش إزاحة ظاهرة. */
