@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="katamares-20261226-0130">
+<meta name="app-build" content="katamares-20261226-0145">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -231,22 +231,250 @@ html #app main .sermrow>.sermbox{flex:1 1 100%!important;width:100%!important;mi
 <link rel="stylesheet" href="/shared/ui/curtain-unified.css?v=cu2-20261225-0355">
 <script src="/shared/ui/curtain-unified.js?v=cu9-20261225-2110" defer></script>
 <style id="kt-fix-20261226">
-/* ══════════════════════════════════════════════════════════════════════════
-   ٢٦ ديسمبر ٢٠٢٦ — «عظات يومية» (katamares):
-   ١) بكرتي حجم الخط والتباعد في الستارة كانوا أرقام عريانة (1.40 · 100%)،
-      مفيش عليهم أي إطار فبيبانوا شوائب. مقيس على اللايف: ٢ بكرات في header.top.
-   ٢) زرار «اليوم» كان مليان عنابي (rgb(124,34,51)) — مخالف لقاعدة أبونا
-      «ممنوع العنابي نهائياً في الأزرار» (١٤ ديسمبر)؛ باقي الأزرار أبيض بإطار ذهبي.
-   ══════════════════════════════════════════════════════════════════════════ */
+/* ══ بكرتي حجم الخط والتباعد في الستارة (كانوا أرقام عريانة) — ٢٦ ديسمبر ٢٠٢٦ ══ */
 html body header.top .whl{
   border:1px solid rgba(255,255,255,.42)!important;
   border-radius:9px!important;
   box-shadow:0 0 0 1px rgba(255,255,255,.10) inset!important;
 }
-html body .navb{
-  background:#fff!important;
+
+/* ══════════════════════════════════════════════════════════════════════
+   kt-fix-20261226 — «عظات يومية»: رجوع شكل كارت التاريخ لما قبل ١٠ ديسمبر ٢٠٢٦
+   (طلب أبونا ٢٦ ديسمبر ٢٠٢٦ · phonemsg-01MAQRE5D1YRA5S9HWQFTV9PQ7)
+   تابان: «أدخل تاريخًا ميلاديًا» · «أدخل تاريخًا قبطيًا»
+   تلات بكرات جنب بعض (السنة · الشهر · اليوم)، كل واحدة بوكس مستقل بإطار ذهبي رفيع،
+   القيمة الحالية كبيرة نبيتي واللي فوقها وتحتها رمادي باهت.
+   صف الأزرار: السابق · اليوم · التالي — نفس التوزيع والحجم.
+   المحتوى ما اتلمسش: ده CSS + ربط البكرات بس.
+   ملاحظة: البادئة #app#app…#app (٩ مرات) مقصودة — أقوى من قواعد ch.css/kt9.css
+   اللي بتستخدم ٨ مرات، فمفيش !important بيتغلب من غير ما نلمس ملفات تانية.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── الكارت: الإطار على .hero (الأبيض بإطار ذهبي)، و#pk جوّاه بلا إطار ── */
+html body #app#app#app#app#app#app#app#app#app .hero{
+  padding:12px 12px 13px!important;
+  margin:14px 12px 0!important;
+  border:1.5px solid #B08D3F!important;
+  border-radius:20px!important;
+}
+@media(min-width:600px){
+  html body #app#app#app#app#app#app#app#app#app .hero{
+    margin-inline:auto!important;
+    max-width:640px!important;
+  }
+}
+html body #app#app#app#app#app#app#app#app#app .hero #pk{
+  display:block!important;
+  position:static!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+html body #app#app#app#app#app#app#app#app#app .hero #pk .fields{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  gap:7px!important;
+  width:100%!important;
+  align-items:flex-start!important;
+}
+
+/* ── (١) التابان: pill، والمختار أبيض بإطار ذهبي أتخن ونص نبيتي (ممنوع العنابي في الأزرار) ── */
+html body #app#app#app#app#app#app#app#app#app .hero #pk .seg{
+  display:flex!important;
+  gap:6px!important;
+  width:100%!important;
+  margin:0 0 9px!important;
+  padding:4px!important;
+  background:#f7ecd6!important;
+  border-radius:999px!important;
+  box-shadow:none!important;
+}
+html body #app#app#app#app#app#app#app#app#app .hero #pk .seg>button{
+  flex:1 1 0!important;
+  min-width:0!important;
+  height:38px!important;
+  min-height:0!important;
+  padding:0 6px!important;
+  border-radius:999px!important;
+  background:transparent!important;
+  background-image:none!important;
+  border:1px solid #D9B978!important;
   color:#7C2233!important;
-  border:1px solid #B08D3F!important;
+  -webkit-text-fill-color:#7C2233!important;
+  font-family:var(--head,inherit)!important;
+  font-size:calc(13.5px*var(--z,1))!important;
+  font-weight:600!important;
+  line-height:1.15!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  box-shadow:none!important;
+}
+html body #app#app#app#app#app#app#app#app#app .hero #pk .seg>button[aria-pressed="true"]{
+  background:#FFFFFF!important;
+  background-image:none!important;
+  border:2.5px solid #B08D3F!important;
+  color:#7C2233!important;
+  -webkit-text-fill-color:#7C2233!important;
+  font-weight:800!important;
+  box-shadow:0 1px 3px rgba(90,60,30,.10)!important;
+}
+
+/* ── (٢) كارت التاريخ: تلات بكرات، كل واحدة بوكس مستقل بإطار ذهبي رفيع ── */
+html body #app#app#app#app#app#app#app#app#app .hero #pk .fields>.whf{
+  flex:29 1 0%!important;
+  min-width:0!important;
+  gap:4px!important;
+}
+html body #app#app#app#app#app#app#app#app#app .hero #pk .fields>.whf:nth-child(3){
+  flex:40 1 0%!important;
+}
+html body #app#app#app#app#app#app#app#app#app .hero #pk .whf>.whl{
+  font-family:var(--head,inherit)!important;
+  font-size:calc(10px*var(--z,1))!important;
+  font-weight:700!important;
+  color:#6b5d4d!important;
+  text-align:center!important;
+  line-height:1.2!important;
+  padding-bottom:3px!important;
+  overflow:visible!important;
+  white-space:nowrap!important;
+  height:auto!important;
+  min-height:0!important;
+}
+html body #app#app#app#app#app#app#app#app#app .hero #pk .whw{
+  position:relative!important;
+  width:100%!important;
+  background:#FFFFFF!important;
+  border:1.5px solid #B08D3F!important;
+  border-radius:16px!important;
+  overflow:hidden!important;
+  box-shadow:0 1px 3px rgba(90,60,30,.07)!important;
+}
+html body #app#app#app#app#app#app#app#app#app .hero #pk .wh{
+  height:calc(51px*var(--z,1))!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.20) 0,#000 32%,#000 68%,rgba(0,0,0,.20) 100%)!important;
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.20) 0,#000 32%,#000 68%,rgba(0,0,0,.20) 100%)!important;
+}
+html body #app#app#app#app#app#app#app#app#app .hero #pk .whs{
+  height:calc(17px*var(--z,1))!important;
+}
+html body #app#app#app#app#app#app#app#app#app .hero #pk .band{
+  display:none!important;
+}
+/* الصف 34px: المختار كبير نبيتي، واللي فوقه وتحته رمادي باهت */
+html body #app#app#app#app#app#app#app#app#app .hero #pk .wh button.whi{
+  display:flex!important;
+  vertical-align:top!important;
+  height:calc(17px*var(--z,1))!important;
+  min-height:0!important;
+  transform:none!important;
+  font-family:var(--head,inherit)!important;
+  font-size:calc(9.5px*var(--z,1))!important;
+  font-weight:600!important;
+  line-height:1.2!important;
+  color:#A79C8C!important;
+  -webkit-text-fill-color:#A79C8C!important;
+  opacity:1!important;
+  background:none!important;
+  border:0!important;
+  padding:0 3px!important;
+}
+html body #app#app#app#app#app#app#app#app#app .hero #pk .wh button.whi[aria-selected="true"]{
+  font-size:calc(13.1px*var(--z,1))!important;
+  font-weight:800!important;
+  color:#7C2233!important;
+  -webkit-text-fill-color:#7C2233!important;
+}
+
+/* ── (٣) صف الأزرار: السابق · اليوم · التالي ── */
+html body #app#app#app#app#app#app#app#app#app .hero #pk .daynav{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  gap:8px!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:9px 0 0!important;
+}
+html body #app#app#app#app#app#app#app#app#app .hero #pk .daynav>.navb{
+  flex:1 1 0!important;
+  min-width:0!important;
+  height:40px!important;
+  min-height:0!important;
+  max-width:none!important;
+  padding:0 4px!important;
+  border-radius:999px!important;
+  background:#FFFFFF!important;
+  background-image:none!important;
+  border:1.5px solid #B08D3F!important;
+  color:#7C2233!important;
+  -webkit-text-fill-color:#7C2233!important;
+  font-family:var(--head,inherit)!important;
+  font-size:calc(15px*var(--z,1))!important;
+  font-weight:700!important;
+  line-height:1.1!important;
+  box-shadow:0 2px 6px rgba(90,60,30,.08)!important;
+}
+html body #app#app#app#app#app#app#app#app#app .hero #pk .daynav>.navb[aria-current="date"]{
+  border:2.5px solid #B08D3F!important;
+  font-weight:800!important;
+}
+/* الوسوم (شهر كيهك · صوم الميلاد) تحت الصف، صغيرة وفي النص */
+html body #app#app#app#app#app#app#app#app#app .hero .tags{
+  margin-top:8px!important;
+  gap:6px!important;
+  justify-content:center!important;
+}
+
+/* ── ٣٢٠px: تصغير بسيط بس، والصف يفضل واحد ── */
+@media(max-width:359px){
+  html body #app#app#app#app#app#app#app#app#app .hero{padding:10px 9px 11px!important;margin:12px 8px 0!important}
+  html body #app#app#app#app#app#app#app#app#app .hero #pk .whf>.whl{font-size:calc(10px*var(--z,1))!important}
+  html body #app#app#app#app#app#app#app#app#app .hero #pk .fields>.whf:nth-child(3)>.whl{font-size:calc(9px*var(--z,1))!important}
+  html body #app#app#app#app#app#app#app#app#app .hero #pk .fields{gap:5px!important}
+  html body #app#app#app#app#app#app#app#app#app .hero #pk .seg>button{font-size:calc(12px*var(--z,1))!important;height:36px!important}
+  html body #app#app#app#app#app#app#app#app#app .hero #pk .daynav>.navb{font-size:calc(14px*var(--z,1))!important;height:38px!important}
+}
+
+/* ── الوضع الليلي ── */
+html[data-theme="dark"] body #app#app#app#app#app#app#app#app#app .hero #pk .seg,
+html[data-theme="night"] body #app#app#app#app#app#app#app#app#app .hero #pk .seg{background:#2f261d!important}
+html[data-theme="dark"] body #app#app#app#app#app#app#app#app#app .hero #pk .seg>button,
+html[data-theme="night"] body #app#app#app#app#app#app#app#app#app .hero #pk .seg>button{
+  background:transparent!important;border-color:rgba(232,201,138,.40)!important;
+  color:#d08a97!important;-webkit-text-fill-color:#d08a97!important;
+}
+html[data-theme="dark"] body #app#app#app#app#app#app#app#app#app .hero #pk .seg>button[aria-pressed="true"],
+html[data-theme="night"] body #app#app#app#app#app#app#app#app#app .hero #pk .seg>button[aria-pressed="true"]{
+  background:#241d17!important;border-color:#d9b36a!important;
+  color:#d08a97!important;-webkit-text-fill-color:#d08a97!important;
+}
+html[data-theme="dark"] body #app#app#app#app#app#app#app#app#app .hero #pk .whw,
+html[data-theme="night"] body #app#app#app#app#app#app#app#app#app .hero #pk .whw{
+  background:#241d17!important;border-color:#d9b36a!important;box-shadow:none!important;
+}
+html[data-theme="dark"] body #app#app#app#app#app#app#app#app#app .hero #pk .whf>.whl,
+html[data-theme="night"] body #app#app#app#app#app#app#app#app#app .hero #pk .whf>.whl{color:#b3a69b!important}
+html[data-theme="dark"] body #app#app#app#app#app#app#app#app#app .hero #pk .wh button.whi,
+html[data-theme="night"] body #app#app#app#app#app#app#app#app#app .hero #pk .wh button.whi{
+  color:#8b7f72!important;-webkit-text-fill-color:#8b7f72!important;
+}
+html[data-theme="dark"] body #app#app#app#app#app#app#app#app#app .hero #pk .wh button.whi[aria-selected="true"],
+html[data-theme="night"] body #app#app#app#app#app#app#app#app#app .hero #pk .wh button.whi[aria-selected="true"]{
+  color:#d08a97!important;-webkit-text-fill-color:#d08a97!important;
+}
+html[data-theme="dark"] body #app#app#app#app#app#app#app#app#app .hero #pk .daynav>.navb,
+html[data-theme="night"] body #app#app#app#app#app#app#app#app#app .hero #pk .daynav>.navb{
+  background:#241d17!important;border-color:#d9b36a!important;
+  color:#efe7da!important;-webkit-text-fill-color:#efe7da!important;box-shadow:none!important;
 }
 </style>
 </head>
@@ -261,7 +489,7 @@ html body .navb{
 <link rel="stylesheet" href="bar.css?v=kat-20261225-0645">
 <script src="/shared/ui/wheel.js?v=whl31-20261225-1225"></script>
 <script src="/build-watch.js" defer></script>
-<script src="app.js?v=katamares-20261226-0130" defer></script>
+<script src="app.js?v=katamares-20261226-0145" defer></script>
 <style id="hero-tidy-25dec">
 /* ===== ٢٥ ديسمبر ٢٠٢٦ · ضبط صفحة «عظات يومية» =====
    ١) البطل كان جريد ٣ أعمدة (٧٨ / ١٨٢ / ٦٠): اليوم/السابق/التالي متكوّمين في عمود ٧٨px،
@@ -715,5 +943,147 @@ html body #app main :is(.sec.reading>.sech,.sermrow.sermtop>.sermbtn:not(.reflbt
 html body #app main :is(.sec.reading>.sech,.sermrow.sermtop>.sermbtn:not(.reflbtn)):not(#zz9):not(#zz8):not(#zz7) .chev{position:static!important;inset:auto!important;margin:0!important;flex:none!important;line-height:1!important}
 </style>
 <script src="v7.js?v=v7-20261220-1150" defer></script>
+<script id="kt-fix-20261226-js">
+/* ══════════════════════════════════════════════════════════════════════
+   kt-fix-20261226.js — «عظات يومية»: كارت التاريخ يرجع زي قبل ١٠ ديسمبر ٢٠٢٦
+   (طلب أبونا ٢٦ ديسمبر ٢٠٢٦ · phonemsg-01MAQRE5D1YRA5S9HWQFTV9PQ7)
+
+   الشغل هنا تنسيق مكان بس:
+   • لوحة التاريخ (التابين + البكرات) بتتنقل جوّه كارت البطل تحت بعضها،
+     و«السابق · اليوم · التالي» بيتحوّل جوّه الكارت.
+   • مفيش «تطبيق» ولا «إلغاء» على الشاشة: أي حركة في البكرة بتتطبّق على طول
+     بنفس زرار «تطبيق» بتاع التطبيق (مش بنلمس منطق app.js ولا بنعيد كتابته).
+   • المحتوى والبيانات ما بيتلمسوش خالص.
+   ══════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  var seen = [];
+  var timer = 0;
+
+  function q(s, r) { return (r || document).querySelector(s); }
+  function qa(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
+  function hide(el) { if (el) el.style.setProperty('display', 'none', 'important'); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function selected(id) {
+    var el = q('#w-' + id + ' [aria-selected="true"]');
+    return el ? +el.dataset.v : null;
+  }
+  function curMode() {
+    var b = q('#pk .seg button[aria-pressed="true"]');
+    return (b && b.dataset.m === 'c') ? 'c' : 'g';
+  }
+  /* التاريخ اللي الصفحة واقفة عليه دلوقتي (من ?d، وإلا النهارده) */
+  function pageISO() {
+    var m = /[?&]d=(\d{4})-(\d{2})-(\d{2})/.exec(location.search);
+    if (m) return m[1] + '-' + m[2] + '-' + m[3];
+    var t = new Date();
+    return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+  }
+  /* التاريخ اللي البكرات مختارة عليه دلوقتي */
+  function wheelDate() {
+    var C = window.Copt;
+    if (!C) return null;
+    if (curMode() === 'c') {
+      var cy = selected('cy'), cm = selected('cm'), cd = selected('cd');
+      if (cy == null || cm == null || cd == null) return null;
+      var ml = C.monthLength(cy, cm);
+      if (cd > ml) cd = ml;
+      if (!C.validC(cy, cm, cd)) return null;
+      var g = C.copticToGregorian(cy, cm, cd);
+      return (g && g.y) ? { y: g.y, m: g.m, d: g.d } : null;
+    }
+    var y = selected('gy'), m = selected('gm'), d = selected('gd');
+    if (y == null || m == null || d == null) return null;
+    var nd = new Date(y, m, 0).getDate();
+    if (d > nd) d = nd;
+    if (!C.validG(y, m, d)) return null;
+    return { y: y, m: m, d: d };
+  }
+  /* أي تغيير في البكرة → نطبّقه فورًا بزرار «تطبيق» بتاع التطبيق (المخفي) */
+  function commit(delay) {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      var t = wheelDate();
+      if (!t) return;
+      if ((t.y + '-' + pad(t.m) + '-' + pad(t.d)) === pageISO()) return;   /* نفس اليوم: مفيش داعي */
+      var b = document.getElementById('pkapply');
+      if (b && typeof b.onclick === 'function') b.onclick();
+    }, delay || 200);
+  }
+
+  function decorate() {
+    var app = document.getElementById('app');
+    if (!app) return;
+    var hero = q('#app .hero .col', app);
+    var pk = document.getElementById('pk');
+    if (!hero || !pk || seen.indexOf(pk) >= 0) return;
+    seen.push(pk);
+    if (seen.length > 24) seen.splice(0, seen.length - 24);
+
+    /* اللوحة بقت جزء من الكارت: مفتوحة دايمًا، ومش دايلوج */
+    pk.classList.remove('closed');
+    pk.setAttribute('role', 'group');
+    pk.removeAttribute('aria-modal');
+    pk.setAttribute('aria-label', 'اختيار التاريخ');
+
+    /* صف التاريخ القديم (زر التاريخ + بكرة اليوم) يتشال من الشاشة */
+    hide(q('.heroDateRow', hero));
+
+    /* الكارت الأول، والوسوم بعده */
+    var tags = q('.tags', hero);
+    if (pk.parentNode !== hero) hero.insertBefore(pk, tags || null);
+
+    /* «السابق · اليوم · التالي» جوّه الكارت تحت البكرات */
+    var nav = q('.daynav', hero);
+    var fields = q('.fields', pk);
+    if (nav && fields && fields.parentNode === pk) pk.insertBefore(nav, fields.nextSibling);
+
+    /* «إلغاء/تطبيق» والقوائم البديلة: البكرة نفسها بتشتغل بالكيبورد (أسهم · Home · End)،
+       فالقوائم الزيادة بتتشال من الشاشة عشان مفيش زحمة. زرار «تطبيق» بيفضل في الـDOM
+       (مخفي) وبنستخدمه في تطبيق التغيير. */
+    hide(q('.nav', pk));
+    hide(q('.pksel', pk));
+
+    /* مستمعات التطبيق نفسها هي اللي بتحدّث البكرة (مسوّدة)، وده اللي بيطبّقها */
+    pk.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.whi')) commit(80);
+    }, true);
+    pk.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (t && t.classList && t.classList.contains('wh')) commit(80);
+    }, true);
+    qa('.wh', pk).forEach(function (w) {
+      w.addEventListener('scroll', function () { commit(280); }, { passive: true });
+    });
+    if (window.DateWheel) {
+      try { window.DateWheel.realign(pk); } catch (e) { }
+      requestAnimationFrame(function () { try { window.DateWheel.realign(pk); } catch (e) { } });
+      setTimeout(function () { try { window.DateWheel.realign(pk); } catch (e) { } }, 140);
+      setTimeout(function () { try { window.DateWheel.realign(pk); } catch (e) { } }, 400);
+      setTimeout(function () { try { window.DateWheel.realign(pk); } catch (e) { } }, 900);
+    }
+  }
+
+  var queued = false;
+  function tick() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; try { decorate(); } catch (e) { } });
+  }
+
+  function start() {
+    var app = document.getElementById('app');
+    if (app && window.MutationObserver) new MutationObserver(tick).observe(app, { childList: true });
+    tick();
+    setTimeout(tick, 400);
+    setTimeout(tick, 1500);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
 </body>
 </html>
