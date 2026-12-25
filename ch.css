@@ -147,3 +147,9 @@ html[data-theme="night"] body #app#app#app#app#app#app#app#app button.daybtn[ari
 .ktools .bawwhl{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:72px!important;overflow:visible!important}
 .ktools .bawwhl .whl{flex:0 0 auto;color:inherit!important}
 @media (max-width:360px){.ktools .bawwhl{min-height:26px!important}}
+
+/* أبونا ٣:٠٠ ص ٢٥ ديسمبر ٢٠٢٦ · axe (katamares): قيم بكرة «ضبط الكتابة» في الهيدر كانت opacity .6
+   → تباين ٣٫٤١:١ نهاري و٣٫٢١:١ ليلي، والمطلوب ٤٫٥:١. الشفافية بقت .٨٥ → ٦٫٤٣:١ نهاري
+   و٥٫٢٤:١ ليلي، والمختار (‎.on) لسه متمايز: opacity 1 + scale 1.12 من wheel.css. */
+.bawwhl .whl .whl-in > span{opacity:.85!important}
+.bawwhl .whl .whl-in > span.on{opacity:1!important}
