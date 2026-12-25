@@ -3,7 +3,7 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 const HUB = 'بيت أبويا';
-const INDEX = '/';   // فهرس التطبيقات
+const INDEX = '/katamares/';   // فهرس التطبيقات
 const AT_ROOT = HOME === location.pathname;
 
 const C = Copt, S = Seasons;
@@ -178,9 +178,23 @@ function initWheels() { DateWheel.mount(document, commitWheel); }   /* السل�
    بنفس الحجم المرسوم بالحرف. المعروض = الفعلي ÷ ١.٢٩٦، والمدى يترتب على كده. */
 const zoomPct = () => Math.round((+st.get('kat-z', String(ZBASE))) * 100 / ZBASE) + '%';
 function syncZval() { const v = document.getElementById('zval'); if (v) v.textContent = zoomPct(); const w = document.getElementById('zp2'); if (w) w.textContent = zoomPct(); }
+/* ---------- زر رجوع الموبايل (٢٥ ديسمبر ٢٠٢٦، نفس حل إصحاح بالحرف) ----------
+   كل فتحة جوه التطبيق (قراءة · عظة · قسم · لوحة المزيد) بتضيف history entry، وpopstate
+   بيقفل اللي مفتوح بدل ما يخرج من الموقع. الزرار الداخلي «رجوع» ما اتغيرش. */
+var __views = [];
+function viewOpen(close) {
+  try { history.pushState({ katView: 1 }, ''); } catch (e) { return; }
+  if (typeof close === 'function') __views.push(close);
+}
+addEventListener('popstate', function () {
+  var close = __views.pop();
+  if (close) { try { close(); } catch (e) { } }
+});
+
 function closeAap() { const p = document.getElementById('aap'); if (p) p.classList.remove('on'); document.documentElement.style.overflow = ''; }
 function openAap() {
   let p = document.getElementById('aap');
+  const wasOn = !!(p && p.classList.contains('on'));
   if (!p) {
     p = document.createElement('div'); p.id = 'aap'; p.className = 'zpan';
     p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', 'المزيد');
@@ -206,6 +220,7 @@ function openAap() {
     });
   }
   p.classList.add('on'); document.documentElement.style.overflow = 'hidden';
+  if (!wasOn) viewOpen(() => closeAap());
   syncDl();
 }
 /* ٢٤ ديسمبر ٢٠٢٦ (طلب أبونا: بار موحّد في كل التطبيقات): بكرة التكبير/التباعد بقت في البار
@@ -801,6 +816,7 @@ function selHtml2(d) {
     <div class="selgrid">${cards}</div><div class="sermpanel" hidden></div></div>`;
 }
 function fillSelSerm(panel, s) {
+  const wasHiddenSel = panel.hidden;
   const its = (s && s.items) || [];
   const body = its.map((it, i) => {
     /* سطر السند: يظهر بس لو type مش none وفيه أب + اقتباس + مصدر — مفيش سطر فاضي ولا «غير متوفر» */
@@ -832,6 +848,7 @@ function fillSelSerm(panel, s) {
   panel.innerHTML = `<div class="sermhead"><button class="sermclose" aria-label="إغلاق">✕</button></div>
     <h3 class="sermt">${esc((s && s.t) || '')}</h3><p class="sermm">${esc((s && s.m) || '')}</p><div class="sels">${body}</div>`;
   panel.hidden = false;
+  if (wasHiddenSel) viewOpen(() => { panel.hidden = true; panel.innerHTML = ''; });
   const cl = $('.sermclose', panel);
   if (cl) cl.onclick = () => { panel.hidden = true; panel.innerHTML = ''; };
   panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -888,6 +905,7 @@ function sermBlock(g) {
   return h + `</div>`;
 }
 function fillSerm(panel, s) {
+  const wasHidden = panel.hidden;
   let h = `<div class="sermhead">${sermSource(s, 'ssrc')}<button class="sermclose" aria-label="إغلاق">✕</button></div>
     <h3 class="sermt">${esc(s.t)}</h3><p class="sermm">${esc(s.m)}</p>`;
   if (s.items && s.items.length) {
@@ -899,6 +917,7 @@ function fillSerm(panel, s) {
   }
   panel.innerHTML = h;
   panel.hidden = false;
+  if (wasHidden) viewOpen(() => { panel.hidden = true; panel.innerHTML = ''; });
   $('.sermclose', panel).onclick = () => { panel.hidden = true; panel.innerHTML = ''; };
   panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
@@ -912,7 +931,11 @@ document.addEventListener('click', function (e) {
 function bindSerm() {
   document.querySelectorAll('.sermbtn').forEach(btn => {
     const box = btn.nextElementSibling;
-    btn.onclick = () => { const o = btn.getAttribute('aria-expanded') !== 'true'; btn.setAttribute('aria-expanded', o); box.classList.toggle('open', o); };
+    btn.onclick = () => {
+      const o = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', o); box.classList.toggle('open', o);
+      if (o) viewOpen(() => { btn.setAttribute('aria-expanded', 'false'); box.classList.remove('open'); });
+    };
   });
   const d = daySerm(cur), panel = $('.sermpanel');
   if (d && panel) {
@@ -1274,6 +1297,7 @@ function bind() {
   document.querySelectorAll('.sech').forEach(b => b.onclick = () => {
     const sec = b.closest('.sec'), o = b.getAttribute('aria-expanded') !== 'true';
     b.setAttribute('aria-expanded', o); sec.classList.toggle('closed', !o);
+    if (o) viewOpen(() => { b.setAttribute('aria-expanded', 'false'); sec.classList.add('closed'); });
   });
   /* كبسولتا «هدف اليوم» و«عظات»: بيفتحوا الأقسام اللي رؤوسها اتشالت، والمحتوى بيفضل بعرض الشاشة */
   document.querySelectorAll('.pairbtn').forEach(b => b.onclick = () => {
@@ -1287,6 +1311,7 @@ function bind() {
   document.querySelectorAll('.xbtn').forEach(b => b.onclick = () => {
     const o = b.getAttribute('aria-expanded') !== 'true';
     b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o);
+    if (o) viewOpen(() => { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.classList.remove('open'); });
   });
   document.querySelectorAll('.tiles .rd>button').forEach(b => b.onclick = async () => {
     const tile = b.parentElement, secb = tile.closest('.secb'), panel = $('.rdpanel', secb);
@@ -1304,6 +1329,7 @@ function bind() {
       await fill(panel);
     }
     panel.hidden = false; tile.classList.add('open'); b.setAttribute('aria-expanded', 'true');
+    viewOpen(() => { tile.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); panel.hidden = true; });
     panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
   bindSerm();
@@ -1312,6 +1338,7 @@ function bind() {
     const card = b.parentElement, open = !card.classList.contains('open');
     if (open) { await fillSyn(card); }
     card.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
+    if (open) viewOpen(() => { card.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); });
   });
 }
 
