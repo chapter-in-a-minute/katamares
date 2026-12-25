@@ -32,9 +32,9 @@ function applyPrefs() {
   /* ٢٤ ديسمبر ٢٠٢٦: v7.css بيثبّت --lh = --v7-lh بـ!important، فكانت بكرة التباعد
      بتحفظ القيمة ومفيش أي أثر على النص. بنكتب الاتنين من نفس المصدر — اللي في البكرة
      هو اللي بيتطبّق. */
-  /* ٢٥ ديسمبر ٢٠٢٦: نرد القيمة المحفوظة لشبكة البكرة (١٫٠ · ١٫١ …) عشان المعروض = المطبّق */
+  /* ٢٥ ديسمبر ٢٠٢٦: القيمة المحفوظة هي ارتفاع السطر الحقيقي — بنردها لشبكة البكرة (٠٫٠٥) */
   const lhRaw = +st.get('kat-lh', '1.4');
-  const lhSnap = Math.round(Math.min(2.0, Math.max(0.8, Math.round(lhRaw / 1.4 * 10) / 10)) * 1.4 * 100) / 100;
+  const lhSnap = Math.round(Math.min(2.2, Math.max(1.0, Math.round(lhRaw * 20) / 20)) * 100) / 100;
   const lhNow = String(lhSnap);
   if (lhNow !== st.get('kat-lh', '1.4')) st.set('kat-lh', lhNow);
   document.documentElement.style.setProperty('--lh', lhNow);
@@ -215,7 +215,9 @@ function barWheels() {
   /* ٢٥ ديسمبر ٢٠٢٦: kat-lh محفوظ بالقيمة الحقيقية (نفس --lh) — البكرة بتاخد الحقيقي
      مباشرة وبتقسّم على ١٫٤ بنفسها. كان فيه ضرب وقسمة على ١٫٤ هنا كمان،
      فالبكرة كانت بتعرض ١٫٤ بدل ١٫٠ والقيمة المطبّقة تختلف عن المعروض. */
-  return BAWWhl.html('fs', Math.round((+st.get('kat-z', String(ZBASE))) / ZBASE * 140))
+  /* ٢٥ ديسمبر ٢٠٢٦ (بند «بكرة»): المعروض = النسبة المئوية الحقيقية عن الحجم الافتراضي
+     (١٠٠٪ = kat-z الافتراضي)، والتباعد = نسبة ارتفاع السطر الحقيقية. */
+  return BAWWhl.html('fs', Math.round((+st.get('kat-z', String(ZBASE))) / ZBASE * 100))
     + BAWWhl.html('lh', +st.get('kat-lh', '1.4'));
 }
 const BAR_T = (window.LITEHDR && window.LITEHDR.title) || 'عظات يومية';
@@ -1204,11 +1206,11 @@ function bind() {
     BAWWhl.init(document, (k, v) => {
       if (!whlLive) return;
       if (k === 'fs') {
-        const z = Math.min(ZMAX, Math.max(ZMIN, +(v / 140 * ZBASE).toFixed(3)));
+        const z = Math.min(ZMAX, Math.max(ZMIN, +(v / 100 * ZBASE).toFixed(3)));
         st.set('kat-z', z); applyPrefs(); syncZval();
-        syncWheelTo('fs', Math.round(z / ZBASE * 140));
+        syncWheelTo('fs', Math.round(z / ZBASE * 100));
       } else {
-        const n = Math.min(2.8, Math.max(1.12, Math.round(v * 100) / 100));
+        const n = Math.min(2.2, Math.max(1.0, Math.round(v * 20) / 20));
         st.set('kat-lh', n); applyPrefs();
         syncWheelTo('lh', n);
       }
