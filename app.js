@@ -32,7 +32,11 @@ function applyPrefs() {
   /* ٢٤ ديسمبر ٢٠٢٦: v7.css بيثبّت --lh = --v7-lh بـ!important، فكانت بكرة التباعد
      بتحفظ القيمة ومفيش أي أثر على النص. بنكتب الاتنين من نفس المصدر — اللي في البكرة
      هو اللي بيتطبّق. */
-  const lhNow = st.get('kat-lh', '1.4');
+  /* ٢٥ ديسمبر ٢٠٢٦: نرد القيمة المحفوظة لشبكة البكرة (١٫٠ · ١٫١ …) عشان المعروض = المطبّق */
+  const lhRaw = +st.get('kat-lh', '1.4');
+  const lhSnap = Math.round(Math.min(2.0, Math.max(0.8, Math.round(lhRaw / 1.4 * 10) / 10)) * 1.4 * 100) / 100;
+  const lhNow = String(lhSnap);
+  if (lhNow !== st.get('kat-lh', '1.4')) st.set('kat-lh', lhNow);
   document.documentElement.style.setProperty('--lh', lhNow);
   document.documentElement.style.setProperty('--v7-lh', lhNow);
   wheelLock = Date.now() + 700;            // the text size changed row heights: browser scroll events in this window are not user choices
@@ -208,8 +212,11 @@ function openAap() {
    نفسه بدل صف الأدوات، بترتيب من اليمين للشمال: بكرة · رجوع · لوجو ٢٦ · عنوان · زر الوضع. */
 function barWheels() {
   if (!window.BAWWhl) return '';
+  /* ٢٥ ديسمبر ٢٠٢٦: kat-lh محفوظ بالقيمة الحقيقية (نفس --lh) — البكرة بتاخد الحقيقي
+     مباشرة وبتقسّم على ١٫٤ بنفسها. كان فيه ضرب وقسمة على ١٫٤ هنا كمان،
+     فالبكرة كانت بتعرض ١٫٤ بدل ١٫٠ والقيمة المطبّقة تختلف عن المعروض. */
   return BAWWhl.html('fs', Math.round((+st.get('kat-z', String(ZBASE))) / ZBASE * 140))
-    + BAWWhl.html('lh', Math.round((+st.get('kat-lh', '1.4')) * 1.4 * 10) / 10);
+    + BAWWhl.html('lh', +st.get('kat-lh', '1.4'));
 }
 const BAR_T = (window.LITEHDR && window.LITEHDR.title) || 'عظات يومية';
 const BAR_S = (window.LITEHDR && window.LITEHDR.sub) || '';
@@ -1188,10 +1195,23 @@ function bind() {
     let whlLive = !whlBox;
     if (whlBox) ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'wheel'].forEach(ev =>
       whlBox.addEventListener(ev, () => { whlLive = true; }, { passive: true }));
+    /* ٢٥ ديسمبر ٢٠٢٦: بعد ما التطبيق يطبّق القيمة (وهو بيسقّفها على مداه)
+       بنرجّع البكرة للقيمة المطبّقة فعلاً — فالمعروض = aria = الفعلي. */
+    const syncWheelTo = (kind, real) => {
+      const bx = document.querySelector('.whl[data-whl="' + kind + '"]');
+      if (bx && typeof bx.__bawSet === 'function') bx.__bawSet(real);
+    };
     BAWWhl.init(document, (k, v) => {
       if (!whlLive) return;
-      if (k === 'fs') { const z = Math.min(ZMAX, Math.max(ZMIN, +(v / 140 * ZBASE).toFixed(3))); st.set('kat-z', z); applyPrefs(); syncZval(); }
-      else { const n = Math.min(2.2, Math.max(1.1, Math.round(v / 1.4 * 10) / 10)); st.set('kat-lh', n); applyPrefs(); }
+      if (k === 'fs') {
+        const z = Math.min(ZMAX, Math.max(ZMIN, +(v / 140 * ZBASE).toFixed(3)));
+        st.set('kat-z', z); applyPrefs(); syncZval();
+        syncWheelTo('fs', Math.round(z / ZBASE * 140));
+      } else {
+        const n = Math.min(2.8, Math.max(1.12, Math.round(v * 100) / 100));
+        st.set('kat-lh', n); applyPrefs();
+        syncWheelTo('lh', n);
+      }
     });
     setTimeout(() => { try { BAWWhl.realign(document); } catch (e) {} }, 700);
     setTimeout(() => { try { BAWWhl.realign(document); } catch (e) {} }, 1800);
