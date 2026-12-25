@@ -178,23 +178,9 @@ function initWheels() { DateWheel.mount(document, commitWheel); }   /* السل�
    بنفس الحجم المرسوم بالحرف. المعروض = الفعلي ÷ ١.٢٩٦، والمدى يترتب على كده. */
 const zoomPct = () => Math.round((+st.get('kat-z', String(ZBASE))) * 100 / ZBASE) + '%';
 function syncZval() { const v = document.getElementById('zval'); if (v) v.textContent = zoomPct(); const w = document.getElementById('zp2'); if (w) w.textContent = zoomPct(); }
-/* ---------- زر رجوع الموبايل (٢٥ ديسمبر ٢٠٢٦، نفس حل إصحاح بالحرف) ----------
-   كل فتحة جوه التطبيق (عظة · عظات · لوحة المزيد) بتضيف history entry، وpopstate بيقفل اللي
-   مفتوح بدل ما يخرج من الموقع. الزرار الداخلي «رجوع» ما اتغيرش. */
-var __views = [];
-function viewOpen(close) {
-  try { history.pushState({ katView: 1 }, ''); } catch (e) { return; }
-  if (typeof close === 'function') __views.push(close);
-}
-addEventListener('popstate', function () {
-  var close = __views.pop();
-  if (close) { try { close(); } catch (e) { } }
-});
-
 function closeAap() { const p = document.getElementById('aap'); if (p) p.classList.remove('on'); document.documentElement.style.overflow = ''; }
 function openAap() {
   let p = document.getElementById('aap');
-  const wasOn = !!(p && p.classList.contains('on'));
   if (!p) {
     p = document.createElement('div'); p.id = 'aap'; p.className = 'zpan';
     p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', 'المزيد');
@@ -220,7 +206,6 @@ function openAap() {
     });
   }
   p.classList.add('on'); document.documentElement.style.overflow = 'hidden';
-  if (!wasOn) viewOpen(() => closeAap());
   syncDl();
 }
 /* ٢٤ ديسمبر ٢٠٢٦ (طلب أبونا: بار موحّد في كل التطبيقات): بكرة التكبير/التباعد بقت في البار
@@ -816,7 +801,6 @@ function selHtml2(d) {
     <div class="selgrid">${cards}</div><div class="sermpanel" hidden></div></div>`;
 }
 function fillSelSerm(panel, s) {
-  const wasHiddenSel = panel.hidden;
   const its = (s && s.items) || [];
   const body = its.map((it, i) => {
     /* سطر السند: يظهر بس لو type مش none وفيه أب + اقتباس + مصدر — مفيش سطر فاضي ولا «غير متوفر» */
@@ -848,7 +832,6 @@ function fillSelSerm(panel, s) {
   panel.innerHTML = `<div class="sermhead"><button class="sermclose" aria-label="إغلاق">✕</button></div>
     <h3 class="sermt">${esc((s && s.t) || '')}</h3><p class="sermm">${esc((s && s.m) || '')}</p><div class="sels">${body}</div>`;
   panel.hidden = false;
-  if (wasHiddenSel) viewOpen(() => { panel.hidden = true; panel.innerHTML = ''; });
   const cl = $('.sermclose', panel);
   if (cl) cl.onclick = () => { panel.hidden = true; panel.innerHTML = ''; };
   panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -905,7 +888,6 @@ function sermBlock(g) {
   return h + `</div>`;
 }
 function fillSerm(panel, s) {
-  const wasHidden = panel.hidden;
   let h = `<div class="sermhead">${sermSource(s, 'ssrc')}<button class="sermclose" aria-label="إغلاق">✕</button></div>
     <h3 class="sermt">${esc(s.t)}</h3><p class="sermm">${esc(s.m)}</p>`;
   if (s.items && s.items.length) {
@@ -917,7 +899,6 @@ function fillSerm(panel, s) {
   }
   panel.innerHTML = h;
   panel.hidden = false;
-  if (wasHidden) viewOpen(() => { panel.hidden = true; panel.innerHTML = ''; });
   $('.sermclose', panel).onclick = () => { panel.hidden = true; panel.innerHTML = ''; };
   panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
@@ -931,11 +912,7 @@ document.addEventListener('click', function (e) {
 function bindSerm() {
   document.querySelectorAll('.sermbtn').forEach(btn => {
     const box = btn.nextElementSibling;
-    btn.onclick = () => {
-      const o = btn.getAttribute('aria-expanded') !== 'true';
-      btn.setAttribute('aria-expanded', o); box.classList.toggle('open', o);
-      if (o) viewOpen(() => { btn.setAttribute('aria-expanded', 'false'); box.classList.remove('open'); });
-    };
+    btn.onclick = () => { const o = btn.getAttribute('aria-expanded') !== 'true'; btn.setAttribute('aria-expanded', o); box.classList.toggle('open', o); };
   });
   const d = daySerm(cur), panel = $('.sermpanel');
   if (d && panel) {
