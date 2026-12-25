@@ -143,7 +143,7 @@
 
 /* ===== كود التطبيق الأصلي كما هو ===== */
 // Service worker: القشرة بتتثبت كاملة، والملفات الكبيرة بتتنزّل في الخلفية بعد الفتح.
-const BUILD = 'katamares-20261225-2110';
+const BUILD = 'katamares-20261225-2145';
 
 /* b17: طلب متجاوز لكاش المتصفح والـCDN، والكاش احتياطي أوفلاين. */
 function bustReq(req) {
@@ -198,7 +198,7 @@ async function navigation(req) {
     const s0 = await shellOf(c);
     if (s0) return s0;
   }
-  const net = fetch(bustReq(req)).then(r => { if (r && r.ok) c.put('index.html', r.clone()).catch(() => { }); return r; }).catch(() => null);
+  const net = fetch(bustReq(req)).then(r => { if (r && r.ok) { c.put('index.html', r.clone()).catch(() => { }); c.put('./', r.clone()).catch(() => { }); } return r; }).catch(() => null);
   /* القشرة المتخزنة: ١.٢ ثانية كفاية. مفيش قشرة (تثبيت جديد أو كاش اتمسح): ٨ ثواني —
      قبل كده كنا بنستسلم بعد ١.٢ ثانية ونطلع صفحة «التطبيق ما فتحش صح» على نت بطيء. */
   const early = await shellOf(c);
@@ -296,6 +296,14 @@ async function healShell() {
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  /* ٢٥ ديسمبر ٢٠٢٦: فحص البيلد يقرأ الشبكة مش الكاش، والرد الطازة بيصلّح القشرة تحت المفتاحين. */
+  if (r.headers.get('X-Build-Check') === '1') {
+    e.respondWith(fetch(new Request(r.url, { cache: 'no-store' })).then(n => {
+      if (n && n.ok) { const a = n.clone(), b = n.clone(); caches.open(CACHE).then(c => { c.put('index.html', a).catch(() => { }); c.put('./', b).catch(() => { }); }).catch(() => { }); }
+      return n;
+    }).catch(() => caches.open(CACHE).then(c => c.match('index.html', { ignoreSearch: true })).then(h => h || Response.error())));
+    return;
+  }
   if (r.mode === 'navigate') { healShell(); e.respondWith(navigation(r)); return; }
   e.respondWith((async () => {
     /* كل ملفات البيانات (data/): الشبكة الأول دايمًا، والكاش احتياطي أوفلاين.
