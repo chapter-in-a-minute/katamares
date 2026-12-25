@@ -132,6 +132,8 @@ function wheelHTML(id, label, values, sel, txt) {
 }
 
 function commitWheel(kind, v) {
+  /* ٢٥ ديسمبر ٢٠٢٦ · بكرة اليوم في البطل: بتغيّر اليوم على طول (مش مسوّدة) */
+  if (kind === 'hd') { draft = null; pkOpen = false; setFromG({ y: cur.y, m: cur.m, d: v }); return; }
   const act = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('wh') ? document.activeElement.id : null;
   const base = pkSel();
   if (mode === 'g') {
@@ -338,16 +340,19 @@ function render() {
     </div>
   </div></header>
   <section class="hero"><div class="wrap col">
-    <div class="daynav" role="group" aria-label="التنقل بين الأيام">
-      <button class="navb" type="button" data-nav="0"${isTodayG(g) ? ' aria-current="date"' : ''}>اليوم</button>
-      <button class="navb" type="button" data-nav="-1">السابق</button>
-      <button class="navb" type="button" data-nav="1">التالي</button>
-    </div>
+    <div class="heroDateRow">
     <button class="daterow datebtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk" aria-label="تغيير التاريخ — ${AR(dgc.d)} ${C.MONTHS[dgc.m - 1]} ${AR(dgc.y)} ق ${AR(dg.d)} ${GM[dg.m - 1]} ${AR(dg.y)} م">
       <span class="cd"><b>${String(dgc.d)} ${C.MONTHS[dgc.m - 1]}</b><span>${String(dgc.y)} ق</span></span>
       <span class="gd"><b>${String(dg.d)} ${GM[dg.m - 1]}</b><span>${String(dg.y)} م</span></span>
       <span class="dchev" aria-hidden="true">▾</span>
     </button>
+    <div class="daywheel dw" role="group" aria-label="بكرة اليوم">${wheelHTML('hd', 'اليوم', range(1, new Date(g.y, g.m, 0).getDate()), g.d, String)}</div>
+    </div>
+    <div class="daynav" role="group" aria-label="التنقل بين الأيام">
+      <button class="navb" type="button" data-nav="-1">السابق</button>
+      <button class="navb" type="button" data-nav="0"${isTodayG(g) ? ' aria-current="date"' : ''}>اليوم</button>
+      <button class="navb" type="button" data-nav="1">التالي</button>
+    </div>
     <div class="tags">${extraPill ? `<span class="pill">${esc(extraPill)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}</div>
   </div></section>
   <main class="wrap col">
