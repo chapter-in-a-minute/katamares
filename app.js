@@ -162,7 +162,7 @@ function paintDayBtn() {
   const cd = b.querySelector('.cd'), gd = b.querySelector('.gd');
   if (cd) { cd.querySelector('b').textContent = String(c2.d) + ' ' + C.MONTHS[c2.m - 1]; cd.querySelector('span').textContent = String(c2.y) + ' ق'; }
   if (gd) { gd.querySelector('b').textContent = String(g2.d) + ' ' + GM[g2.m - 1]; gd.querySelector('span').textContent = String(g2.y) + ' م'; }
-  b.setAttribute('aria-label', 'تغيير التاريخ — ' + AR(c2.d) + ' ' + C.MONTHS[c2.m - 1] + ' ' + AR(c2.y) + ' ق، ' + AR(g2.d) + ' ' + GM[g2.m - 1] + ' ' + AR(g2.y) + ' م');
+  b.setAttribute('aria-label', 'تغيير التاريخ — ' + AR(c2.d) + ' ' + C.MONTHS[c2.m - 1] + ' ' + AR(c2.y) + ' ق ' + AR(g2.d) + ' ' + GM[g2.m - 1] + ' ' + AR(g2.y) + ' م');   /* ٢٥ ديسمبر ٢٠٢٦ · axe: شيلنا الفاصلة بعد «ق» عشان الاسم المتاح يحتوي النص الظاهر حرفيًا */
 }
 
 function initWheels() { DateWheel.mount(document, commitWheel); }   /* السلوك من المكوّن المشترك */
@@ -343,7 +343,7 @@ function render() {
       <button class="navb" type="button" data-nav="-1">السابق</button>
       <button class="navb" type="button" data-nav="1">التالي</button>
     </div>
-    <button class="daterow datebtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk" aria-label="تغيير التاريخ — ${AR(dgc.d)} ${C.MONTHS[dgc.m - 1]} ${AR(dgc.y)} ق، ${AR(dg.d)} ${GM[dg.m - 1]} ${AR(dg.y)} م">
+    <button class="daterow datebtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk" aria-label="تغيير التاريخ — ${AR(dgc.d)} ${C.MONTHS[dgc.m - 1]} ${AR(dgc.y)} ق ${AR(dg.d)} ${GM[dg.m - 1]} ${AR(dg.y)} م">
       <span class="cd"><b>${String(dgc.d)} ${C.MONTHS[dgc.m - 1]}</b><span>${String(dgc.y)} ق</span></span>
       <span class="gd"><b>${String(dg.d)} ${GM[dg.m - 1]}</b><span>${String(dg.y)} م</span></span>
       <span class="dchev" aria-hidden="true">▾</span>
