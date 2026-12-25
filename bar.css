@@ -290,3 +290,8 @@ html body .hero .daterow.datebtn .gd{margin-top:0!important;margin-bottom:0!impo
    بقى #6b5d4d = ٥٫٣٩:١. الليلي ليه قواعده لوحده. */
 html:not([data-theme="dark"]) body .hero .daterow.datebtn .cd span,
 html:not([data-theme="dark"]) body .hero .daterow.datebtn .gd span{color:#6b5d4d!important}
+
+/* ٢٥ ديسمبر ٢٠٢٦ (بند «بكرة»): عرض بكرة حجم الخط يفضل ٤٢×٢٦ زي إصحاح.
+   الستارة الموحّدة بتصغّر البكرة لـ٢٨px لما العنوان يزنق (--cu-whl-min الافتراضي)،
+   وده كان بيخلّي مقاس كتامرس مختلف — بنرفع الأرضية لـ٤٢ في التطبيق ده. */
+html body header.top{--cu-whl-min:42px}
