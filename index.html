@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="katamares-20261226-1750">
+<meta name="app-build" content="katamares-20261226-1755">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -1108,6 +1108,41 @@ html body #app #ktTodaySec{margin:8px 8px 0!important;width:auto!important;max-w
 html body #app #ktTodaySec>.sech{padding-left:18px!important;padding-right:18px!important}
 html body #app header.top .cu-cell[data-cu-cell="back"]{position:relative!important}
 html body #app header.top #backPill#backPill::after{inset:-4px!important}
+</style>
+
+<style id="kt-ui-review-26dec-2">
+/* ══════════════════════════════════════════════════════════════════════
+   ٢٦ ديسمبر ٢٠٢٦ · مراجعة شكل «عظات يومية» — الجزء الثاني (قياس وتوحيد).
+   إصلاح فروق مقيسة بس، صفر تغيير في المحتوى أو الوظائف.
+   ٦) «رجوع للفهرس»: المسافة قبله كانت ١٠px بدل ٨px (margin-top:10px)،
+      وإطاره ذهبي أفتح من كل الأزرار البيضاء (#d9b978 بدل rgba(201,162,39,.55))
+      وظله 0 2px 6px بدل 0 2px 8px. بقى زي باقي الأزرار ومسافته ٨px.
+   ٧) كبسولتا «هدف اليوم» و«تأمل اليوم»: ظلهما كان rgba(90,60,30,.12) وباقي
+      الأربع كبسولات .10 — نفس الظل للستة.
+   ٨) حبات المرجع في صف «القداس»: حبة «السنكسار» (مرجعها سطر واحد) كانت
+      ارتفاعها 25.6px وجيرانها 41.3px. الحبة بقت بارتفاع سطرين في كل الحالات
+      والنص متوسّط جوّاها، فالصف كله بنفس الارتفاع.
+   ملاحظة: ملفات /shared/ui/*.css ما اتلمستش.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ٦) رجوع للفهرس: نفس ذهبي ونفس الظل ونفس مسافة ٨px */
+html body #app main>a.kindex:not(#zz9):not(#zz8):not(#zz7){
+  margin-top:8px!important;
+  border-color:rgba(201,162,39,.55)!important;
+  box-shadow:0 2px 8px rgba(90,60,30,.10)!important;
+}
+
+/* ٧) ظل واحد للكبسولات الستة */
+html body #app main>.pairrow>.pairbtn:not(#zz9):not(#zz8):not(#zz7){
+  box-shadow:0 2px 8px rgba(90,60,30,.10)!important;
+}
+
+/* ٨) حبة المرجع بارتفاع سطرين دايمًا، والنص في نصها */
+html body #app .tiles .rd>button:not(#zz9):not(#zz8):not(#zz7) .refs{
+  display:flex!important;flex-direction:column!important;
+  justify-content:center!important;align-items:center!important;
+  min-height:calc(2.7em + 8px)!important;
+}
 </style>
 <script>
 (function () {
