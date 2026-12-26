@@ -65,3 +65,17 @@ html[data-theme="dark"] .sermprint .psz.on{background:#2a2615;color:#ecc875;bord
   #printroot .pr-page:last-child{break-after:auto;page-break-after:auto}
   #printroot .pr-body{overflow:visible}
 }
+
+/* ---------- رسالة «المتصفح منع الطباعة» + الزرار البديل ---------- */
+.sermpanel .pnote{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border:1px solid rgba(169,123,34,.55);border-radius:10px;background:var(--goldsoft,#f6ecd8);color:#7a5410;font-family:var(--head);font-size:calc(13px*var(--z));line-height:1.5}
+.sermpanel .pnote span{flex:1 1 100%;min-width:0}
+.sermpanel .pnote .pnote-go{border:1px solid var(--gold);background:var(--surface);color:var(--brand2);border-radius:999px;padding:8px 14px;min-height:36px;font-family:var(--head);font-weight:800;font-size:calc(13px*var(--z));cursor:pointer}
+.sermpanel .pnote .pnote-x{margin-inline-start:auto;border:0;background:transparent;color:#7a5410;font-size:16px;line-height:1;cursor:pointer;padding:6px 8px}
+html[data-theme="dark"] .sermpanel .pnote{background:#2a2615;border-color:#e5bd6a;color:#ecc875}
+html[data-theme="dark"] .sermpanel .pnote .pnote-go{background:#13242b;color:#8fd0e2;border-color:#e5bd6a}
+
+/* ---------- مؤشر الضغط على زرار الطباعة ---------- */
+.sermprint .pbtn.busy{opacity:.82}
+.sermprint .pbtn.busy::after{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex:none;animation:ppulse .8s ease-in-out infinite}
+@keyframes ppulse{0%,100%{opacity:.25;transform:scale(.75)}50%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.sermprint .pbtn.busy::after{animation:none;opacity:1}}

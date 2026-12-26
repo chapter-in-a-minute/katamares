@@ -941,7 +941,14 @@ function bindPrint(panel, s) {
     };
   });
   const pb = $('.pbtn', wrap);
-  if (pb) pb.onclick = () => printSermon(s);
+  if (pb) pb.onclick = () => {
+    /* مؤشر إن الضغطة اتسجلت (طلب أبونا ٢٧ ديسمبر): نقطة بتنوّر جوّه الزرار نفسه
+       — لو الطباعة ما فتحتش، على الأقل يبان إن الزرار سمع الضغطة */
+    pb.classList.add('busy'); pb.setAttribute('aria-busy', 'true');
+    clearTimeout(pb._bt);
+    pb._bt = setTimeout(() => { pb.classList.remove('busy'); pb.removeAttribute('aria-busy'); }, 4000);
+    printSermon(s, panel);
+  };
 }
 /* أجزاء العظة اللي بتتقاس وتتوزّع: العنوان+الفكرة قطعة واحدة (ما ينفصلوش)، والقايمة قطعة، وكل عنصر قطعة */
 function printBlocks(s) {
@@ -995,7 +1002,68 @@ function printBlocks(s) {
   out.forEach(b => { markVoc(b); b.querySelectorAll('*').forEach(markVoc); });
   return out;
 }
-function printSermon(s) {
+/* ===== مسار بديل للطباعة (٢٧ ديسمبر ٢٠٢٦، بعد ما أبونا قال «الزر لا يعمل») =====
+   على iOS في وضع الأيقونة (standalone) window.print() مش مضمون وبيفشل بصمت.
+   فبنسيب المسار القديم زي ما هو، وبنضيف: مستند الطباعة يفتح في تاب مستقل ويطبع من هناك.
+   ولو المتصفح صدّ النافذة، بنقول للمستخدم بصراحة ونحط زرار بديل — مش بنسكت. */
+function printDocHtml(paper, inner, rootStyle, title) {
+  const dim = PAPER_DIM[paper] || PAPER_DIM.A4;
+  const link = document.querySelector('link[rel="stylesheet"][href*="print.css"]');
+  const href = link ? new URL(link.getAttribute('href'), document.baseURI).href : new URL('print.css', document.baseURI).href;
+  /* style.css هو اللي فيه @font-face (Amiri/Naskh/Kufi) و.vnum — من غيره التاب يطلع بخط تاني والتقسيم يختلف */
+  const fl = document.querySelector('link[rel="stylesheet"][href*="style.css"]');
+  const fontHref = fl ? new URL(fl.getAttribute('href'), document.baseURI).href : new URL('style.css', document.baseURI).href;
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<title>' + esc(title || 'العظة') + '</title>'
+    + '<link rel="stylesheet" href="' + esc(fontHref) + '">'
+    + '<link rel="stylesheet" href="' + esc(href) + '">'
+    + '<style>@page{size:' + dim.w + 'mm ' + dim.h + 'mm;margin:0}'
+    + 'html,body{margin:0;padding:0;background:#fff;color:#1c2a2f}'
+    + '#printroot{display:block!important}'
+    + '@media screen{#printroot .pr-page{margin:0 auto 8mm;box-shadow:0 0 0 1px #e4dbc7}}'
+    + '#prbar{position:sticky;top:0;z-index:9;background:#f6ecd8;border-bottom:1px solid #e4dbc7;padding:10px 12px;'
+    + 'font:700 14px/1.5 "BCX Amiri","Geeza Pro",system-ui,sans-serif;color:#7a5410;display:flex;gap:10px;align-items:center;justify-content:space-between;direction:rtl}'
+    + '#prbar button{border:1px solid #a97b22;background:#fff;color:#7a5410;border-radius:999px;padding:9px 16px;font:800 14px/1 "BCX Amiri",system-ui,sans-serif;cursor:pointer}'
+    + '@media print{#prbar{display:none!important}}'
+    + '</style></head><body>'
+    + '<div id="prbar"><span>لو ما ظهرتش نافذة الطباعة: اضغط «طباعة»، أو زر المشاركة ثم «طباعة».</span>'
+    + '<button type="button" onclick="window.print()">طباعة</button></div>'
+    + '<div id="printroot" data-paper="' + esc(paper) + '" style="' + esc(rootStyle || '') + '">' + inner + '</div>'
+    + '</body></html>';
+}
+function openPrintTab(html) {
+  let w = null;
+  try { w = window.open('', '_blank'); } catch (e) { w = null; }
+  if (!w) return null;
+  try {
+    w.document.open(); w.document.write(html); w.document.close();
+  } catch (e) { return null; }
+  /* بنستنى الخطوط تحمّل قبل ما نطلب الطباعة، وإلا الورق يطلع بخط تاني */
+  let printed = false;
+  const go = () => { if (printed) return; printed = true; try { w.focus(); w.print(); } catch (e) { } };
+  try {
+    const d = w.document;
+    if (d.fonts && d.fonts.ready) { d.fonts.ready.then(() => setTimeout(go, 150)); setTimeout(go, 1800); }
+    else setTimeout(go, 800);
+  } catch (e) { setTimeout(go, 800); }
+  return w;
+}
+/* رسالة صريحة + زرار بديل لو النافذة اتصدت (مش نسكت) */
+function printBlockedNote(panel, retry) {
+  if (!panel) return;
+  const old = $('.pnote', panel); if (old) old.remove();
+  const n = document.createElement('div');
+  n.className = 'pnote';
+  n.innerHTML = '<span>المتصفح منع فتح صفحة الطباعة. اسمح بالنوافذ المنبثقة لهذا الموقع، أو جرّب الزرار ده.</span>'
+    + '<button type="button" class="pnote-go">افتح صفحة الطباعة</button>'
+    + '<button type="button" class="pnote-x" aria-label="إغلاق">✕</button>';
+  const bar = $('.sermprint', panel);
+  if (bar) bar.parentNode.insertBefore(n, bar.nextSibling); else panel.insertBefore(n, panel.firstChild);
+  $('.pnote-x', n).onclick = () => n.remove();
+  $('.pnote-go', n).onclick = () => { if (retry()) n.remove(); };
+}
+function printSermon(s, panelArg) {
   if (!s) return;
   const paper = paperNow(), g = PAPER_GEOM[paper], dim = PAPER_DIM[paper];
   let root = document.getElementById('printroot');
@@ -1083,8 +1151,21 @@ function printSermon(s) {
   if (!stl) { stl = document.createElement('style'); stl.id = 'print-page-style'; document.head.appendChild(stl); }
   stl.textContent = `@page{size:${dim.w}mm ${dim.h}mm;margin:0}`;
   const done = () => { root.innerHTML = ''; root.classList.remove('measuring'); };
-  window.addEventListener('afterprint', done, { once: true });
-  requestAnimationFrame(() => requestAnimationFrame(() => { try { window.print(); } catch (e) { done(); } }));
+  const pagesHtml = root.innerHTML, rootStyle = root.getAttribute('style') || '';
+  const panel = panelArg || root.closest('.sermpanel') || document.querySelector('.sermpanel');
+  const openTab = () => !!openPrintTab(printDocHtml(paper, pagesHtml, rootStyle, (s && s.t) || ''));
+  /* iOS في وضع الأيقونة: window.print() بيرجع من غير ما يعمل حاجة، فمنروح للمسار البديل على طول */
+  const iosStandalone = navigator.standalone === true
+    || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (!iosStandalone && typeof window.print === 'function') {
+    window.addEventListener('afterprint', done, { once: true });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      try { window.print(); } catch (e) { done(); if (!openTab()) printBlockedNote(panel, openTab); }
+    }));
+  } else {
+    done();
+    if (!openTab()) printBlockedNote(panel, openTab);
+  }
 }
 function fillSerm(panel, s) {
   const wasHidden = panel.hidden;
