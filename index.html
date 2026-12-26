@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="katamares-20261226-1500">
+<meta name="app-build" content="katamares-20261226-1525">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -1086,34 +1086,86 @@ html body #app main :is(.sec.reading>.sech,.sermrow.sermtop>.sermbtn:not(.reflbt
 })();
 </script>
 <style id="kattoday-26dec">
-/* ٢٦ ديسمبر ٢٠٢٦ — طلب أبونا (لقطة ٢:٤٧ و٢:٤٨، والبند ٦ في قايمة عيوبه):
-   ١) زر «المزيد» ≡ وسطره الفاضي (٤٤px + ١٠ + ٦ = ٦٠px بين كارت التاريخ وأول قسم) بيتشالوا.
-   ٢) «اليوم» بيطلع من صف البكرات ويروح تاب في الشريط الأحمر.
-   زر «اليوم» القديم بيفضل في الـDOM مخفي بالعرض، لأن تاب الشريط بينادي نفس الهاندلر بالحرف (مفيش منطق تاريخ جديد). */
+/* ٢٦ ديسمبر ٢٠٢٦ — تعديل أبونا ٣:٠٩ م + عطل لمس الشريط:
+   ١) تاب «اليوم» خرج من الشريط الأحمر (الشريط رجع زي الأصل).
+   ٢) «اليوم» بقى كبسولة تحت الستارة، بنفس شكل وحجم كبسولة «العشية» بالظبط، ومكتوب فيها اسم اليوم.
+      الزر القديم اللي تحت البكرات فضل مخفي بالعرض (نفس الهاندلر، مفيش منطق تاريخ جديد).
+   ٣) زر «المزيد» ≡ وسطره الفاضي اتشالوا.
+   ٤) الفراغات الأفقية حوالين كبسولات العشية/باكر/القداس/عظات اتشالت (كانت ٩١px كل ناحية).
+   ٥) إيقاع المسافات الرأسية بقى ٨px بدل ١٠/١٢/١٤/٢٢، والأقسام المقفولة اللي ارتفاعها ٢px اتشالت من الحساب.
+   ٦) عطل اللمس: الـ::after بتاع #backPill كان position:absolute على عنصر static، فكان بيتمركز على الهيدر
+      ويطلع مستطيل شفاف ٣٩٨×٦٤ ياكل ضغطات «رجوع» و«تغيير الوضع» والبكرات. اتقفل جوه خليته. */
 html body #app main .ktools{display:none!important}
 html body #app .daynav .navb[data-nav="0"]{display:none!important}
+html body #app main :is(.sec.reading>.sech,.sermrow.sermtop>.sermbtn:not(.reflbtn)):not(#zz9):not(#zz8):not(#zz7){width:100%!important;margin-inline:0!important;max-width:none!important}
+html body #app main>.sec,html body #app main>.sermrow,html body #app main>.pairrow{margin-top:8px!important}
+html body #app main .secb{margin-top:8px!important}
+html body #app main>.sec.closed,html body #app main>.sermrow.reflrow:has(>.sermbtn[aria-expanded="false"]){margin:0!important;padding:0!important;height:0!important;min-height:0!important;border:0!important;overflow:hidden!important}
+html body #app main>.xbtn.footbtn{margin-top:8px!important}
+html body #app #ktTodaySec{margin:8px 8px 0!important;width:auto!important;max-width:none!important}
+@media (min-width:361px){html body #app #ktTodaySec{margin:8px 12px 0!important}}
+@media (min-width:641px){html body #app #ktTodaySec{margin:8px auto 0!important;max-width:640px!important}}
+html body #app #ktTodaySec>.sech{padding-left:18px!important;padding-right:18px!important}
+html body #app header.top .cu-cell[data-cu-cell="back"]{position:relative!important}
+html body #app header.top #backPill#backPill::after{inset:-4px!important}
 </style>
 <script>
 (function () {
-  var ID = 'ktToday';
-  function addTab() {
-    if (document.getElementById(ID)) return;
-    var head = document.querySelector('#app header.top .tplhead');
-    if (!head) return;
-    var b = document.createElement('button');
-    b.className = 'mnu'; b.id = ID; b.type = 'button';
-    b.setAttribute('aria-label', 'اليوم'); b.textContent = 'اليوم';
+  var WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  /* اسم اليوم من نفس حالة التاريخ اللي الصفحة شايفاها (aria-label بتاع زر التاريخ)، مش قيمة ثابتة */
+  function dayLabel() {
+    var btn = document.getElementById('daybtn');
+    if (!btn) return '';
+    var m = (btn.getAttribute('aria-label') || '').match(/(\d{1,2})\s+(\S+)\s+(\d{4})\s*م/);
+    if (!m) return '';
+    var d = +m[1], mon = MONTHS.indexOf(m[2]), y = +m[3];
+    if (mon < 0) return '';
+    return WD[new Date(y, mon, d).getDay()] + ' ' + d + ' ' + m[2];
+  }
+  function buildToday() {
+    var app = document.getElementById('app');
+    if (!app) return;
+    var txt = dayLabel();
+    var cur = document.getElementById('ktTodaySec');
+    if (cur) {
+      if (txt && cur.getAttribute('data-txt') !== txt) {
+        cur.setAttribute('data-txt', txt);
+        var sh0 = cur.querySelector('.sh');
+        if (sh0) sh0.textContent = txt;
+        var p0 = cur.querySelector('.sech');
+        if (p0) p0.setAttribute('aria-label', 'اليوم — ' + txt);
+      }
+      return;
+    }
+    if (!txt) return;
+    var proto = document.querySelector('#app main .sec.reading > .sech') ||
+                document.querySelector('#app main .sec > .sech') ||
+                document.querySelector('#app main .sech');
+    if (!proto) return;
+    var row = document.createElement('div');
+    row.className = 'sec kt-today-sec';
+    row.id = 'ktTodaySec';
+    row.setAttribute('data-txt', txt);
+    var b = proto.cloneNode(true);
+    b.id = 'ktTodayPill';
+    b.type = 'button';
+    b.removeAttribute('aria-expanded');
+    b.setAttribute('aria-label', 'اليوم — ' + txt);
+    var chev = b.querySelector('.chev');
+    if (chev) chev.remove();
+    var sh = b.querySelector('.sh');
+    if (sh) sh.textContent = txt;
     b.addEventListener('click', function () {
       var t = document.querySelector('.daynav [data-nav="0"]');
       if (t) t.click();
     });
-    var ref = head.querySelector('#th') || head.querySelector('.ktb-t');
-    if (ref && ref.parentNode) ref.parentNode.insertBefore(b, ref.nextSibling);
-    else head.appendChild(b);
+    row.appendChild(b);
+    app.insertBefore(row, app.querySelector('.hero') || null);
   }
   function sweep() {
     document.querySelectorAll('#app main .ktools').forEach(function (n) { n.remove(); });
-    addTab();
+    buildToday();
   }
   sweep();
   if (window.MutationObserver) new MutationObserver(sweep).observe(document.body, { childList: true, subtree: true });
