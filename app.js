@@ -855,11 +855,12 @@ function fillSelSerm(panel, s) {
     ? `<div class="selnames"><p class="selnh">عناصر العظة</p><ol class="selnl">${nameList.map((nm, i) => `<li><span class="selnnum" aria-hidden="true">${i + 1}</span><span class="selntxt">${esc(nm)}</span></li>`).join('')}</ol></div>`
     : '';
   panel.innerHTML = `<div class="sermhead"><button class="sermclose" aria-label="إغلاق">✕</button></div>
-    <h3 class="sermt">${esc((s && s.t) || '')}</h3><p class="sermm">${esc((s && s.m) || '')}</p>${names}<div class="sels">${body}</div>`;
+    <h3 class="sermt">${esc((s && s.t) || '')}</h3><p class="sermm">${esc((s && s.m) || '')}</p>${printBar()}${names}<div class="sels">${body}</div>`;
   panel.hidden = false;
   if (wasHiddenSel) viewOpen(() => { panel.hidden = true; panel.innerHTML = ''; });
   const cl = $('.sermclose', panel);
   if (cl) cl.onclick = () => { panel.hidden = true; panel.innerHTML = ''; };
+  bindPrint(panel, s);
   panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 function selHtml(d) {
@@ -913,10 +914,157 @@ function sermBlock(g) {
   }
   return h + `</div>`;
 }
+/* ===== طباعة العظة (٢٧ ديسمبر ٢٠٢٦، طلب أبونا): زر طباعة ومقاس ورق من A6 وطالع =====
+   اللي بيتطبع هو العظة بس — العنوان · الفكرة · قايمة العناصر · العناصر بآياتها وشروحها.
+   التوزيع: بنقيس ارتفاع كل جزء ونوزّعه على صفحات متوازنة، فمفيش عنصر بيتقطع بين صفحتين،
+   ومفيش صفحة فاضية ولا صفحة أخيرة شبه فاضية، وأرقام صفحات لو الصفحات أكتر من واحدة. */
+const PAPER_DIM = { A6: { w: 105, h: 148 }, A5: { w: 148, h: 210 }, A4: { w: 210, h: 297 }, Letter: { w: 215.9, h: 279.4 } };
+const PAPER_GEOM = { A6: { fs: 8.6, tfs: 14 }, A5: { fs: 13.3, tfs: 20.5 }, A4: { fs: 11.8, tfs: 19 }, Letter: { fs: 11.8, tfs: 19 } };
+const PAPER_ORDER = ['A6', 'A5', 'A4', 'Letter'];
+const PAPER_KEY = 'kat-print-paper';
+const PRINT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9V3.8h11V9"/><path d="M6.5 17.5H4.2A1.7 1.7 0 0 1 2.5 15.8v-4.6A1.7 1.7 0 0 1 4.2 9.5h15.6a1.7 1.7 0 0 1 1.7 1.7v4.6a1.7 1.7 0 0 1-1.7 1.7h-2.3"/><path d="M6.5 14h11v6.2h-11z"/><path d="M17.6 12.4h.01"/></svg>';
+function paperNow() { const v = st.get(PAPER_KEY, 'A4'); return PAPER_DIM[v] ? v : 'A4'; }
+function printBar() {
+  const p0 = paperNow();
+  return `<div class="sermprint"><button class="pbtn" type="button">${PRINT_ICON}<span>طباعة</span></button>`
+    + `<div class="psizes" role="group" aria-label="مقاس الورق">`
+    + PAPER_ORDER.map(p => `<button class="psz${p === p0 ? ' on' : ''}" type="button" data-p="${p}" aria-pressed="${p === p0}">${p}</button>`).join('')
+    + `</div></div>`;
+}
+function bindPrint(panel, s) {
+  const wrap = $('.sermprint', panel); if (!wrap) return;
+  wrap.querySelectorAll('.psz').forEach(b => {
+    b.onclick = () => {
+      st.set(PAPER_KEY, b.dataset.p);
+      wrap.querySelectorAll('.psz').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    };
+  });
+  const pb = $('.pbtn', wrap);
+  if (pb) pb.onclick = () => printSermon(s);
+}
+/* أجزاء العظة اللي بتتقاس وتتوزّع: العنوان+الفكرة قطعة واحدة (ما ينفصلوش)، والقايمة قطعة، وكل عنصر قطعة */
+function printBlocks(s) {
+  const out = [];
+  const its = (s && s.items) || [];
+  const nm = ((Array.isArray(s && s.names) && s.names.length) ? s.names : its.map(it => it.name || it.title || it.slot || it.s))
+    .map(x => String(x || '').trim()).filter(Boolean);
+  /* أيام أسبوع الآلام كل عناصرها على قراءة/ساعة واحدة: السطر يتكتب مرة تحت الفكرة بدل ما يتكرر مع كل عنصر */
+  const slots = [...new Set(its.map(it => String(it.title || it.slot || it.s || '').trim()).filter(Boolean))];
+  const oneSlot = slots.length === 1 ? slots[0] : '';
+  const head = document.createElement('section'); head.className = 'pr-b pr-head';
+  head.innerHTML = `<h1 class="pr-t">${esc((s && s.t) || '')}</h1>` + (s && s.m ? `<p class="pr-m">${esc(s.m)}</p>` : '')
+    + (oneSlot ? `<p class="pr-g">${esc(oneSlot)}</p>` : '');
+  out.push(head);
+  if (nm.length) {
+    const box = document.createElement('section'); box.className = 'pr-b pr-names';
+    box.innerHTML = `<p class="pr-nh">عناصر العظة</p><ol class="pr-nl">`
+      + nm.map((x, i) => `<li><span class="pr-nn">${i + 1}</span><span>${esc(x)}</span></li>`).join('') + `</ol>`;
+    out.push(box);
+  }
+  its.forEach((it, i) => {
+    const sec = document.createElement('section'); sec.className = 'pr-b pr-item';
+    const slot = String(it.title || it.slot || it.s || '').trim();
+    const name = String(it.name || '').trim();   /* على الورق: عنوان العنصر اسمه زي قايمة العناصر، والقراءة جنبه */
+    const title = name || slot;
+    /* المرجع: نفس طريقة الشاشة — الأرقام داخل عزل FSI/PDI عشان ترتيبها يطلع صح في العربي،
+       والشكل «1:31» من غير مسافة زيادة (ملاحظة أبونا ٢٧ ديسمبر). */
+    const ref = String(it.ref || '').trim()
+      .replace(/\s*:\s*/, ':')
+      .replace(/^(.+?)\s*(\d+:\d+)$/, '$1 \u2068$2\u2069');
+    const verse = String(it.v || '').trim();
+    const gl = String(it.gl || '').trim();
+    const exp = String(it.x || '').trim();
+    let h = `<p class="pr-ih"><span class="pr-n">${i + 1}</span><span class="pr-slot">${esc(title)}</span>`
+      + (slot && slot !== title && slot !== oneSlot ? `<span class="pr-sub">${esc(slot)}</span>` : '')
+      + (ref ? `<span class="pr-ref">${esc(ref)}</span>` : '') + `</p>`;
+    if (gl) h += `<p class="pr-g">${esc(gl)}</p>`;
+    if (verse) h += `<p class="pr-v">${esc(verse)}</p>`;
+    if (exp) h += `<p class="pr-x">${esc(exp)}</p>`;
+    sec.innerHTML = h; out.push(sec);
+  });
+  /* التشكيل: نفس قاعدة التطبيق — النص المشكّل بخط النسخ. بتتحط قبل القياس
+     عشان المقاسات تطلع على نفس الخط اللي هيطبع بيه. */
+  const MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08E1\u08E3-\u08FF]/;
+  const markVoc = el => {
+    if (!el || el.nodeType !== 1 || el.classList.contains('voc')) return;
+    for (let n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3 && MARKS.test(n.nodeValue || '')) { el.classList.add('voc'); return; }
+    }
+  };
+  out.forEach(b => { markVoc(b); b.querySelectorAll('*').forEach(markVoc); });
+  return out;
+}
+function printSermon(s) {
+  if (!s) return;
+  const paper = paperNow(), g = PAPER_GEOM[paper], dim = PAPER_DIM[paper];
+  let root = document.getElementById('printroot');
+  if (!root) { root = document.createElement('div'); root.id = 'printroot'; document.body.appendChild(root); }
+  root.dataset.paper = paper;
+  root.style.setProperty('--pfs', g.fs + 'pt');
+  root.style.setProperty('--ptfs', g.tfs + 'pt');
+  root.innerHTML = '';
+  root.classList.add('measuring');
+  const page0 = document.createElement('div'); page0.className = 'pr-page';
+  const body0 = document.createElement('div'); body0.className = 'pr-body';
+  page0.appendChild(body0); root.appendChild(page0);
+  const blocks = printBlocks(s);
+  blocks.forEach(b => body0.appendChild(b));
+  /* التشكيل: نفس اللي التطبيق بيعمله (خط النسخ للنص المشكّل) قبل القياس،
+     وإلا القياس يبقى على خط تاني والمقاسات تطلع غلط */
+  const avail = body0.clientHeight;
+  let hs = blocks.map(b => b.getBoundingClientRect().height);
+  /* عنصر أطول من صفحة كاملة (A6 مع شرح طويل): نصغّر خط المستند بدل ما نقطع العنصر */
+  let k = 1;
+  while (hs.some(h => h > avail - 1) && k > .72) {
+    k = Math.round((k - .04) * 100) / 100;
+    root.style.setProperty('--pfs', (g.fs * k).toFixed(2) + 'pt');
+    root.style.setProperty('--ptfs', (g.tfs * k).toFixed(2) + 'pt');
+    hs = blocks.map(b => b.getBoundingClientRect().height);
+  }
+  /* التوزيع: القطع بين العناصر بس (قرار أبونا ٢٧ ديسمبر). كل عنصر بيتحسب بارتفاعه الكامل
+     (رقمه + اسمه + قراءته + آيته + شرحه)، ولو مش داخل في الصفحة بيتنقل كله لللي بعدها —
+     فالصفحة بتبدأ دايمًا بعنصر كامل، والفراغ في آخر الصفحة مقبول كتمن للقاعدة. */
+  const usedH = arr => arr.reduce((a, el) => a + el.getBoundingClientRect().height, 0);
+  const pages = [];
+  let cur = [], used = 0;
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i], h = hs[i];
+    if (cur.length && used + h > avail + .5) { pages.push(cur); cur = []; used = 0; }
+    cur.push(b); used += h;
+  }
+  if (cur.length) pages.push(cur);
+  /* ما نسيّبش عنصر يتيم لوحده في صفحة لو ينفع ننقل واحد معاه */
+  for (let i = pages.length - 1; i > 0; i--) {
+    if (pages[i].length !== 1 || pages[i - 1].length < 3) continue;
+    const cand = pages[i - 1][pages[i - 1].length - 1];
+    if (usedH([cand, ...pages[i]]) > avail + .5) continue;
+    pages[i - 1].pop(); pages[i].unshift(cand);
+  }
+  root.innerHTML = '';
+  pages.forEach((list, idx) => {
+    const pg = document.createElement('div'); pg.className = 'pr-page';
+    const bd = document.createElement('div'); bd.className = 'pr-body';
+    list.forEach(el => bd.appendChild(el));
+    pg.appendChild(bd);
+    if (pages.length > 1) {
+      const ft = document.createElement('div'); ft.className = 'pr-foot';
+      ft.textContent = (idx + 1) + ' / ' + pages.length;
+      pg.appendChild(ft);
+    }
+    root.appendChild(pg);
+  });
+  root.classList.remove('measuring');
+  let stl = document.getElementById('print-page-style');
+  if (!stl) { stl = document.createElement('style'); stl.id = 'print-page-style'; document.head.appendChild(stl); }
+  stl.textContent = `@page{size:${dim.w}mm ${dim.h}mm;margin:0}`;
+  const done = () => { root.innerHTML = ''; root.classList.remove('measuring'); };
+  window.addEventListener('afterprint', done, { once: true });
+  requestAnimationFrame(() => requestAnimationFrame(() => { try { window.print(); } catch (e) { done(); } }));
+}
 function fillSerm(panel, s) {
   const wasHidden = panel.hidden;
   let h = `<div class="sermhead">${sermSource(s, 'ssrc')}<button class="sermclose" aria-label="إغلاق">✕</button></div>
-    <h3 class="sermt">${esc(s.t)}</h3><p class="sermm">${esc(s.m)}</p>`;
+    <h3 class="sermt">${esc(s.t)}</h3><p class="sermm">${esc(s.m)}</p>${printBar()}`;
   if (s.items && s.items.length) {
     h += `<div class="sermitems">` + s.items.map((it, i) =>
       `<div class="sermitem"><span class="si">${i + 1}</span><div><p class="sish">${esc(it.s)}</p><p class="six">${esc(it.x)}</p></div></div>`
@@ -928,6 +1076,7 @@ function fillSerm(panel, s) {
   panel.hidden = false;
   if (wasHidden) viewOpen(() => { panel.hidden = true; panel.innerHTML = ''; });
   $('.sermclose', panel).onclick = () => { panel.hidden = true; panel.innerHTML = ''; };
+  bindPrint(panel, s);
   panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 /* بنفتكر آخر كارت عظة اتفتح عشان لما اليوم يتحدّث نرجّع نفس العظة معروضة */

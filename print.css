@@ -1,0 +1,67 @@
+/* ===== طباعة العظة (٢٧ ديسمبر ٢٠٢٦، طلب أبونا) =====
+   زر «طباعة» + مقاس ورق من A6 وطالع، والصفحة المطبوعة فيها العظة بس:
+   العنوان · الفكرة · قايمة العناصر · العناصر بآياتها وشروحها.
+   التوزيع بيتحسب في app.js (تجميع العناصر في صفحات متوازنة) وده ملف الشكل. */
+
+/* ---------- زر الطباعة واختيار المقاس داخل شاشة العظة ---------- */
+.sermprint{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 8px;margin:0 0 12px}
+.sermprint .pbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--gold);background:var(--surface);color:var(--brand2);border-radius:999px;padding:7px 15px;min-height:38px;font-family:var(--head);font-weight:800;font-size:calc(13.5px*var(--z));line-height:1.2;cursor:pointer;box-shadow:0 1px 2px rgba(20,40,50,.05)}
+.sermprint .pbtn:active{transform:scale(.985)}
+.sermprint .pbtn svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sermprint .psizes{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+.sermprint .psz{border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:999px;padding:6px 10px;min-height:34px;font-family:var(--head);font-weight:700;font-size:calc(12px*var(--z));line-height:1.1;cursor:pointer;letter-spacing:.2px}
+.sermprint .psz.on{border-color:var(--gold);background:var(--goldsoft,#f3e6c4);color:#7a5410;box-shadow:inset 0 0 0 1px rgba(169,123,34,.25)}
+html[data-theme="dark"] .sermprint .pbtn{color:#8fd0e2}
+html[data-theme="dark"] .sermprint .psz{background:#13242b;color:#9fb1b6;border-color:#243e48}
+html[data-theme="dark"] .sermprint .psz.on{background:#2a2615;color:#ecc875;border-color:#e5bd6a}
+@media (max-width:340px){.sermprint .psz{padding:6px 8px;font-size:calc(11.5px*var(--z))}.sermprint .pbtn{padding:7px 12px}}
+
+/* ---------- مستند الطباعة ---------- */
+#printroot{display:none}
+#printroot.measuring{display:block!important;position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none;z-index:-1}
+
+#printroot{
+  --ink:#1c2a2f;--ink2:#5b686c;--brand:#0e3440;--brand2:#14566a;--gold:#a97b22;--verse:#a5341f;--goldsoft:#f6ecd8;--line:#e4dbc7;
+}
+#printroot[data-paper="A6"]{--pw:105mm;--ph:148mm;--pm:9mm;--pfs:8.6pt;--ptfs:14pt;--plh:1.8;--pvh:1.9}
+#printroot[data-paper="A5"]{--pw:148mm;--ph:210mm;--pm:10mm;--pfs:10.2pt;--ptfs:16.5pt;--plh:1.8;--pvh:1.9}
+#printroot[data-paper="A4"]{--pw:210mm;--ph:297mm;--pm:12mm;--pfs:11.8pt;--ptfs:19pt;--plh:1.8;--pvh:1.9}
+#printroot[data-paper="Letter"]{--pw:215.9mm;--ph:279.4mm;--pm:12mm;--pfs:11.8pt;--ptfs:19pt;--plh:1.8;--pvh:1.9}
+
+#printroot .pr-page{position:relative;width:var(--pw);height:var(--ph);background:#fff;color:var(--ink);overflow:hidden;box-sizing:border-box;direction:rtl;text-align:start;font-family:"BCX Amiri","BCX Naskh","Geeza Pro","Noto Naskh Arabic",serif;font-size:var(--pfs);line-height:var(--plh);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printroot .pr-body{position:absolute;top:var(--pm);right:var(--pm);left:var(--pm);height:calc(var(--ph) - var(--pm)*2 - 4mm);overflow:hidden}
+#printroot .pr-foot{position:absolute;right:0;left:0;bottom:3.5mm;text-align:center;font-size:calc(var(--pfs)*.72);color:#8b8b8b;direction:ltr;font-variant-numeric:tabular-nums}
+
+#printroot .pr-b{break-inside:avoid;page-break-inside:avoid}
+#printroot .pr-head{padding-bottom:1.5mm;border-bottom:1px solid var(--line);margin-bottom:1.5mm}
+#printroot .pr-t{font-family:"BCX Amiri","BCX Kufi",serif;font-size:var(--ptfs);font-weight:800;color:#7a5c15;margin:0;line-height:1.45;text-wrap:balance}
+#printroot .pr-m{margin:1mm 0 0;color:var(--ink2);font-size:calc(var(--pfs)*1.06);line-height:1.55}
+
+#printroot .pr-names{margin:0 0 1.2mm;padding:.8mm 2.4mm;border:1px solid rgba(169,123,34,.45);border-radius:2mm;background:var(--goldsoft)}
+#printroot .pr-nh{margin:0 0 .8mm;font-family:"BCX Amiri","BCX Kufi",serif;font-size:calc(var(--pfs)*.92);font-weight:800;color:var(--gold)}
+#printroot .pr-nl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.1mm}
+#printroot .pr-nl>li{display:flex;align-items:baseline;gap:2mm;font-size:calc(var(--pfs)*.98);line-height:1.24}
+#printroot .pr-nn{flex:none;min-width:4.5mm;font-family:"BCX Amiri","BCX Kufi",serif;font-weight:800;color:var(--gold);font-size:calc(var(--pfs)*.9)}
+
+#printroot .pr-item{padding-bottom:.3mm;margin-bottom:.3mm;border-bottom:1px solid rgba(228,219,199,.9)}
+#printroot .pr-item:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+#printroot .pr-item.pr-split{border-bottom:0;margin-bottom:0;padding-bottom:0}
+#printroot .pr-item.pr-cont{border-bottom:1px solid rgba(228,219,199,.9)}
+#printroot .pr-ih{display:flex;align-items:baseline;gap:2mm;flex-wrap:wrap;margin:0 0 .6mm}
+#printroot .pr-n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:5.6mm;height:5.6mm;border-radius:50%;background:var(--gold);color:#fff;font-family:"BCX Amiri","BCX Kufi",serif;font-weight:800;font-size:calc(var(--pfs)*.86);line-height:1}
+#printroot .pr-slot{font-family:"BCX Amiri","BCX Kufi",serif;font-weight:800;color:#7a5c15;font-size:calc(var(--pfs)*1.04);line-height:1.4}
+#printroot .pr-sub{margin-inline-start:1.5mm;color:var(--ink2);font-weight:600;font-size:calc(var(--pfs)*.86)}
+#printroot .pr-ref{margin-inline-start:auto;color:var(--ink2);font-size:calc(var(--pfs)*.86);white-space:nowrap}
+#printroot .pr-g{margin:0 0 .6mm;color:var(--ink2);font-size:calc(var(--pfs)*.88);line-height:1.6}
+#printroot .pr-v{margin:0 0 .4mm;color:var(--verse);font-weight:600;font-size:calc(var(--pfs)*1.06);line-height:1.55}
+#printroot .pr-x{margin:0;color:var(--ink);font-size:var(--pfs);line-height:1.43}
+
+/* ---------- الطباعة نفسها ---------- */
+@media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  body>*:not(#printroot){display:none!important}
+  #printroot{display:block!important}
+  #printroot .pr-page{break-after:page;page-break-after:always}
+  #printroot .pr-page:last-child{break-after:auto;page-break-after:auto}
+  #printroot .pr-body{overflow:visible}
+}
