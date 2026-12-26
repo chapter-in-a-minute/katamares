@@ -31,20 +31,26 @@ import json,sys,collections
 p,day=sys.argv[1],sys.argv[2]
 d=json.load(open(p,encoding='utf-8'))
 assert d.get('date')==day, 'التاريخ في الملف %r مش %r'%(d.get('date'),day)
-its=[x for s in d['sel']['sermons'] for x in s['items']]
-t=[x.get('title') for x in its]
-sup=collections.Counter(x['support'].get('type') for x in its)
-qs=[x['support'].get('quote','') for x in its if x['support'].get('type')=='father']
-print('  عظات %d · عناصر %d · %s · اقتباسات مختلفة %d · عناوين %d'%(len(d['sel']['sermons']),len(its),dict(sup),len(set(qs)),len([x for x in t if x])))
-assert len(its)>=60, 'عناصر أقل من ٦٠'
+# ٢٦ ديسمبر ٢٠٢٦: الصيغة الحالية q/fa/where (٧ عظات × ٧ عناصر = ٤٩)، مش support/quote القديمة.
+its=[x for s in d['sel']['sermons'] for x in s.get('items',[])]
+t=[x.get('name') for x in its]
+qs=[x.get('q','') for x in its if x.get('q')]
+print('  عظات %d · عناصر %d · اقتباسات مختلفة %d · عناوين %d'%(len(d['sel']['sermons']),len(its),len(set(qs)),len([x for x in t if x])))
+assert len(its)>=49, 'عناصر أقل من ٤٩'
 assert len([x for x in t if x])==len(its), 'فيه عناصر بلا عنوان'
 assert len(set(qs))==len(qs), 'اقتباسات مكررة'
+_miss=[k for k in ('slot','ref','name','v','q','fa') if not all(str(x.get(k) or '').strip() for x in its)]
+assert not _miss, 'حقول ناقصة في العناصر: %s'%_miss
 PY
 
 # ٢) prepublish على نسخة مؤقتة (بيقرأ من data/sermons)
-TMP="data/sermons/.rp-$DAY.json"; cp "$SRC" "$TMP"
-python3 /downloads/prepublish.py ".rp-$DAY" >/tmp/rp-prepublish.txt 2>&1 || { cat /tmp/rp-prepublish.txt; rm -f "$TMP"; die "prepublish فشل"; }
-tail -1 /tmp/rp-prepublish.txt; rm -f "$TMP"
+if [ -f /downloads/prepublish.py ]; then
+  TMP="data/sermons/.rp-$DAY.json"; cp "$SRC" "$TMP"
+  python3 /downloads/prepublish.py ".rp-$DAY" >/tmp/rp-prepublish.txt 2>&1 || { cat /tmp/rp-prepublish.txt; rm -f "$TMP"; die "prepublish فشل"; }
+  tail -1 /tmp/rp-prepublish.txt; rm -f "$TMP"
+else
+  say "  prepublish: مش موجود — اتخطّى (البوابات التلاتة شغالة)"
+fi
 
 # ٣) البوابات على الملف المرشّح
 cp "$SRC" "data/sermons/$DAY.json"
