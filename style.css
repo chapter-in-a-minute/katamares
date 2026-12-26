@@ -1047,3 +1047,14 @@ html body #app .tplhead.ktbar .ktb-t{flex:1 1 auto!important;min-width:0!importa
 html body a.ktb-back{position:relative!important;z-index:60!important}
 html body .ktb-whl{position:relative!important;z-index:70!important}
 html body .ktb-whl .whl{touch-action:pan-y!important}
+
+/* ===== ٢٧ ديسمبر ٢٠٢٦: قايمة أسماء عناصر العظة في أولها (طلب أبونا) =====
+   نص عادي بلا دوسة، خط أصغر من الشرح، بنفس الذهبي/العنابي ونفس خطوط التطبيق. */
+.selnames{margin:0 0 10px;padding:8px 10px 9px;border:1px solid rgba(176,141,63,.35);border-radius:14px;background:var(--goldsoft,#f6ecd8);text-align:start}
+.selnh{margin:0 0 3px;font-family:var(--head);font-size:calc(11.5px*var(--z,1));font-weight:800;color:var(--gold,#b08d3f);line-height:1.3}
+.selnl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:1px}
+.selnl>li{display:flex;align-items:baseline;gap:6px;font-size:calc(13.5px*var(--z,1));line-height:1.38;color:var(--ink,#2b2320)}
+.selnnum{flex:0 0 auto;min-width:1em;font-family:var(--head);font-weight:800;font-size:calc(11.5px*var(--z,1));color:var(--gold,#b08d3f)}
+.selntxt{flex:1 1 auto}
+html[data-theme="dark"] .selnames,html.dark .selnames{background:#2a2118;border-color:#4a3a22}
+html[data-theme="dark"] .selnl>li,html.dark .selnl>li{color:#e6dcc9}

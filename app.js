@@ -845,8 +845,17 @@ function fillSelSerm(panel, s) {
       ${gl}${verse ? `<p class="sv">${esc(verse)}</p>` : ''}
       <p class="sx">${esc(it.x || '')}</p>${sup}${kLine}${kQuote}</article>`;
   }).join('');
+  /* ٢٧ ديسمبر ٢٠٢٦ (طلب أبونا): قايمة أسماء العناصر في أول العظة — بعد الفكرة وقبل الشرح.
+     المصدر: names على مستوى العظة (مصفوفة أسماء بالترتيب) لو موجودة، وإلا اسم كل عنصر
+     للأيام القديمة. نص عادي بلا دوسة ولا تنقّل، وبعدد العناصر الفعلي — أيام أسبوع الآلام
+     فيها ١٠ عظات بعناصر مختلفة، مش ٧ ثابتة. الشرح والآية والمرجع ما بيتلمسوش. */
+  const nameSrc = (Array.isArray(s && s.names) && s.names.length) ? s.names : its.map(it => it.name || it.title);
+  const nameList = nameSrc.map(x => String(x || '').trim()).filter(Boolean);
+  const names = nameList.length
+    ? `<div class="selnames"><p class="selnh">عناصر العظة</p><ol class="selnl">${nameList.map((nm, i) => `<li><span class="selnnum" aria-hidden="true">${i + 1}</span><span class="selntxt">${esc(nm)}</span></li>`).join('')}</ol></div>`
+    : '';
   panel.innerHTML = `<div class="sermhead"><button class="sermclose" aria-label="إغلاق">✕</button></div>
-    <h3 class="sermt">${esc((s && s.t) || '')}</h3><p class="sermm">${esc((s && s.m) || '')}</p><div class="sels">${body}</div>`;
+    <h3 class="sermt">${esc((s && s.t) || '')}</h3><p class="sermm">${esc((s && s.m) || '')}</p>${names}<div class="sels">${body}</div>`;
   panel.hidden = false;
   if (wasHiddenSel) viewOpen(() => { panel.hidden = true; panel.innerHTML = ''; });
   const cl = $('.sermclose', panel);
