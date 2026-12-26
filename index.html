@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="katamares-20261226-2005">
+<meta name="app-build" content="katamares-20261226-2035">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -1270,5 +1270,82 @@ html body #app #ktTodaySec{
   html body #app #ktTodaySec{margin-inline:calc((100% - 962px)/2 + 16px)!important}
 }
 </style>
+
+<style id="kt-today-tab-26dec">
+/* ══════════════════════════════════════════════════════════════════════
+   ٢٦ ديسمبر ٢٠٢٦ · طلب أبونا ٢:٤٨ م: تاب «اليوم» جوّه الشريط العنابي.
+   زر واحد بس، بيدوس على نفس زر «اليوم» المخفي اللي تحت البكرات
+   (data-nav="0") — صفر تغيير في منطق التاريخ أو العجلات.
+   العناصر الموجودة كلها بنفس مقاساتها؛ اللي بيصغر هو النص بس عند ٣٢٠.
+   ══════════════════════════════════════════════════════════════════════ */
+html body #app header.top .kt-today-btn{
+  flex:0 0 auto!important;
+  margin:0!important;margin-inline-start:4px!important;
+  height:34px!important;min-height:34px!important;max-height:34px!important;
+  padding:0 9px!important;box-sizing:border-box!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border:1px solid rgba(251,243,230,.55)!important;border-radius:999px!important;
+  background:rgba(255,255,255,.10)!important;
+  color:#FBF3E6!important;-webkit-text-fill-color:#FBF3E6!important;
+  font-family:inherit!important;font-weight:800!important;font-size:12.5px!important;line-height:1!important;
+  white-space:nowrap!important;letter-spacing:0!important;
+  cursor:pointer!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
+  box-shadow:none!important;text-shadow:none!important;
+}
+html body #app header.top .kt-today-btn:active{background:rgba(255,255,255,.24)!important}
+html body #app header.top .kt-today-btn:focus-visible{outline:2px solid #FBF3E6!important;outline-offset:2px!important}
+/* ٣٢٠–٣٦٥: نص أصغر مش عناصر أصغر */
+@media (max-width:365px){
+  html body #app header.top .kt-today-btn{font-size:10px!important;padding:0 5px!important;height:32px!important;min-height:32px!important;max-height:32px!important;margin-inline-start:2px!important}
+}
+</style>
+<script id="kt-today-tab-26dec-js">
+/* تاب «اليوم» في الشريط: بيتركّب جوّه خليّة العجلات اللي الستارة الموحّدة بتملكها،
+   فمش بيتشال ولا بيتحرّك لما الستارة تعيد التنسيق. */
+(function () {
+  'use strict';
+  var ID = 'ktTodayBar';
+  function place() {
+    var cell = document.querySelector('#app header.top .cu-cell[data-cu-cell="wheels"]');
+    if (!cell) return;
+    var b = document.getElementById(ID);
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button';
+      b.id = ID;
+      b.className = 'kt-today-btn';
+      b.textContent = 'اليوم';
+      b.setAttribute('aria-label', 'اليوم — الرجوع إلى تاريخ النهاردة وقراءاته');
+      b.addEventListener('click', function () {
+        var t = document.querySelector('.daynav [data-nav="0"]');
+        if (t) { t.click(); return; }
+        var q = location.pathname + location.search;
+        if (/[?&]d=/.test(q)) location.href = location.pathname;
+      });
+    }
+    if (b.parentNode !== cell) cell.appendChild(b);
+    /* ٣٢٠–٣٦٥: الشريط مليان، فبنصغّر خط العنوان بدل ما يتقص (طلب أبونا).
+       الستارة والتطبيق بيكتبوا مقاس العنوان inline، فبنكتبه إحنا كمان inline
+       وبنراقب أي كتابة تانية عشان نرجّعه — من غير أي وميض. */
+    var h1 = document.querySelector('#app header.top .cu-cell[data-cu-cell="title"] .ktb-t');
+    if (h1) {
+      if (innerWidth <= 354) {
+        if (h1.style.getPropertyValue('font-size') !== '9px') h1.style.setProperty('font-size', '9px', 'important');
+        if (!h1.__ktFsWatch) {
+          h1.__ktFsWatch = new MutationObserver(function () {
+            if (innerWidth <= 354 && h1.style.getPropertyValue('font-size') !== '9px') h1.style.setProperty('font-size', '9px', 'important');
+          });
+          h1.__ktFsWatch.observe(h1, { attributes: true, attributeFilter: ['style'] });
+        }
+      } else if (h1.style.getPropertyValue('font-size') === '9px') {
+        h1.style.removeProperty('font-size');
+      }
+    }
+  }
+  function start() { place(); setInterval(place, 400); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
 </body>
 </html>
