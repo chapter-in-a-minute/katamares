@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="katamares-20261226-1720">
+<meta name="app-build" content="katamares-20261226-1725">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -1171,5 +1171,69 @@ html body #app header.top #backPill#backPill::after{inset:-4px!important}
   if (window.MutationObserver) new MutationObserver(sweep).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+
+<style id="kt-ui-review-26dec">
+/* ══════════════════════════════════════════════════════════════════════
+   ٢٦ ديسمبر ٢٠٢٦ · مراجعة شكل «عظات يومية» — إصلاح عيوب بس.
+   صفر تغيير في المحتوى أو النصوص أو الوظائف أو مفاتيح التخزين.
+   ملفات /shared/ui/*.css ما اتلمستش.
+
+   ١) كروت القراءات كان فيها إطارين ذهبيين: إطار الكارت (نصف قطر 16) + إطار
+      الزرار جوّاه (نصف قطر 20)، فبيبان خطين وبينهم فرق في الزوايا.
+      اتشال إطار الزرار → إطار رفيع واحد زي كروت «عظات».
+   ٢) حبة المرجع فوق ٤٢٠px كانت أضيق وأقصر من نصها: «كورنثوس الأولى» و«متى
+      7: 22-25» بيطلعوا بره الإطار (٨٦.٨px للحبة ونصها أوسع، وفرق ٣px رأسيًا).
+      الحبة بقت بعرض الكارت وارتفاعها على قد نصها، زي مقاس ٣٢٠–٣٩٠ بالظبط.
+   ٣) ليبيل الكارت كان بيتوسّط رأسيًا، فكارت «السنكسار» (مرجعه سطر واحد) ليبيله
+      بينزل ٧.٨px عن ليبيلات الصف → النص من فوق والفراغ الزايد تحت.
+   ٤) الأقسام المقفولة (#goalsec و.reflrow) كانت بتسيب خط ذهبي ٢px + فراغ ٢px
+      لكل واحد (حدود ch.css بتتغلب على height:0)، فالمسافة قبل «عن التطبيق»
+      كانت ١٢px بدل ٨px، وفيه خط شارد تحت «تأمل اليوم/هدف اليوم».
+   ٥) كبسولة «اليوم» وكارت التاريخ كانوا على عمود أوسع من كل الأقسام:
+      ٨px عند ٣٢٠، ٤px عند ٣٧٥/٣٩٠، و٤٤px عند ٧٦٨. بقوا على نفس عمود main
+      بنفس الهوامش (قاعدة أبونا ١٢ ديسمبر: كل الكروت على نفس العمود).
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ١) إطار واحد للكارت */
+html body #app .tiles .rd>button:not(#zz9):not(#zz8):not(#zz7){
+  border:0!important;
+  box-shadow:none!important;
+}
+
+/* ٢ + ٣) حبة المرجع على قد نصها، ومحتوى الكارت من فوق */
+html body #app .tiles .rd>button:not(#zz9):not(#zz8):not(#zz7){
+  justify-content:flex-start!important;
+}
+@media (min-width:421px){
+  html body #app .tiles .rd>button:not(#zz9):not(#zz8):not(#zz7) .refs{
+    width:100%!important;max-width:100%!important;
+    height:auto!important;min-height:0!important;
+    padding:4px 6px!important;box-sizing:border-box!important;
+    overflow:visible!important;
+  }
+}
+
+/* ٤) الأقسام المقفولة: صفر ارتفاع وصفر حدود */
+html body #app#app#app#app#app#app#app#app main>.sec.closed,
+html body #app#app#app#app#app#app#app#app main>.sermrow.reflrow:has(>.sermbtn[aria-expanded="false"]){
+  border-width:0!important;box-shadow:none!important;background:none!important;
+  height:0!important;min-height:0!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;
+}
+
+/* ٥) كبسولة اليوم وكارت التاريخ على نفس عمود main */
+html body #app #ktTodaySec{
+  margin-inline:16px!important;max-width:none!important;width:auto!important;
+}
+@media (min-width:761px) and (max-width:899px){
+  html body #app #ktTodaySec{margin-inline:calc((100% - 760px)/2 + 16px)!important}
+}
+@media (min-width:900px) and (max-width:961px){
+  html body #app #ktTodaySec{margin-inline:16px!important}
+}
+@media (min-width:962px){
+  html body #app #ktTodaySec{margin-inline:calc((100% - 962px)/2 + 16px)!important}
+}
+</style>
 </body>
 </html>
