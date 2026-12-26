@@ -920,6 +920,7 @@ function sermBlock(g) {
    ومفيش صفحة فاضية ولا صفحة أخيرة شبه فاضية، وأرقام صفحات لو الصفحات أكتر من واحدة. */
 const PAPER_DIM = { A6: { w: 105, h: 148 }, A5: { w: 148, h: 210 }, A4: { w: 210, h: 297 }, Letter: { w: 215.9, h: 279.4 } };
 const PAPER_GEOM = { A6: { fs: 8.6, tfs: 14 }, A5: { fs: 13.3, tfs: 20.5 }, A4: { fs: 11.8, tfs: 19 }, Letter: { fs: 11.8, tfs: 19 } };
+const PAPER_MIN = { A6: 6, A5: 8, A4: 9, Letter: 9 };   /* أرضية مقروئية (طلب أبونا ٢٧ ديسمبر) */
 const PAPER_ORDER = ['A6', 'A5', 'A4', 'Letter'];
 const PAPER_KEY = 'kat-print-paper';
 const PRINT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9V3.8h11V9"/><path d="M6.5 17.5H4.2A1.7 1.7 0 0 1 2.5 15.8v-4.6A1.7 1.7 0 0 1 4.2 9.5h15.6a1.7 1.7 0 0 1 1.7 1.7v4.6a1.7 1.7 0 0 1-1.7 1.7h-2.3"/><path d="M6.5 14h11v6.2h-11z"/><path d="M17.6 12.4h.01"/></svg>';
@@ -1012,27 +1013,51 @@ function printSermon(s) {
   /* التشكيل: نفس اللي التطبيق بيعمله (خط النسخ للنص المشكّل) قبل القياس،
      وإلا القياس يبقى على خط تاني والمقاسات تطلع غلط */
   const avail = body0.clientHeight;
-  let hs = blocks.map(b => b.getBoundingClientRect().height);
-  /* عنصر أطول من صفحة كاملة (A6 مع شرح طويل): نصغّر خط المستند بدل ما نقطع العنصر */
-  let k = 1;
-  while (hs.some(h => h > avail - 1) && k > .72) {
-    k = Math.round((k - .04) * 100) / 100;
-    root.style.setProperty('--pfs', (g.fs * k).toFixed(2) + 'pt');
-    root.style.setProperty('--ptfs', (g.tfs * k).toFixed(2) + 'pt');
-    hs = blocks.map(b => b.getBoundingClientRect().height);
-  }
-  /* التوزيع: القطع بين العناصر بس (قرار أبونا ٢٧ ديسمبر). كل عنصر بيتحسب بارتفاعه الكامل
-     (رقمه + اسمه + قراءته + آيته + شرحه)، ولو مش داخل في الصفحة بيتنقل كله لللي بعدها —
-     فالصفحة بتبدأ دايمًا بعنصر كامل، والفراغ في آخر الصفحة مقبول كتمن للقاعدة. */
   const usedH = arr => arr.reduce((a, el) => a + el.getBoundingClientRect().height, 0);
-  const pages = [];
-  let cur = [], used = 0;
-  for (let i = 0; i < blocks.length; i++) {
-    const b = blocks[i], h = hs[i];
-    if (cur.length && used + h > avail + .5) { pages.push(cur); cur = []; used = 0; }
-    cur.push(b); used += h;
+  const measure = () => blocks.map(b => b.getBoundingClientRect().height);
+  /* التوزيع: القطع بين العناصر بس (قرار أبونا ٢٧ ديسمبر). كل عنصر بيتحسب بارتفاعه الكامل
+     (رقمه + اسمه + قراءته + آيته + شرحه)، ولو مش داخل في الصفحة بيتنقل كله لللي بعدها. */
+  const pack = hs => {
+    const out = []; let cur = [], used = 0;
+    for (let i = 0; i < hs.length; i++) {
+      if (cur.length && used + hs[i] > avail + .5) { out.push(cur); cur = []; used = 0; }
+      cur.push(i); used += hs[i];
+    }
+    if (cur.length) out.push(cur);
+    return out;
+  };
+  /* سقف أبونا: صفحتين على أي مقاس. لو مش داخل: نصغّر المسافات الأول، وبعدها حجم الخط،
+     لحد الأرضية المقروئية (٦pt A6 · ٨pt A5 · ٩pt A4/Letter). تحت الأرضية بنسيبها ٣ صفحات
+     ونبلّغ — مفيش تصغير يخرّب القراية. */
+  const fs0 = g.fs, tfs0 = g.tfs, floor = PAPER_MIN[paper] || 9;
+  let fs = fs0, pc = 1, hs = measure(), parts = pack(hs);
+  const setSizes = () => {
+    root.style.setProperty('--pfs', fs.toFixed(2) + 'pt');
+    root.style.setProperty('--ptfs', (tfs0 * fs / fs0).toFixed(2) + 'pt');
+    root.style.setProperty('--pc', pc.toFixed(2));
+  };
+  const shrinkTo = target => {
+    while (parts.length > target) {
+      if (pc > .35) { pc = Math.round((pc - .12) * 100) / 100; }
+      else if (fs > floor + .05) { fs = Math.round((fs - .15) * 100) / 100; if (fs < floor) fs = floor; }
+      else break;
+      setSizes(); hs = measure(); parts = pack(hs);
+    }
+  };
+  shrinkTo(2);
+  /* عنصر أطول من صفحة كاملة: نصغّر لحد ما يدخل في صفحة واحدة (أو نوصل الأرضية)
+     عشان ما يتقطعش عنصر بين صفحتين — القاعدة اللي أبونا طلبها */
+  while (hs.some(h => h > avail - 1) && fs > floor + .05) {
+    fs = Math.round((fs - .15) * 100) / 100; if (fs < floor) fs = floor;
+    setSizes(); hs = measure(); parts = pack(hs);
   }
-  if (cur.length) pages.push(cur);
+  /* صفحة تانية شبه فاضية (أقل من ٣٥٪): نحاول نلمّها في صفحة واحدة طالما فوق الأرضية */
+  if (parts.length === 2) {
+    const lastUsed = parts[1].reduce((a, i) => a + hs[i], 0);
+    if (lastUsed < avail * .35) shrinkTo(1);
+  }
+  setSizes();
+  const pages = parts.map(list => list.map(i => blocks[i]));
   /* ما نسيّبش عنصر يتيم لوحده في صفحة لو ينفع ننقل واحد معاه */
   for (let i = pages.length - 1; i > 0; i--) {
     if (pages[i].length !== 1 || pages[i - 1].length < 3) continue;

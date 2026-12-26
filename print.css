@@ -33,27 +33,27 @@ html[data-theme="dark"] .sermprint .psz.on{background:#2a2615;color:#ecc875;bord
 #printroot .pr-foot{position:absolute;right:0;left:0;bottom:3.5mm;text-align:center;font-size:calc(var(--pfs)*.72);color:#8b8b8b;direction:ltr;font-variant-numeric:tabular-nums}
 
 #printroot .pr-b{break-inside:avoid;page-break-inside:avoid}
-#printroot .pr-head{padding-bottom:1.5mm;border-bottom:1px solid var(--line);margin-bottom:1.5mm}
+#printroot .pr-head{padding-bottom:calc(1.5mm*var(--pc,1));border-bottom:1px solid var(--line);margin-bottom:calc(1.5mm*var(--pc,1))}
 #printroot .pr-t{font-family:"BCX Amiri","BCX Kufi",serif;font-size:var(--ptfs);font-weight:800;color:#7a5c15;margin:0;line-height:1.45;text-wrap:balance}
 #printroot .pr-m{margin:1mm 0 0;color:var(--ink2);font-size:calc(var(--pfs)*1.06);line-height:1.55}
 
-#printroot .pr-names{margin:0 0 1.2mm;padding:.8mm 2.4mm;border:1px solid rgba(169,123,34,.45);border-radius:2mm;background:var(--goldsoft)}
+#printroot .pr-names{margin:0 0 calc(1.2mm*var(--pc,1));padding:calc(.8mm*var(--pc,1)) 2.4mm;border:1px solid rgba(169,123,34,.45);border-radius:2mm;background:var(--goldsoft)}
 #printroot .pr-nh{margin:0 0 .8mm;font-family:"BCX Amiri","BCX Kufi",serif;font-size:calc(var(--pfs)*.92);font-weight:800;color:var(--gold)}
 #printroot .pr-nl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.1mm}
 #printroot .pr-nl>li{display:flex;align-items:baseline;gap:2mm;font-size:calc(var(--pfs)*.98);line-height:1.24}
 #printroot .pr-nn{flex:none;min-width:4.5mm;font-family:"BCX Amiri","BCX Kufi",serif;font-weight:800;color:var(--gold);font-size:calc(var(--pfs)*.9)}
 
-#printroot .pr-item{padding-bottom:.3mm;margin-bottom:.3mm;border-bottom:1px solid rgba(228,219,199,.9)}
+#printroot .pr-item{padding-bottom:calc(.3mm*var(--pc,1));margin-bottom:calc(.3mm*var(--pc,1));border-bottom:1px solid rgba(228,219,199,.9)}
 #printroot .pr-item:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
 #printroot .pr-item.pr-split{border-bottom:0;margin-bottom:0;padding-bottom:0}
 #printroot .pr-item.pr-cont{border-bottom:1px solid rgba(228,219,199,.9)}
-#printroot .pr-ih{display:flex;align-items:baseline;gap:2mm;flex-wrap:wrap;margin:0 0 .6mm}
+#printroot .pr-ih{display:flex;align-items:baseline;gap:2mm;flex-wrap:wrap;margin:0 0 calc(.6mm*var(--pc,1))}
 #printroot .pr-n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:5.6mm;height:5.6mm;border-radius:50%;background:var(--gold);color:#fff;font-family:"BCX Amiri","BCX Kufi",serif;font-weight:800;font-size:calc(var(--pfs)*.86);line-height:1}
 #printroot .pr-slot{font-family:"BCX Amiri","BCX Kufi",serif;font-weight:800;color:#7a5c15;font-size:calc(var(--pfs)*1.04);line-height:1.4}
 #printroot .pr-sub{margin-inline-start:1.5mm;color:var(--ink2);font-weight:600;font-size:calc(var(--pfs)*.86)}
 #printroot .pr-ref{margin-inline-start:auto;color:var(--ink2);font-size:calc(var(--pfs)*.86);white-space:nowrap}
 #printroot .pr-g{margin:0 0 .6mm;color:var(--ink2);font-size:calc(var(--pfs)*.88);line-height:1.6}
-#printroot .pr-v{margin:0 0 .4mm;color:var(--verse);font-weight:600;font-size:calc(var(--pfs)*1.06);line-height:1.55}
+#printroot .pr-v{margin:0 0 calc(.4mm*var(--pc,1));color:var(--verse);font-weight:600;font-size:calc(var(--pfs)*1.06);line-height:1.55}
 #printroot .pr-x{margin:0;color:var(--ink);font-size:var(--pfs);line-height:1.43}
 
 /* ---------- الطباعة نفسها ---------- */
