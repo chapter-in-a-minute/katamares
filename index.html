@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="katamares-20261226-0145">
+<meta name="app-build" content="katamares-20261226-1500">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -1083,6 +1083,40 @@ html body #app main :is(.sec.reading>.sech,.sermrow.sermtop>.sermbtn:not(.reflbt
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+})();
+</script>
+<style id="kattoday-26dec">
+/* ٢٦ ديسمبر ٢٠٢٦ — طلب أبونا (لقطة ٢:٤٧ و٢:٤٨، والبند ٦ في قايمة عيوبه):
+   ١) زر «المزيد» ≡ وسطره الفاضي (٤٤px + ١٠ + ٦ = ٦٠px بين كارت التاريخ وأول قسم) بيتشالوا.
+   ٢) «اليوم» بيطلع من صف البكرات ويروح تاب في الشريط الأحمر.
+   زر «اليوم» القديم بيفضل في الـDOM مخفي بالعرض، لأن تاب الشريط بينادي نفس الهاندلر بالحرف (مفيش منطق تاريخ جديد). */
+html body #app main .ktools{display:none!important}
+html body #app .daynav .navb[data-nav="0"]{display:none!important}
+</style>
+<script>
+(function () {
+  var ID = 'ktToday';
+  function addTab() {
+    if (document.getElementById(ID)) return;
+    var head = document.querySelector('#app header.top .tplhead');
+    if (!head) return;
+    var b = document.createElement('button');
+    b.className = 'mnu'; b.id = ID; b.type = 'button';
+    b.setAttribute('aria-label', 'اليوم'); b.textContent = 'اليوم';
+    b.addEventListener('click', function () {
+      var t = document.querySelector('.daynav [data-nav="0"]');
+      if (t) t.click();
+    });
+    var ref = head.querySelector('#th') || head.querySelector('.ktb-t');
+    if (ref && ref.parentNode) ref.parentNode.insertBefore(b, ref.nextSibling);
+    else head.appendChild(b);
+  }
+  function sweep() {
+    document.querySelectorAll('#app main .ktools').forEach(function (n) { n.remove(); });
+    addTab();
+  }
+  sweep();
+  if (window.MutationObserver) new MutationObserver(sweep).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>
