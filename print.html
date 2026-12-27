@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>طباعة العظة</title>
+<link rel="stylesheet" href="style.css?v=kat-20261225-1155">
+<link rel="stylesheet" href="print.css?v=katamares-20261227-0420">
+<style>
+  html,body{margin:0;padding:0;background:#fff;color:#1c2a2f}
+  #printroot{display:block!important}
+  @media screen{#printroot .pr-page{margin:0 auto 8mm;box-shadow:0 0 0 1px #e4dbc7}}
+  #prbar{position:sticky;top:0;z-index:9;background:#f6ecd8;border-bottom:1px solid #e4dbc7;padding:10px 12px;font:700 14px/1.5 "BCX Amiri","Geeza Pro",system-ui,sans-serif;color:#7a5410;display:flex;gap:10px;align-items:center;justify-content:space-between;direction:rtl}
+  #prbar button{border:1px solid #a97b22;background:#fff;color:#7a5410;border-radius:999px;padding:9px 16px;font:800 14px/1 "BCX Amiri",system-ui,sans-serif;cursor:pointer}
+  #prmsg{margin:18px auto;max-width:420px;padding:14px 16px;border:1px solid rgba(169,123,34,.55);border-radius:12px;background:#f6ecd8;color:#7a5410;font:700 15px/1.7 "BCX Amiri","Geeza Pro",system-ui,sans-serif;text-align:center}
+  #prmsg[hidden]{display:none}
+  @media print{#prbar,#prmsg{display:none!important}}
+</style>
+</head>
+<body>
+<div id="prbar"><span>لو ما ظهرتش نافذة الطباعة: اضغط «طباعة»، أو زر المشاركة ثم «طباعة».</span><button type="button" onclick="window.print()">طباعة</button></div>
+<div id="prmsg" hidden></div>
+<div id="printroot"></div>
+<script src="print.js?v=katamares-20261227-0420"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var d = q.get('d') || '', i = parseInt(q.get('i') || '0', 10) || 0, k = q.get('k') || 'sel';
+  var p = q.get('p') || 'A4', t = q.get('t') || '';
+  if (!KPRINT.DIM[p]) p = 'A4';
+  var stl = document.createElement('style'); stl.textContent = KPRINT.pageCss(p); document.head.appendChild(stl);
+  var root = document.getElementById('printroot');
+  root.dataset.paper = p;
+  function fail(msg) {
+    var m = document.getElementById('prmsg');
+    m.hidden = false; m.textContent = msg;
+    document.getElementById('prbar').hidden = true;
+  }
+  /* لو التطبيق حط العظة نفسها في التخزين المحلي، بناخدها بالحرف — أدق من إعادة الجلب */
+  function fromStore() {
+    try {
+      var raw = localStorage.getItem('kat-print-' + d + '-' + i);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (t && String(s.t || '') !== t) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function pick(j) {
+    if (!j) return null;
+    var lists = [];
+    if (j.sel && j.sel.sermons) lists.push(j.sel.sermons);
+    if (j.sermons) lists.push(j.sermons);
+    if (t) {
+      for (var a = 0; a < lists.length; a++) {
+        for (var x = 0; x < lists[a].length; x++) if (String(lists[a][x].t || '') === t) return lists[a][x];
+      }
+      return null;                       /* الاسم مش مطابق: منطبعش عظة تانية بالغلط */
+    }
+    if (k === 'day' && j.sermons && j.sermons[i]) return j.sermons[i];
+    return (j.sel && j.sel.sermons && j.sel.sermons[i]) || (j.sermons && j.sermons[i]) || null;
+  }
+  function go(s) {
+    if (!s || !s.items || !s.items.length) { fail('مفيش عظة أطبعها — ارجع للتطبيق وافتح العظة تاني.'); return; }
+    document.title = s.t ? ('طباعة: ' + s.t) : 'طباعة العظة';
+    KPRINT.render(root, s, p);
+    var printed = false;
+    var doPrint = function () { if (printed) return; printed = true; try { window.__kprintPrintRequested = 1; window.print(); } catch (e) { } };
+    try {
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { setTimeout(doPrint, 120); });
+        setTimeout(doPrint, 2000);
+      } else setTimeout(doPrint, 800);
+    } catch (e) { setTimeout(doPrint, 800); }
+  }
+  var s0 = fromStore();
+  if (s0) { go(s0); return; }
+  if (!d) { fail('الرابط ناقص — ارجع للتطبيق واضغط «طباعة».'); return; }
+  fetch('data/sermons/' + encodeURIComponent(d) + '.json', { cache: 'no-cache' })
+    .then(function (r) { return r && r.ok ? r.json() : null; })
+    .then(function (j) {
+      var s = pick(j);
+      if (!s) fail('مش لاقي العظة — ارجع للتطبيق واضغط «طباعة» تاني.');
+      else go(s);
+    })
+    .catch(function () { fail('مش قادر أجيب العظة (يمكن مفيش اتصال). ارجع للتطبيق واضغط «طباعة» تاني.'); });
+})();
+</script>
+</body>
+</html>

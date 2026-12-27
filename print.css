@@ -79,3 +79,7 @@ html[data-theme="dark"] .sermpanel .pnote .pnote-go{background:#13242b;color:#8f
 .sermprint .pbtn.busy::after{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex:none;animation:ppulse .8s ease-in-out infinite}
 @keyframes ppulse{0%,100%{opacity:.25;transform:scale(.75)}50%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.sermprint .pbtn.busy::after{animation:none;opacity:1}}
+
+/* ---------- زرار الطباعة بقى لينك حقيقي (iOS standalone) ---------- */
+.sermprint a.pbtn{text-decoration:none;box-sizing:border-box}
+.sermpanel .pnote .pnote-go{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}

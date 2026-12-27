@@ -914,258 +914,91 @@ function sermBlock(g) {
   }
   return h + `</div>`;
 }
-/* ===== طباعة العظة (٢٧ ديسمبر ٢٠٢٦، طلب أبونا): زر طباعة ومقاس ورق من A6 وطالع =====
-   اللي بيتطبع هو العظة بس — العنوان · الفكرة · قايمة العناصر · العناصر بآياتها وشروحها.
-   التوزيع: بنقيس ارتفاع كل جزء ونوزّعه على صفحات متوازنة، فمفيش عنصر بيتقطع بين صفحتين،
-   ومفيش صفحة فاضية ولا صفحة أخيرة شبه فاضية، وأرقام صفحات لو الصفحات أكتر من واحدة. */
-const PAPER_DIM = { A6: { w: 105, h: 148 }, A5: { w: 148, h: 210 }, A4: { w: 210, h: 297 }, Letter: { w: 215.9, h: 279.4 } };
-const PAPER_GEOM = { A6: { fs: 8.6, tfs: 14 }, A5: { fs: 13.3, tfs: 20.5 }, A4: { fs: 11.8, tfs: 19 }, Letter: { fs: 11.8, tfs: 19 } };
-const PAPER_MIN = { A6: 6, A5: 8, A4: 9, Letter: 9 };   /* أرضية مقروئية (طلب أبونا ٢٧ ديسمبر) */
-const PAPER_ORDER = ['A6', 'A5', 'A4', 'Letter'];
+/* ===== طباعة العظة (٢٧ ديسمبر ٢٠٢٦، طلب أبونا) =====
+   زر «طباعة» + مقاس ورق من A6 وطالع، واللي بيتطبع هو العظة بس.
+   المحرك نفسه (التوزيع والأرضية المقروئية) في print.js — نفس المحرك بتستخدمه صفحة الطباعة
+   المستقلة print.html، فالورق يطلع بالحرف نفسه من التطبيق أو من اللينك.
+   على iOS في وضع الأيقونة window.print() مش مضمون، فزر الطباعة بقى <a> حقيقي على print.html:
+   ضغطة واحدة بتفتح صفحة الطباعة اللي بتطبع لوحدها — من غير window.open ولا popup. */
+const PAPER_DIM = KPRINT.DIM, PAPER_GEOM = KPRINT.GEOM, PAPER_MIN = KPRINT.MIN, PAPER_ORDER = KPRINT.ORDER;
 const PAPER_KEY = 'kat-print-paper';
 const PRINT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9V3.8h11V9"/><path d="M6.5 17.5H4.2A1.7 1.7 0 0 1 2.5 15.8v-4.6A1.7 1.7 0 0 1 4.2 9.5h15.6a1.7 1.7 0 0 1 1.7 1.7v4.6a1.7 1.7 0 0 1-1.7 1.7h-2.3"/><path d="M6.5 14h11v6.2h-11z"/><path d="M17.6 12.4h.01"/></svg>';
 function paperNow() { const v = st.get(PAPER_KEY, 'A4'); return PAPER_DIM[v] ? v : 'A4'; }
+/* وضع الأيقونة على iOS: print() وwindow.open مش موثوقين — بس اللينك الحقيقي بيشتغل */
+function iosStandalone() {
+  try {
+    if (navigator.standalone === true) return true;
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+  } catch (e) { }
+  return false;
+}
+function printUrl(panel, s) {
+  const ds = (panel && panel.dataset) || {};
+  return 'print.html?d=' + encodeURIComponent(ds.d || '') + '&i=' + encodeURIComponent(ds.i || '0')
+    + '&k=' + encodeURIComponent(ds.k || 'sel') + '&p=' + encodeURIComponent(paperNow())
+    + '&t=' + encodeURIComponent((s && s.t) || '');
+}
 function printBar() {
   const p0 = paperNow();
-  return `<div class="sermprint"><button class="pbtn" type="button">${PRINT_ICON}<span>طباعة</span></button>`
+  return `<div class="sermprint"><a class="pbtn" href="print.html" target="_blank" rel="noopener" aria-label="طباعة العظة">${PRINT_ICON}<span>طباعة</span></a>`
     + `<div class="psizes" role="group" aria-label="مقاس الورق">`
     + PAPER_ORDER.map(p => `<button class="psz${p === p0 ? ' on' : ''}" type="button" data-p="${p}" aria-pressed="${p === p0}">${p}</button>`).join('')
     + `</div></div>`;
 }
 function bindPrint(panel, s) {
   const wrap = $('.sermprint', panel); if (!wrap) return;
+  const pb = $('.pbtn', wrap);
+  const syncHref = () => { if (pb) pb.setAttribute('href', printUrl(panel, s)); };
   wrap.querySelectorAll('.psz').forEach(b => {
     b.onclick = () => {
       st.set(PAPER_KEY, b.dataset.p);
       wrap.querySelectorAll('.psz').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      syncHref();
     };
   });
-  const pb = $('.pbtn', wrap);
-  if (pb) pb.onclick = () => {
-    /* مؤشر إن الضغطة اتسجلت (طلب أبونا ٢٧ ديسمبر): نقطة بتنوّر جوّه الزرار نفسه
-       — لو الطباعة ما فتحتش، على الأقل يبان إن الزرار سمع الضغطة */
+  if (!pb) return;
+  syncHref();
+  pb.onclick = e => {
+    syncHref();
+    /* العظة نفسها في التخزين المحلي: صفحة الطباعة تاخدها بالحرف لو نفس المتصفح */
+    try { const ds = panel.dataset || {}; localStorage.setItem('kat-print-' + (ds.d || '') + '-' + (ds.i || '0'), JSON.stringify(s)); } catch (err) { }
+    /* مؤشر إن الضغطة اتسجلت: نقطة بتنوّر جوّه الزرار ٤ ثواني */
     pb.classList.add('busy'); pb.setAttribute('aria-busy', 'true');
     clearTimeout(pb._bt);
     pb._bt = setTimeout(() => { pb.classList.remove('busy'); pb.removeAttribute('aria-busy'); }, 4000);
+    if (iosStandalone()) return;                 /* لينك حقيقي: المتصفح يفتح صفحة الطباعة */
+    if (e && e.preventDefault) e.preventDefault();
     printSermon(s, panel);
   };
 }
-/* أجزاء العظة اللي بتتقاس وتتوزّع: العنوان+الفكرة قطعة واحدة (ما ينفصلوش)، والقايمة قطعة، وكل عنصر قطعة */
-function printBlocks(s) {
-  const out = [];
-  const its = (s && s.items) || [];
-  const nm = ((Array.isArray(s && s.names) && s.names.length) ? s.names : its.map(it => it.name || it.title || it.slot || it.s))
-    .map(x => String(x || '').trim()).filter(Boolean);
-  /* أيام أسبوع الآلام كل عناصرها على قراءة/ساعة واحدة: السطر يتكتب مرة تحت الفكرة بدل ما يتكرر مع كل عنصر */
-  const slots = [...new Set(its.map(it => String(it.title || it.slot || it.s || '').trim()).filter(Boolean))];
-  const oneSlot = slots.length === 1 ? slots[0] : '';
-  const head = document.createElement('section'); head.className = 'pr-b pr-head';
-  head.innerHTML = `<h1 class="pr-t">${esc((s && s.t) || '')}</h1>` + (s && s.m ? `<p class="pr-m">${esc(s.m)}</p>` : '')
-    + (oneSlot ? `<p class="pr-g">${esc(oneSlot)}</p>` : '');
-  out.push(head);
-  if (nm.length) {
-    const box = document.createElement('section'); box.className = 'pr-b pr-names';
-    box.innerHTML = `<p class="pr-nh">عناصر العظة</p><ol class="pr-nl">`
-      + nm.map((x, i) => `<li><span class="pr-nn">${i + 1}</span><span>${esc(x)}</span></li>`).join('') + `</ol>`;
-    out.push(box);
-  }
-  its.forEach((it, i) => {
-    const sec = document.createElement('section'); sec.className = 'pr-b pr-item';
-    const slot = String(it.title || it.slot || it.s || '').trim();
-    const name = String(it.name || '').trim();   /* على الورق: عنوان العنصر اسمه زي قايمة العناصر، والقراءة جنبه */
-    const title = name || slot;
-    /* المرجع: نفس طريقة الشاشة — الأرقام داخل عزل FSI/PDI عشان ترتيبها يطلع صح في العربي،
-       والشكل «1:31» من غير مسافة زيادة (ملاحظة أبونا ٢٧ ديسمبر). */
-    const ref = String(it.ref || '').trim()
-      .replace(/\s*:\s*/, ':')
-      .replace(/^(.+?)\s*(\d+:\d+)$/, '$1 \u2068$2\u2069');
-    const verse = String(it.v || '').trim();
-    const gl = String(it.gl || '').trim();
-    const exp = String(it.x || '').trim();
-    let h = `<p class="pr-ih"><span class="pr-n">${i + 1}</span><span class="pr-slot">${esc(title)}</span>`
-      + (slot && slot !== title && slot !== oneSlot ? `<span class="pr-sub">${esc(slot)}</span>` : '')
-      + (ref ? `<span class="pr-ref">${esc(ref)}</span>` : '') + `</p>`;
-    if (gl) h += `<p class="pr-g">${esc(gl)}</p>`;
-    if (verse) h += `<p class="pr-v">${esc(verse)}</p>`;
-    if (exp) h += `<p class="pr-x">${esc(exp)}</p>`;
-    sec.innerHTML = h; out.push(sec);
-  });
-  /* التشكيل: نفس قاعدة التطبيق — النص المشكّل بخط النسخ. بتتحط قبل القياس
-     عشان المقاسات تطلع على نفس الخط اللي هيطبع بيه. */
-  const MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08E1\u08E3-\u08FF]/;
-  const markVoc = el => {
-    if (!el || el.nodeType !== 1 || el.classList.contains('voc')) return;
-    for (let n = el.firstChild; n; n = n.nextSibling) {
-      if (n.nodeType === 3 && MARKS.test(n.nodeValue || '')) { el.classList.add('voc'); return; }
-    }
-  };
-  out.forEach(b => { markVoc(b); b.querySelectorAll('*').forEach(markVoc); });
-  return out;
+/* مسار سطح المكتب: طباعة من نفس الصفحة زي الأول */
+function printSermon(s, panel) {
+  if (!s || !window.KPRINT) return;
+  const paper = paperNow();
+  let root = document.getElementById('printroot');
+  if (!root) { root = document.createElement('div'); root.id = 'printroot'; document.body.appendChild(root); }
+  KPRINT.render(root, s, paper);
+  let stl = document.getElementById('print-page-style');
+  if (!stl) { stl = document.createElement('style'); stl.id = 'print-page-style'; document.head.appendChild(stl); }
+  stl.textContent = KPRINT.pageCss(paper);
+  const done = () => { root.innerHTML = ''; };
+  window.addEventListener('afterprint', done, { once: true });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    try { window.print(); } catch (e) { done(); printBlockedNote(panel, s); }
+  }));
 }
-/* ===== مسار بديل للطباعة (٢٧ ديسمبر ٢٠٢٦، بعد ما أبونا قال «الزر لا يعمل») =====
-   على iOS في وضع الأيقونة (standalone) window.print() مش مضمون وبيفشل بصمت.
-   فبنسيب المسار القديم زي ما هو، وبنضيف: مستند الطباعة يفتح في تاب مستقل ويطبع من هناك.
-   ولو المتصفح صدّ النافذة، بنقول للمستخدم بصراحة ونحط زرار بديل — مش بنسكت. */
-function printDocHtml(paper, inner, rootStyle, title) {
-  const dim = PAPER_DIM[paper] || PAPER_DIM.A4;
-  const link = document.querySelector('link[rel="stylesheet"][href*="print.css"]');
-  const href = link ? new URL(link.getAttribute('href'), document.baseURI).href : new URL('print.css', document.baseURI).href;
-  /* style.css هو اللي فيه @font-face (Amiri/Naskh/Kufi) و.vnum — من غيره التاب يطلع بخط تاني والتقسيم يختلف */
-  const fl = document.querySelector('link[rel="stylesheet"][href*="style.css"]');
-  const fontHref = fl ? new URL(fl.getAttribute('href'), document.baseURI).href : new URL('style.css', document.baseURI).href;
-  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
-    + '<meta name="viewport" content="width=device-width,initial-scale=1">'
-    + '<title>' + esc(title || 'العظة') + '</title>'
-    + '<link rel="stylesheet" href="' + esc(fontHref) + '">'
-    + '<link rel="stylesheet" href="' + esc(href) + '">'
-    + '<style>@page{size:' + dim.w + 'mm ' + dim.h + 'mm;margin:0}'
-    + 'html,body{margin:0;padding:0;background:#fff;color:#1c2a2f}'
-    + '#printroot{display:block!important}'
-    + '@media screen{#printroot .pr-page{margin:0 auto 8mm;box-shadow:0 0 0 1px #e4dbc7}}'
-    + '#prbar{position:sticky;top:0;z-index:9;background:#f6ecd8;border-bottom:1px solid #e4dbc7;padding:10px 12px;'
-    + 'font:700 14px/1.5 "BCX Amiri","Geeza Pro",system-ui,sans-serif;color:#7a5410;display:flex;gap:10px;align-items:center;justify-content:space-between;direction:rtl}'
-    + '#prbar button{border:1px solid #a97b22;background:#fff;color:#7a5410;border-radius:999px;padding:9px 16px;font:800 14px/1 "BCX Amiri",system-ui,sans-serif;cursor:pointer}'
-    + '@media print{#prbar{display:none!important}}'
-    + '</style></head><body>'
-    + '<div id="prbar"><span>لو ما ظهرتش نافذة الطباعة: اضغط «طباعة»، أو زر المشاركة ثم «طباعة».</span>'
-    + '<button type="button" onclick="window.print()">طباعة</button></div>'
-    + '<div id="printroot" data-paper="' + esc(paper) + '" style="' + esc(rootStyle || '') + '">' + inner + '</div>'
-    + '</body></html>';
-}
-function openPrintTab(html) {
-  let w = null;
-  try { w = window.open('', '_blank'); } catch (e) { w = null; }
-  if (!w) return null;
-  try {
-    w.document.open(); w.document.write(html); w.document.close();
-  } catch (e) { return null; }
-  /* بنستنى الخطوط تحمّل قبل ما نطلب الطباعة، وإلا الورق يطلع بخط تاني */
-  let printed = false;
-  const go = () => { if (printed) return; printed = true; try { w.focus(); w.print(); } catch (e) { } };
-  try {
-    const d = w.document;
-    if (d.fonts && d.fonts.ready) { d.fonts.ready.then(() => setTimeout(go, 150)); setTimeout(go, 1800); }
-    else setTimeout(go, 800);
-  } catch (e) { setTimeout(go, 800); }
-  return w;
-}
-/* رسالة صريحة + زرار بديل لو النافذة اتصدت (مش نسكت) */
-function printBlockedNote(panel, retry) {
+/* لو الطباعة من نفس الصفحة اتصدت: رسالة صريحة + لينك حقيقي لصفحة الطباعة (مش نسكت) */
+function printBlockedNote(panel, s) {
   if (!panel) return;
   const old = $('.pnote', panel); if (old) old.remove();
   const n = document.createElement('div');
   n.className = 'pnote';
-  n.innerHTML = '<span>المتصفح منع فتح صفحة الطباعة. اسمح بالنوافذ المنبثقة لهذا الموقع، أو جرّب الزرار ده.</span>'
-    + '<button type="button" class="pnote-go">افتح صفحة الطباعة</button>'
+  n.innerHTML = '<span>المتصفح ما فتحش نافذة الطباعة. افتح صفحة الطباعة من الزرار ده واطبع من هناك.</span>'
+    + '<a class="pnote-go" href="' + esc(printUrl(panel, s)) + '" target="_blank" rel="noopener">افتح صفحة الطباعة</a>'
     + '<button type="button" class="pnote-x" aria-label="إغلاق">✕</button>';
   const bar = $('.sermprint', panel);
   if (bar) bar.parentNode.insertBefore(n, bar.nextSibling); else panel.insertBefore(n, panel.firstChild);
   $('.pnote-x', n).onclick = () => n.remove();
-  $('.pnote-go', n).onclick = () => { if (retry()) n.remove(); };
-}
-function printSermon(s, panelArg) {
-  if (!s) return;
-  const paper = paperNow(), g = PAPER_GEOM[paper], dim = PAPER_DIM[paper];
-  let root = document.getElementById('printroot');
-  if (!root) { root = document.createElement('div'); root.id = 'printroot'; document.body.appendChild(root); }
-  root.dataset.paper = paper;
-  root.style.setProperty('--pfs', g.fs + 'pt');
-  root.style.setProperty('--ptfs', g.tfs + 'pt');
-  root.innerHTML = '';
-  root.classList.add('measuring');
-  const page0 = document.createElement('div'); page0.className = 'pr-page';
-  const body0 = document.createElement('div'); body0.className = 'pr-body';
-  page0.appendChild(body0); root.appendChild(page0);
-  const blocks = printBlocks(s);
-  blocks.forEach(b => body0.appendChild(b));
-  /* التشكيل: نفس اللي التطبيق بيعمله (خط النسخ للنص المشكّل) قبل القياس،
-     وإلا القياس يبقى على خط تاني والمقاسات تطلع غلط */
-  const avail = body0.clientHeight;
-  const usedH = arr => arr.reduce((a, el) => a + el.getBoundingClientRect().height, 0);
-  const measure = () => blocks.map(b => b.getBoundingClientRect().height);
-  /* التوزيع: القطع بين العناصر بس (قرار أبونا ٢٧ ديسمبر). كل عنصر بيتحسب بارتفاعه الكامل
-     (رقمه + اسمه + قراءته + آيته + شرحه)، ولو مش داخل في الصفحة بيتنقل كله لللي بعدها. */
-  const pack = hs => {
-    const out = []; let cur = [], used = 0;
-    for (let i = 0; i < hs.length; i++) {
-      if (cur.length && used + hs[i] > avail + .5) { out.push(cur); cur = []; used = 0; }
-      cur.push(i); used += hs[i];
-    }
-    if (cur.length) out.push(cur);
-    return out;
-  };
-  /* سقف أبونا: صفحتين على أي مقاس. لو مش داخل: نصغّر المسافات الأول، وبعدها حجم الخط،
-     لحد الأرضية المقروئية (٦pt A6 · ٨pt A5 · ٩pt A4/Letter). تحت الأرضية بنسيبها ٣ صفحات
-     ونبلّغ — مفيش تصغير يخرّب القراية. */
-  const fs0 = g.fs, tfs0 = g.tfs, floor = PAPER_MIN[paper] || 9;
-  let fs = fs0, pc = 1, hs = measure(), parts = pack(hs);
-  const setSizes = () => {
-    root.style.setProperty('--pfs', fs.toFixed(2) + 'pt');
-    root.style.setProperty('--ptfs', (tfs0 * fs / fs0).toFixed(2) + 'pt');
-    root.style.setProperty('--pc', pc.toFixed(2));
-  };
-  const shrinkTo = target => {
-    while (parts.length > target) {
-      if (pc > .35) { pc = Math.round((pc - .12) * 100) / 100; }
-      else if (fs > floor + .05) { fs = Math.round((fs - .15) * 100) / 100; if (fs < floor) fs = floor; }
-      else break;
-      setSizes(); hs = measure(); parts = pack(hs);
-    }
-  };
-  shrinkTo(2);
-  /* عنصر أطول من صفحة كاملة: نصغّر لحد ما يدخل في صفحة واحدة (أو نوصل الأرضية)
-     عشان ما يتقطعش عنصر بين صفحتين — القاعدة اللي أبونا طلبها */
-  while (hs.some(h => h > avail - 1) && fs > floor + .05) {
-    fs = Math.round((fs - .15) * 100) / 100; if (fs < floor) fs = floor;
-    setSizes(); hs = measure(); parts = pack(hs);
-  }
-  /* صفحة تانية شبه فاضية (أقل من ٣٥٪): نحاول نلمّها في صفحة واحدة طالما فوق الأرضية */
-  if (parts.length === 2) {
-    const lastUsed = parts[1].reduce((a, i) => a + hs[i], 0);
-    if (lastUsed < avail * .35) shrinkTo(1);
-  }
-  setSizes();
-  const pages = parts.map(list => list.map(i => blocks[i]));
-  /* ما نسيّبش عنصر يتيم لوحده في صفحة لو ينفع ننقل واحد معاه */
-  for (let i = pages.length - 1; i > 0; i--) {
-    if (pages[i].length !== 1 || pages[i - 1].length < 3) continue;
-    const cand = pages[i - 1][pages[i - 1].length - 1];
-    if (usedH([cand, ...pages[i]]) > avail + .5) continue;
-    pages[i - 1].pop(); pages[i].unshift(cand);
-  }
-  root.innerHTML = '';
-  pages.forEach((list, idx) => {
-    const pg = document.createElement('div'); pg.className = 'pr-page';
-    const bd = document.createElement('div'); bd.className = 'pr-body';
-    list.forEach(el => bd.appendChild(el));
-    pg.appendChild(bd);
-    if (pages.length > 1) {
-      const ft = document.createElement('div'); ft.className = 'pr-foot';
-      ft.textContent = (idx + 1) + ' / ' + pages.length;
-      pg.appendChild(ft);
-    }
-    root.appendChild(pg);
-  });
-  root.classList.remove('measuring');
-  let stl = document.getElementById('print-page-style');
-  if (!stl) { stl = document.createElement('style'); stl.id = 'print-page-style'; document.head.appendChild(stl); }
-  stl.textContent = `@page{size:${dim.w}mm ${dim.h}mm;margin:0}`;
-  const done = () => { root.innerHTML = ''; root.classList.remove('measuring'); };
-  const pagesHtml = root.innerHTML, rootStyle = root.getAttribute('style') || '';
-  const panel = panelArg || root.closest('.sermpanel') || document.querySelector('.sermpanel');
-  const openTab = () => !!openPrintTab(printDocHtml(paper, pagesHtml, rootStyle, (s && s.t) || ''));
-  /* iOS في وضع الأيقونة: window.print() بيرجع من غير ما يعمل حاجة، فمنروح للمسار البديل على طول */
-  const iosStandalone = navigator.standalone === true
-    || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-  if (!iosStandalone && typeof window.print === 'function') {
-    window.addEventListener('afterprint', done, { once: true });
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      try { window.print(); } catch (e) { done(); if (!openTab()) printBlockedNote(panel, openTab); }
-    }));
-  } else {
-    done();
-    if (!openTab()) printBlockedNote(panel, openTab);
-  }
 }
 function fillSerm(panel, s) {
   const wasHidden = panel.hidden;
@@ -1190,7 +1023,11 @@ document.addEventListener('click', function (e) {
   const c = e.target && e.target.closest ? e.target.closest('.sermcard, .selcard') : null;
   if (!c) return;
   const box = c.closest('.sermbox'), panel = box && box.querySelector('.sermpanel');
-  if (panel) panel.dataset.i = c.dataset.i;
+  if (panel) {
+    panel.dataset.i = c.dataset.i;
+    panel.dataset.k = c.classList.contains('selcard') ? 'sel' : 'day';
+    panel.dataset.d = iso(cur);
+  }
 }, true);
 function bindSerm() {
   document.querySelectorAll('.sermbtn').forEach(btn => {
