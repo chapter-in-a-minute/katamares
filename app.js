@@ -1577,13 +1577,13 @@ async function bootDays() {
   const hit = await daysFromCache(url);
   if (hit) {
     /* الفتح من الكاش فورًا (أوفلاين أو نت بطيء)، وتحديثه في الخلفية بهدوء */
-    if (navigator.onLine !== false) { try { fetch(url, { cache: 'no-cache' }).catch(() => { }); } catch (_) { } }
+    if (navigator.onLine !== false) { try { fetch(url, { cache: 'no-cache', priority: 'high' }).catch(() => { }); } catch (_) { } }
     return hit;
   }
   if (navigator.onLine !== false) {
     for (let i = 0; i < 2; i++) {
       try {
-        const r = await Promise.race([fetch(url, { cache: 'no-cache' }), new Promise(res => setTimeout(() => res(null), 12000))]);
+        const r = await Promise.race([fetch(url, { cache: 'no-cache', priority: 'high' }), new Promise(res => setTimeout(() => res(null), 12000))]);
         if (r && r.ok) { const j = await r.json(); if (daysOk(j)) return j; }
       } catch (_) { }
       const late = await daysFromCache(url);      /* محاولة سابقة ممكن تكون وصلت للكاش */
@@ -1601,10 +1601,10 @@ async function bootDays() {
 function bootLoading() {
   const box = $('#app');
   if (!box) return;
-  box.innerHTML = '<div class="wrap col" style="padding-top:90px">'
+  box.innerHTML = '<div class="wrap col" data-boot-skel="1" style="padding-top:90px">'
     + '<div style="text-align:center;font-weight:700;font-size:1.05rem;margin-bottom:10px">عظات يومية</div>'
     + '<div class="sk"></div><div class="sk"></div><div class="sk"></div>'
-    + '<p style="text-align:center;color:#6b5d4d;font-size:.9rem;line-height:1.9;margin:14px 0 0">بيحمّل بيانات اليوم…</p></div>';
+    + '<p class="bsk-note" style="text-align:center;font-size:.9rem;line-height:1.9;margin:14px 0 0">بيحمّل بيانات اليوم…</p></div>';
 }
 
 /* كارت فشل التحميل: رسالة عربي وزرار محاولة، من غير أي مسح للكاش. */
