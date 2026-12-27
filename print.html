@@ -13,13 +13,19 @@
   @media screen{#printroot .pr-page{margin:0 auto 8mm;box-shadow:0 0 0 1px #e4dbc7}}
   #prbar{position:sticky;top:0;z-index:9;background:#f6ecd8;border-bottom:1px solid #e4dbc7;padding:10px 12px;font:700 14px/1.5 "BCX Amiri","Geeza Pro",system-ui,sans-serif;color:#7a5410;display:flex;gap:10px;align-items:center;justify-content:space-between;direction:rtl}
   #prbar button{border:1px solid #a97b22;background:#fff;color:#7a5410;border-radius:999px;padding:9px 16px;font:800 14px/1 "BCX Amiri",system-ui,sans-serif;cursor:pointer}
+  #prbar{flex-wrap:wrap;gap:8px}
+  #prbar>span:first-child{flex:1 1 130px;min-width:0}
+  #prbar .pb-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  #prbar button{min-height:44px}
+  #prbar #pbBack{border-color:#6E1A24;color:#6E1A24}
+  #prbar #pbBack:active{background:#6E1A24;color:#fbf3e6}
   #prmsg{margin:18px auto;max-width:420px;padding:14px 16px;border:1px solid rgba(169,123,34,.55);border-radius:12px;background:#f6ecd8;color:#7a5410;font:700 15px/1.7 "BCX Amiri","Geeza Pro",system-ui,sans-serif;text-align:center}
   #prmsg[hidden]{display:none}
   @media print{#prbar,#prmsg{display:none!important}}
 </style>
 </head>
 <body>
-<div id="prbar"><span>لو ما ظهرتش نافذة الطباعة: اضغط «طباعة»، أو زر المشاركة ثم «طباعة».</span><button type="button" onclick="window.print()">طباعة</button></div>
+<div id="prbar"><span>لو ما ظهرتش نافذة الطباعة: اضغط «طباعة»، أو زر المشاركة ثم «طباعة».</span><span class="pb-actions"><button type="button" id="pbBack">رجوع</button><button type="button" onclick="window.print()">طباعة</button></span></div>
 <div id="prmsg" hidden></div>
 <div id="printroot"></div>
 <script src="print.js?v=katamares-20261227-0420"></script>
@@ -30,12 +36,30 @@
   var p = q.get('p') || 'A4', t = q.get('t') || '';
   if (!KPRINT.DIM[p]) p = 'A4';
   var stl = document.createElement('style'); stl.textContent = KPRINT.pageCss(p); document.head.appendChild(stl);
+  /* ٢٨ ديسمبر ٢٠٢٦ (طلب أبونا: «أحيانًا لا نستطيع أن نخرج من صفحة الطباعة»):
+     مخرج مضمون في وضع الأيقونة — مفيش شريط متصفح ولا زر رجوع نظام. */
+  var APP = '/katamares/';
+  function goBack() {
+    var done = false;
+    try {
+      if (history.length > 1) {
+        history.back();
+        done = true;
+        /* لو history.back ما رجّعش (صفحة واحدة فعلًا)، بنروح لصفحة التطبيق */
+        setTimeout(function () { try { location.replace(APP); } catch (e) { } }, 900);
+      }
+    } catch (e) { }
+    if (!done) { try { location.replace(APP); } catch (e) { } }
+  }
+  var pbBack = document.getElementById('pbBack');
+  if (pbBack) pbBack.addEventListener('click', goBack);
   var root = document.getElementById('printroot');
   root.dataset.paper = p;
   function fail(msg) {
     var m = document.getElementById('prmsg');
     m.hidden = false; m.textContent = msg;
-    document.getElementById('prbar').hidden = true;
+    /* ٢٨ ديسمبر ٢٠٢٦: كان بيدي الشريط hidden — يعني لو الصفحة فشلت مفيش أي مخرج
+       غير إن أبونا يقفل التطبيق كله. الشريط بيفضل ظاهر عشان «رجوع» يبقى متاح دايماً. */
   }
   /* لو التطبيق حط العظة نفسها في التخزين المحلي، بناخدها بالحرف — أدق من إعادة الجلب */
   function fromStore() {
@@ -65,7 +89,9 @@
     if (!s || !s.items || !s.items.length) { fail('مفيش عظة أطبعها — ارجع للتطبيق وافتح العظة تاني.'); return; }
     document.title = s.t ? ('طباعة: ' + s.t) : 'طباعة العظة';
     KPRINT.render(root, s, p);
-    var printed = false;
+    /* ٢٨ ديسمبر ٢٠٢٦: نفس مفتاح occasions — يشيل الفتح التلقائي لنافذة الطباعة
+       لما الصفحة بتتفتح للمعاينة/القياس (?noprint=1)، عشان الصفحة ما تعلّقش. */
+    var printed = (q.get('noprint') === '1');
     var doPrint = function () { if (printed) return; printed = true; try { window.__kprintPrintRequested = 1; window.print(); } catch (e) { } };
     try {
       if (document.fonts && document.fonts.ready) {
