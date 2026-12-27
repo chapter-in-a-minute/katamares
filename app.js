@@ -344,6 +344,12 @@ addEventListener('resize', () => fitRefs());
 
 function render() {
   const g = cur, c = C.gregorianToCoptic(g.y, g.m, g.d), wd = C.WEEKDAYS[c.wd];
+  /* ٢٨ ديسمبر ٢٠٢٦ (توجيه أبونا): لو اليوم أحد، اسمه في الشهر القبطي — «الأحد الثالث من شهر كيهك».
+     الترتيب من يوم الشهر القبطي نفسه: ١–٧ الأول، ٨–١٤ الثاني، ١٥–٢١ الثالث، ٢٢–٢٨ الرابع، ٢٩–٣٠ الخامس. */
+  const SUN_ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
+  const sunName = (c.wd === 0)
+    ? ('الأحد ' + (SUN_ORD[Math.floor((c.d - 1) / 7)] || SUN_ORD[0]) + ' من شهر ' + (c.m === 13 ? 'النسيء' : C.MONTHS[c.m - 1]))
+    : '';
   const seas = S.season(g.y, g.m, g.d);
   const has = inRange(g);
   const blk = has ? D.blocks[D.days[dayIndex(g)]] : null;
@@ -365,7 +371,7 @@ function render() {
   </div></header>
   <section class="hero"><div class="wrap col">
     <div class="heroDateRow">
-    <button class="daterow datebtn" id="daybtn" type="button" aria-expanded="${pkOpen}" aria-controls="pk" aria-label="${String(dgc.d)} ${C.MONTHS[dgc.m - 1]} ${String(dgc.y)} ق ${String(dg.d)} ${GM[dg.m - 1]} ${String(dg.y)} م — تغيير التاريخ">
+    <button class="daterow datebtn" id="daybtn" type="button" data-sun="${esc(sunName)}" aria-expanded="${pkOpen}" aria-controls="pk" aria-label="${String(dgc.d)} ${C.MONTHS[dgc.m - 1]} ${String(dgc.y)} ق ${String(dg.d)} ${GM[dg.m - 1]} ${String(dg.y)} م — تغيير التاريخ">
       <span class="cd"><b>${String(dgc.d)} ${C.MONTHS[dgc.m - 1]}</b> <span>${String(dgc.y)} ق</span></span>
       <span class="gd"><b>${String(dg.d)} ${GM[dg.m - 1]}</b> <span>${String(dg.y)} م</span></span>
       <span class="dchev" aria-hidden="true">▾</span>
@@ -1977,7 +1983,8 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
     moon: '<path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.8 6.8 0 0 0 9.7 9.7Z"/>',
     up: '<path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/>',
     today: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/>',
-    index: '<path d="M4 6h16M4 12h16M4 18h10"/>'
+    index: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+    print: '<path d="M6.5 9V3.8h11V9"/><path d="M6.5 17.5H4.2A1.7 1.7 0 0 1 2.5 15.8v-4.6A1.7 1.7 0 0 1 4.2 9.5h15.6a1.7 1.7 0 0 1 1.7 1.7v4.6a1.7 1.7 0 0 1-1.7 1.7h-2.3"/><path d="M6.5 14h11v6.2h-11z"/>'
   };
 
   /* ── القيم ── */
@@ -2129,7 +2136,13 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
       '@media (max-width:380px){.kt-orbs{gap:4px 6px;padding:7px 6px 12px}.kt-orb{width:40px;height:40px}.kt-orb svg{width:19px;height:19px}.kt-lb{font-size:9px}}',
       '@media (max-width:344px){.kt-orbs{gap:4px 5px;padding:6px 5px 11px}.kt-orb{width:38px;height:38px}.kt-orb svg{width:18px;height:18px}.kt-lb{font-size:8.5px}}',
       /* إلغاء التكرار (توجيه أبونا ٢٧ ديسمبر): كل وظيفة ليها مدخل واحد — الدايرة */
-      '.kt-empty{display:none!important}'
+      '.kt-empty{display:none!important}',
+      '.kt-c[hidden]{display:none!important}',
+      '.kt-pp{display:flex;flex-direction:column;gap:7px;align-items:stretch;min-width:132px}',
+      '.kt-psz-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}',
+      '.kt-psz{flex:1 1 40px;min-height:44px;border-radius:13px;border:1px solid rgba(200,162,74,.62);background:rgba(0,0,0,.04);color:' + ACC + ';font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}',
+      '.kt-psz[aria-pressed="true"]{background:#6E1A24;color:#fbf3e6;border-color:#6E1A24}',
+      '.kt-pgo{min-height:44px;border-radius:13px;border:1px solid rgba(200,162,74,.62);background:#6E1A24;color:#fbf3e6;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}'
     ].join('');
     s.setAttribute('data-v', '4');
   }
@@ -2152,6 +2165,8 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
     panel.appendChild(cell('night', 'الوضع', IC.moon));
     panel.appendChild(cell('fs', 'حجم الخط', IC.fs));
     panel.appendChild(cell('lh', 'التباعد', IC.lh));
+    /* ٢٨ ديسمبر ٢٠٢٦ (توجيه أبونا): زر الطباعة انتقل من «أدوات العظة» للدايرة — نسخة واحدة. */
+    panel.appendChild(cell('print', 'طباعة', IC.print));
     panel.appendChild(cell('up', 'لفوق', IC.up));
     fab.appendChild(panel);
     fab.appendChild(f);
@@ -2168,7 +2183,7 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
     c.innerHTML = '<span class="kt-orb">' + SVG(ic) + '</span><span class="kt-lb" aria-hidden="true">' + lb + '</span>';
     c.addEventListener('click', function (ev) {
       ev.preventDefault(); ev.stopPropagation();
-      if (k === 'fs' || k === 'lh') { togglePop(k, c); return; }
+      if (k === 'fs' || k === 'lh' || k === 'print') { togglePop(k, c); return; }
       closeAll();
       if (k === 'night') { var th = document.getElementById('th'); if (th) th.click(); }
       else if (k === 'up') { var tp = document.getElementById('toTop'); if (tp) tp.click(); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -2181,7 +2196,7 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
   function hideDups() {
     /* ٢٨ ديسمبر ٢٠٢٦: «الفهرس» اتشال من الدواير، فحبة «رجوع للفهرس» في آخر الصفحة
        رجعت ظاهرة — هي البديل الوحيد ليه (زر الرجوع فوق بيروح للبيت مش للفهرس). */
-    var sel = ['#th', '#ktTodayBar', '#toTop', '.bawwhl .whl[data-whl]'];
+    var sel = ['#th', '#ktTodayBar', '#toTop', '.bawwhl .whl[data-whl]', '.sermprint'];
     for (var i = 0; i < sel.length; i++) {
       var ns = document.querySelectorAll(sel[i]);
       for (var j = 0; j < ns.length; j++) {
@@ -2205,6 +2220,7 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
       if (gone) { if (cells[ci].style.getPropertyValue('display') !== 'none') cells[ci].style.setProperty('display', 'none', 'important'); }
       else if (cells[ci].style.getPropertyValue('display') === 'none') cells[ci].style.removeProperty('display');
     }
+    try { syncPrint(); } catch (e) { }
     /* حاوية بكرات البار: لو فضلت فاضية تتشال */
     var boxes = document.querySelectorAll('.bawwhl');
     for (var k = 0; k < boxes.length; k++) {
@@ -2272,14 +2288,58 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
     pop = document.createElement('div');
     pop.className = 'kt-pop';
     pop.setAttribute('data-kind', kind);
-    pop.innerHTML = '<div class="kt-whl-host"></div>';
+    if (kind === 'print') { pop.innerHTML = printPopHTML(); }
+    else { pop.innerHTML = '<div class="kt-whl-host"></div>'; }
     fab.appendChild(pop);
-    paintPop();
+    if (kind === 'print') wirePrintPop(); else paintPop();
     placePop(cellEl);
   }
   function closePop() {
     if (pop && pop.parentNode) pop.parentNode.removeChild(pop);
     pop = null; popKind = null;
+  }
+  /* ── نافذة الطباعة: مقاس الورق + «اطبع» ──
+     المقاسات والحالة والرابط كلهم من بلوك الطباعة الأصلي (اللي بقى مخفي) —
+     مفيش منطق مكرر هنا، إحنا بس بنضغط على نفس الأزرار ونفتح نفس الرابط. */
+  function printPopHTML() {
+    var chips = document.querySelectorAll('.sermprint .psz');
+    var h = '<div class="kt-pp"><div class="kt-psz-row" role="group" aria-label="مقاس الورق">';
+    for (var i = 0; i < chips.length; i++) {
+      var p = chips[i].getAttribute('data-p') || '';
+      h += '<button type="button" class="kt-psz" data-p="' + p + '" aria-pressed="' + (chips[i].getAttribute('aria-pressed') === 'true') + '">' + p + '</button>';
+    }
+    h += '</div><button type="button" class="kt-pgo">اطبع</button></div>';
+    return h;
+  }
+  function wirePrintPop() {
+    if (!pop) return;
+    var chips = pop.querySelectorAll('.kt-psz');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].addEventListener('click', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        var p = this.getAttribute('data-p');
+        var src = document.querySelector('.sermprint .psz[data-p="' + p + '"]');
+        if (src) src.click();
+        var all = pop ? pop.querySelectorAll('.kt-psz') : [];
+        for (var j = 0; j < all.length; j++) all[j].setAttribute('aria-pressed', String(all[j] === this));
+      });
+    }
+    var go = pop.querySelector('.kt-pgo');
+    if (go) go.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      var a = document.querySelector('.sermprint .pbtn');
+      var href = a ? a.getAttribute('href') : '';
+      closePop(); closeAll();
+      if (href) window.open(href, '_blank', 'noopener');
+    });
+  }
+  /* الدايرة بتظهر بس لما تكون عظة مفتوحة (مفيش بلوك طباعة = مفيش حاجة تتطبع) */
+  function syncPrint() {
+    if (!panel) return;
+    var c = panel.querySelector('.kt-c[data-kt="print"]');
+    if (!c) return;
+    var has = !!document.querySelector('.sermprint');
+    if (c.hidden !== !has) c.hidden = !has;
   }
   function paintPop() {
     if (!pop) return;
