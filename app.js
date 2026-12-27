@@ -1933,6 +1933,7 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
 
 /* ==== kat-orbs: الفاب العائم + دواير «المزيد» + بكرات الحجم والتباعد (١٢٣) ==== */
 
+
 /* ══════════════════════════════════════════════════════════════════════════════
    ٢٧ ديسمبر ٢٠٢٦ (توجيه أبونا): زر «المزيد» العائم + ستارة الدواير صف واحد
    + بكرة حجم الخط والتباعد (خطوة ٥٪ و٠٫١) — نفس شكل بدع وهرطقات وإصحاح بالحرف.
@@ -2100,7 +2101,7 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
   /* ── CSS ── */
   function ensureCSS() {
     var s = document.getElementById('kt-orbs-css');
-    if (s && s.getAttribute('data-v') === '3') return;
+    if (s && s.getAttribute('data-v') === '4') return;
     if (!s) { s = document.createElement('style'); s.id = 'kt-orbs-css'; (document.head || document.documentElement).appendChild(s); }
     var CARD = 'var(--card,#FFFDF7)', GOLD = 'var(--gold,#C8A24A)', ACC = 'var(--acc,#6E1A24)', BG = 'var(--bg,#FFFDF7)';
     s.textContent = [
@@ -2126,9 +2127,11 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
       '@media (max-height:430px){.kt-lb{display:none}.kt-orbs{gap:5px 8px;padding:7px 7px}}',
       /* ٢٧ ديسمبر ٢٠٢٦: على الشاشات الضيقة الصف كله يدخل — دواير أصغر ومسافات أقل، مفيش قصّ */
       '@media (max-width:380px){.kt-orbs{gap:4px 6px;padding:7px 6px 12px}.kt-orb{width:40px;height:40px}.kt-orb svg{width:19px;height:19px}.kt-lb{font-size:9px}}',
-      '@media (max-width:344px){.kt-orbs{gap:4px 5px;padding:6px 5px 11px}.kt-orb{width:38px;height:38px}.kt-orb svg{width:18px;height:18px}.kt-lb{font-size:8.5px}}'
+      '@media (max-width:344px){.kt-orbs{gap:4px 5px;padding:6px 5px 11px}.kt-orb{width:38px;height:38px}.kt-orb svg{width:18px;height:18px}.kt-lb{font-size:8.5px}}',
+      /* إلغاء التكرار (توجيه أبونا ٢٧ ديسمبر): كل وظيفة ليها مدخل واحد — الدايرة */
+      '.kt-empty{display:none!important}'
     ].join('');
-    s.setAttribute('data-v', '3');
+    s.setAttribute('data-v', '4');
   }
 
   /* ── الواجهة ── */
@@ -2170,11 +2173,48 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
       if (k === 'fs' || k === 'lh') { togglePop(k, c); return; }
       closeAll();
       if (k === 'night') { var th = document.getElementById('th'); if (th) th.click(); }
-      else if (k === 'up') window.scrollTo({ top: 0, behavior: 'smooth' });
-      else if (k === 'today') { var d = document.querySelector('.daybar,.daybtn'); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-      else if (k === 'index') { location.href = indexHref(); }
+      else if (k === 'up') { var tp = document.getElementById('toTop'); if (tp) tp.click(); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      else if (k === 'today') {
+        var tb = document.getElementById('ktTodayBar');
+        if (tb) tb.click();
+        else { var d = document.querySelector('.daybar,.daybtn'); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      }
+      else if (k === 'index') { var ix = document.querySelector('.kindex'); if (ix) ix.click(); else location.href = indexHref(); }
     });
     return c;
+  }
+  /* إلغاء التكرار: بنخفي النسخة القديمة في مكانها بـinline !important والـnode بيفضل
+     موجود عشان دوال التطبيق والدايرات تشتغل زي ما هي. ولو الخانة اللي شايلاها فضلت
+     فاضية بنخفيها كمان عشان مايبقاش في فراغ في البار. */
+  function hideDups() {
+    var sel = ['#th', '#ktTodayBar', '#toTop', '.kindex', '.bawwhl .whl[data-whl]'];
+    for (var i = 0; i < sel.length; i++) {
+      var ns = document.querySelectorAll(sel[i]);
+      for (var j = 0; j < ns.length; j++) {
+        var n = ns[j];
+        if (n.style.getPropertyValue('display') !== 'none') n.style.setProperty('display', 'none', 'important');
+        var cell = n.closest ? n.closest('.cu-cell') : null;
+        if (cell && cell.style.getPropertyValue('display') !== 'none') cell.style.setProperty('display', 'none', 'important');
+      }
+    }
+    /* أي خانة في البار فضلت من غير أي طفل ظاهر تتشال (الستارة بتبني الخانات بنفسها) */
+    var cells = document.querySelectorAll('.cu-row > .cu-cell');
+    for (var ci = 0; ci < cells.length; ci++) {
+      var kids = cells[ci].children, liveKid = 0;
+      for (var kj = 0; kj < kids.length; kj++) {
+        var kd = getComputedStyle(kids[kj]).display;
+        if (kd !== 'none') liveKid++;
+      }
+      if (!kids.length || liveKid === 0) cells[ci].style.setProperty('display', 'none', 'important');
+    }
+    /* حاوية بكرات البار: لو فضلت فاضية تتشال */
+    var boxes = document.querySelectorAll('.bawwhl');
+    for (var k = 0; k < boxes.length; k++) {
+      var ws = boxes[k].querySelectorAll('.whl');
+      var live = 0;
+      for (var w = 0; w < ws.length; w++) if (getComputedStyle(ws[w]).display !== 'none') live++;
+      boxes[k].classList.toggle('kt-empty', live === 0);
+    }
   }
   function place() {
     if (!fab) return;
@@ -2268,7 +2308,8 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
   function start() {
     build();
     /* الستارة بتتبني بعد كل رسم للصفحة (التطبيق بيعيد رسم الأقسام) — الفاب نفسه ثابت */
-    setInterval(function () { if (!document.querySelector('.kt-fab')) { fab = null; build(); } }, 1500);
+    try { hideDups(); } catch (e) { }
+    setInterval(function () { if (!document.querySelector('.kt-fab')) { fab = null; build(); } try { hideDups(); } catch (e) { } }, 1500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
