@@ -8,7 +8,7 @@ try{var mo=new MutationObserver(function(){if(!document.querySelector("[data-boo
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="katamares-20261227-1830">
+<meta name="app-build" content="katamares-20261228-0005">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -1349,6 +1349,35 @@ html body #app header.top .kt-today-btn:focus-visible{outline:2px solid #FBF3E6!
   function start() { place(); setInterval(place, 400); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+})();
+</script>
+<script id="tap44-js">
+/* ٢٨ ديسمبر ٢٠٢٦ — توجيه أبونا: كل خلية/زرار لمسه ٤٤px على الأقل.
+   .whi كانت ٢٤px (خلايا الساعة وتواريخ البكرة) و.voc كانت ٣٨px.
+   بنحطها inline important لأن قاعدة التطبيق نفسها !important وبتغلب الستايل المرفق.
+   مفيش أي تغيير في النص ولا الترتيب ولا السلوك. */
+(function () {
+  function fix() {
+    var i, e;
+    var whi = document.querySelectorAll('.whi');
+    for (i = 0; i < whi.length; i++) {
+      e = whi[i];
+      e.style.setProperty('height', '44px', 'important');
+      e.style.setProperty('min-height', '44px', 'important');
+    }
+    var voc = document.querySelectorAll('.voc');
+    for (i = 0; i < voc.length; i++) {
+      e = voc[i];
+      e.style.setProperty('min-height', '44px', 'important');
+      e.style.setProperty('height', 'auto', 'important');
+      e.style.setProperty('padding-top', '7px', 'important');
+      e.style.setProperty('padding-bottom', '7px', 'important');
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix);
+  else fix();
+  try { new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) { }
+  window.addEventListener('resize', function () { setTimeout(fix, 120); });
 })();
 </script>
 </body>
