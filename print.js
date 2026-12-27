@@ -82,6 +82,9 @@
     var g = GEOM[paper], dim = DIM[paper], floor = MIN[paper] || 9;
     root.dataset.paper = paper;
     root.classList.add('measuring');
+    /* ٢٨ ديسمبر ٢٠٢٦: القياس كله بيحصل والزوم متصفّر — القياس جوّه حاوية مزوّمة
+       بيرجّع أطوال متحجّمة فالتوزيع بيحسب البلوكات أصغر والورق بيتقصّ. */
+    root.style.setProperty('--pz', '1');
     root.innerHTML = '';
     var page0 = document.createElement('div'); page0.className = 'pr-page';
     var body0 = document.createElement('div'); body0.className = 'pr-body';
@@ -89,8 +92,9 @@
     var blocks = buildBlocks(s);
     blocks.forEach(function (b) { body0.appendChild(b); });
     var avail = body0.clientHeight;
-    var usedH = function (arr) { return arr.reduce(function (a, el) { return a + el.getBoundingClientRect().height; }, 0); };
-    var measure = function () { return blocks.map(function (b) { return b.getBoundingClientRect().height; }); };
+    /* offsetHeight مابيتأثرش بالزوم — أنضف من getBoundingClientRect هنا */
+    var usedH = function (arr) { return arr.reduce(function (a, el) { return a + (el.offsetHeight || 0); }, 0); };
+    var measure = function () { return blocks.map(function (b) { return b.offsetHeight || 0; }); };
     var pack = function (hs) {
       var out = [], cur = [], used = 0;
       for (var i = 0; i < hs.length; i++) {

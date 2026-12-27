@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>طباعة العظة</title>
 <link rel="stylesheet" href="style.css?v=kat-20261225-1155">
-<link rel="stylesheet" href="print.css?v=katamares-20261227-0420">
+<link rel="stylesheet" href="print.css?v=katamares-20261228-0030">
 <style>
   html,body{margin:0;padding:0;background:#fff;color:#1c2a2f}
   #printroot{display:block!important}
@@ -28,7 +28,7 @@
 <div id="prbar"><span>لو ما ظهرتش نافذة الطباعة: اضغط «طباعة»، أو زر المشاركة ثم «طباعة».</span><span class="pb-actions"><button type="button" id="pbBack">رجوع</button><button type="button" onclick="window.print()">طباعة</button></span></div>
 <div id="prmsg" hidden></div>
 <div id="printroot"></div>
-<script src="print.js?v=katamares-20261227-0420"></script>
+<script src="print.js?v=katamares-20261228-0030"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
@@ -54,6 +54,22 @@
   var pbBack = document.getElementById('pbBack');
   if (pbBack) pbBack.addEventListener('click', goBack);
   var root = document.getElementById('printroot');
+  /* الورقة على الشاشة تتصغّر لحد ما تدخل العرض — في الطباعة مفيش تصغير (print.css) */
+  function fitZoom() {
+    var d = KPRINT.DIM[p] || KPRINT.DIM.A4;
+    var px = d.w * 96 / 25.4;                        /* مم → CSS px */
+    var avail = document.documentElement.clientWidth - 12;
+    var k = Math.min(1, avail / px);
+    root.style.setProperty('--pz', String(Math.round(k * 1000) / 1000));
+  }
+  addEventListener('resize', function () { try { fitZoom(); } catch (e) { } }, { passive: true });
+  /* الزوم بيتحسب بعد التوزيع، مش قبله — التوزيع بيقيس بمقاس حقيقي */
+  var _krender = KPRINT.render;
+  KPRINT.render = function () {
+    var v = _krender.apply(KPRINT, arguments);
+    try { fitZoom(); } catch (e) { }
+    return v;
+  };
   root.dataset.paper = p;
   function fail(msg) {
     var m = document.getElementById('prmsg');
