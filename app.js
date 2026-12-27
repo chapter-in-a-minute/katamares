@@ -2152,8 +2152,6 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
     panel.appendChild(cell('night', 'الوضع', IC.moon));
     panel.appendChild(cell('fs', 'حجم الخط', IC.fs));
     panel.appendChild(cell('lh', 'التباعد', IC.lh));
-    panel.appendChild(cell('today', 'اليوم', IC.today));
-    panel.appendChild(cell('index', 'الفهرس', IC.index));
     panel.appendChild(cell('up', 'لفوق', IC.up));
     fab.appendChild(panel);
     fab.appendChild(f);
@@ -2174,12 +2172,6 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
       closeAll();
       if (k === 'night') { var th = document.getElementById('th'); if (th) th.click(); }
       else if (k === 'up') { var tp = document.getElementById('toTop'); if (tp) tp.click(); else window.scrollTo({ top: 0, behavior: 'smooth' }); }
-      else if (k === 'today') {
-        var tb = document.getElementById('ktTodayBar');
-        if (tb) tb.click();
-        else { var d = document.querySelector('.daybar,.daybtn'); if (d) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-      }
-      else if (k === 'index') { var ix = document.querySelector('.kindex'); if (ix) ix.click(); else location.href = indexHref(); }
     });
     return c;
   }
@@ -2187,7 +2179,9 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
      موجود عشان دوال التطبيق والدايرات تشتغل زي ما هي. ولو الخانة اللي شايلاها فضلت
      فاضية بنخفيها كمان عشان مايبقاش في فراغ في البار. */
   function hideDups() {
-    var sel = ['#th', '#ktTodayBar', '#toTop', '.kindex', '.bawwhl .whl[data-whl]'];
+    /* ٢٨ ديسمبر ٢٠٢٦: «الفهرس» اتشال من الدواير، فحبة «رجوع للفهرس» في آخر الصفحة
+       رجعت ظاهرة — هي البديل الوحيد ليه (زر الرجوع فوق بيروح للبيت مش للفهرس). */
+    var sel = ['#th', '#ktTodayBar', '#toTop', '.bawwhl .whl[data-whl]'];
     for (var i = 0; i < sel.length; i++) {
       var ns = document.querySelectorAll(sel[i]);
       for (var j = 0; j < ns.length; j++) {
@@ -2205,7 +2199,11 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
         var kd = getComputedStyle(kids[kj]).display;
         if (kd !== 'none') liveKid++;
       }
-      if (!kids.length || liveKid === 0) cells[ci].style.setProperty('display', 'none', 'important');
+      var gone = !kids.length || liveKid === 0;
+      /* حرس: نكتب بس لما الحالة مختلفة — المراقب تحت بيشغّل hideDups على كل تغيير،
+         والكتابة المتكررة من غير الحرس بتلف في حلقة. */
+      if (gone) { if (cells[ci].style.getPropertyValue('display') !== 'none') cells[ci].style.setProperty('display', 'none', 'important'); }
+      else if (cells[ci].style.getPropertyValue('display') === 'none') cells[ci].style.removeProperty('display');
     }
     /* حاوية بكرات البار: لو فضلت فاضية تتشال */
     var boxes = document.querySelectorAll('.bawwhl');
@@ -2213,7 +2211,8 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
       var ws = boxes[k].querySelectorAll('.whl');
       var live = 0;
       for (var w = 0; w < ws.length; w++) if (getComputedStyle(ws[w]).display !== 'none') live++;
-      boxes[k].classList.toggle('kt-empty', live === 0);
+      var empty = live === 0;
+      if (boxes[k].classList.contains('kt-empty') !== empty) boxes[k].classList.toggle('kt-empty', empty);
     }
   }
   function place() {
@@ -2309,6 +2308,18 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
     build();
     /* الستارة بتتبني بعد كل رسم للصفحة (التطبيق بيعيد رسم الأقسام) — الفاب نفسه ثابت */
     try { hideDups(); } catch (e) { }
+    /* ٢٨ ديسمبر ٢٠٢٦ — الستارة الموحّدة بتعيد تنسيق نفسها بعد كل رسم أو تغيير مسار،
+       وبتكتب display:flex!important على الأزرار اللي إحنا مخفيينها؛ التايمر لوحده كان
+       بيسيبها ظاهرة لحد ١٥٠٠ms (وميض الأيقونات اللي أبونا شافه). بنشغّل hideDups في أول
+       فريم بعد أي تغيير — قبل الرسم — فالستارة ثابتة من أول لحظة. */
+    try {
+      var hdRaf = 0;
+      var hdSoon = function () {
+        if (hdRaf) return;
+        hdRaf = requestAnimationFrame(function () { hdRaf = 0; try { hideDups(); } catch (e) { } });
+      };
+      new MutationObserver(hdSoon).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'data-cu-cell', 'data-cu-role', 'hidden'] });
+    } catch (e) { }
     setInterval(function () { if (!document.querySelector('.kt-fab')) { fab = null; build(); } try { hideDups(); } catch (e) { } }, 1500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
