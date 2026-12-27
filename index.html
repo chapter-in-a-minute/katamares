@@ -8,7 +8,7 @@ try{var mo=new MutationObserver(function(){if(!document.querySelector("[data-boo
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="katamares-20261228-0005">
+<meta name="app-build" content="katamares-20261228-0010">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -1352,18 +1352,46 @@ html body #app header.top .kt-today-btn:focus-visible{outline:2px solid #FBF3E6!
 })();
 </script>
 <script id="tap44-js">
-/* ٢٨ ديسمبر ٢٠٢٦ — توجيه أبونا: كل خلية/زرار لمسه ٤٤px على الأقل.
-   .whi كانت ٢٤px (خلايا الساعة وتواريخ البكرة) و.voc كانت ٣٨px.
-   بنحطها inline important لأن قاعدة التطبيق نفسها !important وبتغلب الستايل المرفق.
-   مفيش أي تغيير في النص ولا الترتيب ولا السلوك. */
+/* ٢٨ ديسمبر ٢٠٢٦ — توجيه أبونا: كل خلية/زرار/صف عجلة لمسه ٤٤px على الأقل.
+   (أ) .whi كانت ٢٤px و.voc ٣٨px.
+   (ب) صفوف البكرة .whl-in span كانت ٢٤px ونافذة البكرة .whl ٢٦px -> بقت ٤٤/٤٤.
+   (ج) بعد تغيير ارتفاع الصف بنزامن الفهرس مع القيمة المطبَّقة (aria-valuenow):
+       بندوّر على الصف اللي نصه = القيمة ونحط scrollTop = فهرسه × ٤٤،
+       عشان اللي في نص العجلة يبقى هو نفسه اللي في الشريط. */
 (function () {
+  function syncWheel(e) {
+    var val = e.getAttribute('aria-valuenow');
+    if (val == null) return;
+    var rows = e.querySelectorAll('.whl-in span');
+    if (!rows.length) return;
+    var target = null, i;
+    for (i = 0; i < rows.length; i++) {
+      var t = (rows[i].textContent || '').trim().replace('%', '');
+      if (t === String(val).replace('%', '')) { target = i; break; }
+    }
+    if (target === null) return;
+    var want = target * 44;
+    if (Math.abs(e.scrollTop - want) > 2) e.scrollTop = want;
+  }
   function fix() {
-    var i, e;
-    var whi = document.querySelectorAll('.whi');
-    for (i = 0; i < whi.length; i++) {
-      e = whi[i];
+    var i, e, j;
+    var whls = document.querySelectorAll('.whl');
+    for (i = 0; i < whls.length; i++) {
+      e = whls[i];
+      var rows = e.querySelectorAll('.whl-in span');
+      for (j = 0; j < rows.length; j++) {
+        rows[j].style.setProperty('height', '44px', 'important');
+        rows[j].style.setProperty('min-height', '44px', 'important');
+        rows[j].style.setProperty('line-height', '44px', 'important');
+      }
       e.style.setProperty('height', '44px', 'important');
       e.style.setProperty('min-height', '44px', 'important');
+      if (e.getBoundingClientRect().height > 0) syncWheel(e);
+    }
+    var whi = document.querySelectorAll('.whi');
+    for (i = 0; i < whi.length; i++) {
+      whi[i].style.setProperty('height', '44px', 'important');
+      whi[i].style.setProperty('min-height', '44px', 'important');
     }
     var voc = document.querySelectorAll('.voc');
     for (i = 0; i < voc.length; i++) {
@@ -1376,7 +1404,8 @@ html body #app header.top .kt-today-btn:focus-visible{outline:2px solid #FBF3E6!
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix);
   else fix();
-  try { new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) { }
+  try { new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] }); } catch (e) { }
+  setInterval(fix, 700);
   window.addEventListener('resize', function () { setTimeout(fix, 120); });
 })();
 </script>
