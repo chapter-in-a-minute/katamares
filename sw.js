@@ -153,14 +153,14 @@
    • التنقّل شبكة-الأول، والكاش بديل أوفلاين.
    • كل حاجة الصفحة بتطلبها بتتخزّن بمفتاحها بالظبط، فالأوفلاين كامل بعد أول زيارة.
    ═══════════════════════════════════════════════════════════════════ */
-const BUILD = 'katamares-20261228-2325';
+const BUILD = 'katamares-20261228-2330';
 const CACHE = 'kat-' + BUILD;                    /* اسم الكاش = اسم البيلد */
 const HOME = '/katamares/';
 const HOME_HTML = HOME + 'index.html';
 const OWN_PREFIXES = ['kat-'];         /* بادئات كاشات التطبيق ده (نفس بادئات shield) */
 const KEEP = ['katdata1', 'sw-heal'];                     /* كاشات مش مربوطة بالبيلد: بيانات/صور/علامة الإصلاح */
 const SHELL = [
-  './', 'index.html', 'data/synaxarium.json', 'app.js?v=katamares-20261228-2325', 'appbar.css?v=kat-20261220-2207',
+  './', 'index.html', 'data/synaxarium.json', 'app.js?v=katamares-20261228-2330', 'appbar.css?v=kat-20261220-2207',
   'appbar.js?v=kat-20261220-2207', 'bar.css?v=kat-20261225-0645',
   'ch.css?v=katamares-20261225-0320', 'coptic.js?v=kat-20261220-2207',
   'seasons.js?v=kat-20261220-2207', 'dark-fix.css?v=20261217-dark1', 'kt8.css?v=1',
