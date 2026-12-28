@@ -1,6 +1,6 @@
 {
  "note": "قيم مقاسة على بناء معتمد — تتغيّر بالـ--accept-baseline بس",
- "captured": "2026-12-28T22:13:04.268Z",
+ "captured": "2026-12-28T22:29:36.150Z",
  "apps": {
   "katamares": {
    "@title": "عظات يومية",
@@ -42,12 +42,12 @@
    ".selcard.color": "rgb(42, 33, 26)",
    ".selcard.font": "\"BCX Amiri\", \"BCX Naskh\", \"Geeza Pro\", \"Noto Naskh Arabic\", \"Segoe UI\", Tahoma, serif",
    ".selcard.fontSize": "23.328px",
-   ".selcard.radius": "8px",
+   ".selcard.radius": "16px",
    ".selcard.display": "flex",
    ".band.count": 0,
    ".tiles.count": 3,
    ".tiles.w": 356,
-   ".tiles.h": 81.3,
+   ".tiles.h": 115.9,
    ".tiles.bg": "rgba(0, 0, 0, 0)",
    ".tiles.color": "rgb(42, 33, 26)",
    ".tiles.font": "\"BCX Amiri\", \"BCX Naskh\", \"Geeza Pro\", \"Noto Naskh Arabic\", \"Segoe UI\", Tahoma, serif",
