@@ -265,7 +265,7 @@ function goalSetCount(n) {
   sc.textContent = 'اتجاه واحد' + (n > 0 ? ' · ' + goalCount(n) : '');
 }
 function goalHtml() {
-  return `<section class="sec goal closed" id="goalsec"><button class="sech" aria-expanded="false"><span class="sh">هدف اليوم</span><span class="sc">اتجاه واحد</span><span class="chev">▾</span></button><div class="secb"><div class="goalbody"><p class="gload">جارٍ تحميل هدف اليوم…</p></div></div></section>`;
+  return `<section class="sec goal closed" id="goalsec"><button class="sech" aria-expanded="false"><span class="sh">هدف اليوم</span><span class="sc">اتجاه واحد</span></button><div class="secb"><div class="goalbody"><p class="gload">جارٍ تحميل هدف اليوم…</p></div></div></section>`;
 }
 function renderGoal(g) {
   const box = document.querySelector('#goalsec .goalbody'); if (!box) return;
@@ -507,7 +507,7 @@ async function synLabel() {
   }
 }
 function synSection(c) {
-  return `<section class="sec closed"><button class="sech" aria-expanded="false"><span class="sh">السنكسار</span><span class="sc">سير القديسين</span><span class="chev">▾</span></button><div class="secb">
+  return `<section class="sec closed"><button class="sech" aria-expanded="false"><span class="sh">السنكسار</span><span class="sc">سير القديسين</span></button><div class="secb">
     <div class="rd syn" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">سنكسار اليوم</span><span class="refs"><span class="synsub">سير قديسي اليوم</span></span><span class="chev">▾</span></button><div class="txt"></div></div>
     <button class="xbtn srcbtn" aria-expanded="false"><span class="srct">المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس 2012، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي.</span><span class="chev">▾</span></button>
     <div class="srcbox">
@@ -817,7 +817,7 @@ function selHtml2(d) {
   const cards = sers.map((s, i) =>
     `<button class="selcard" data-i="${i}"><span class="sn">${i + 1}</span><span class="st">${esc(s.t || '')}</span></button>`
   ).join('');
-  return `<button class="sermbtn" aria-expanded="${op ? 'true' : 'false'}"><span class="sh">عظات</span><span class="chev">▾</span></button>
+  return `<button class="sermbtn" aria-expanded="${op ? 'true' : 'false'}"><span class="sh">عظات</span></button>
     <div class="sermbox${op ? ' open' : ''}"><p class="sermline">${AR(sers.length)} عظات مختارة من قراءات اليوم</p>
     <div class="selgrid">${cards}</div><div class="sermpanel" hidden></div></div>`;
 }
@@ -881,7 +881,7 @@ function selHtml(d) {
       ${gl}<p class="sv">${esc(it.v)}</p>
       <p class="sx">${esc(it.x)}</p>${q}</article>`;
   }).join('');
-  return `<button class="sermbtn" aria-expanded="${op ? 'true' : 'false'}"><span class="sh">عظات</span><span class="chev">▾</span></button>
+  return `<button class="sermbtn" aria-expanded="${op ? 'true' : 'false'}"><span class="sh">عظات</span></button>
     <div class="sermbox${op ? ' open' : ''}"><p class="sermline">سبع عظات مختارة من قراءات اليوم</p><div class="sels">${body}</div></div>`;
 }
 function sermBlock(g) {
@@ -897,7 +897,7 @@ function sermBlock(g) {
     ? (n === 1 ? 'عظة واحدة لقراءات اليوم' : n + ' عظة لقراءات اليوم، كل عظة تفتح عناصرها')
     : 'لم تُكتب عظات هذا اليوم بعد';
   const op = sermOpenParam();
-  let h = `<button class="sermbtn" aria-expanded="${op ? 'true' : 'false'}"><span class="sh">عظات</span><span class="chev">▾</span></button>
+  let h = `<button class="sermbtn" aria-expanded="${op ? 'true' : 'false'}"><span class="sh">عظات</span></button>
     <div class="sermbox${op ? ' open' : ''}">`;
   if (!d) {
     if (smPending(g)) {
@@ -1101,7 +1101,7 @@ function reflBlock(blk) {
     if (rows) { const nm = secName0(sec); body += `<h4 class="rsec">${esc(nm === 'قداس' ? 'القداس' : nm)}</h4>${rows}`; }
   }
   if (!n) return '';
-  return `<button class="sermbtn reflbtn" aria-expanded="false"><span class="sh">تأمل اليوم</span><span class="chev">▾</span></button>
+  return `<button class="sermbtn reflbtn" aria-expanded="false"><span class="sh">تأمل اليوم</span></button>
     <div class="sermbox reflbox">${body}</div>`;
 }
 
@@ -1197,7 +1197,9 @@ function secHtml(blk, c) {
     const hostSyn = secName0(sec) === 'قداس' && c;
     if (hostSyn) { synHosted = true; items.splice(Math.max(items.length - 2, 0), 0, { syn: true }); }
     const spans = tileSpans(items.length);
-    h += `<section class="sec reading"><button class="sech" aria-expanded="true" style="height:auto!important;min-height:50px!important;padding-top:8px!important;padding-bottom:8px!important;white-space:normal!important"><span class="sh" style="white-space:normal!important;line-height:1.25!important;font-size:calc(min(15px,3.6vw)*var(--z,1))!important;display:block!important;text-align:center!important">${esc(secName === 'قداس' ? 'القداس' : secName)}</span><span class="chev">▾</span></button><div class="secb"><div class="tiles">`;
+    /* ٢٨ ديسمبر ٢٠٢٦ (طلب أبونا): رؤوس «العشية · باكر · القداس» من غير علامة ▾ —
+       نص الرأس لوحده في وسط الزر. الحجم ومسافة النص زي ما هما. */
+    h += `<section class="sec reading"><button class="sech" aria-expanded="true" style="height:auto!important;min-height:50px!important;padding-top:8px!important;padding-bottom:8px!important;white-space:normal!important"><span class="sh" style="white-space:normal!important;line-height:1.25!important;font-size:calc(min(15px,3.6vw)*var(--z,1))!important;display:block!important;text-align:center!important">${esc(secName === 'قداس' ? 'القداس' : secName)}</span></button><div class="secb"><div class="tiles">`;
     let ti = 0;
     for (const it of items) {
       if (it.syn) {
