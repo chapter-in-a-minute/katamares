@@ -3,8 +3,8 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 /* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
-window.__rdBuild = 'katamares-20261228-2460';
-try { document.documentElement.dataset.rdJs = 'katamares-20261228-2460'; } catch (e) {}
+window.__rdBuild = 'katamares-20261229-0010';
+try { document.documentElement.dataset.rdJs = 'katamares-20261229-0010'; } catch (e) {}
 
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
@@ -286,6 +286,62 @@ document.addEventListener('click', function (ev) {
   rdOpen(btn.parentElement);
 }, true);
 addEventListener('popstate', function () { if (__rdClose) rdClose(); });
+
+/* ══ ٢٩ ديسمبر ٢٠٢٦ · شاشة العظة المستقلة (#sermReader في <body>) ══
+   نفس نمط شاشة القراءة: العناصر جوّه «عظات» بقت سطور كتابة، والضغط على سطر بيفتح
+   العظة كاملة في شاشة لوحدها (عنوان + وصف + العناصر السبعة + المقالات + مقاس الطباعة)،
+   وزرار رجوع واحد بيقفلها ويرجّع للسطور. الشاشة في <body> عشان ما تتمسحش مع إعادة رسم #app. */
+let __srPushed = false;
+function sermReader() {
+  let el = document.getElementById('sermReader');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'sermReader';
+  el.className = 'sermrd';
+  el.hidden = true;
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', 'شاشة العظة');
+  el.innerHTML = '<div class="sermrd-head"><button class="sermrd-back" type="button" aria-label="رجوع"><span>رجوع</span></button><div class="sermrd-ttl"><b class="sermrd-t"></b></div></div><div class="sermrd-body"></div>';
+  el.style.cssText = 'position:fixed;inset:0;z-index:96;display:none;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg,#f7f4ee)';
+  document.body.appendChild(el);
+  return el;
+}
+function sermClose() {
+  const el = document.getElementById('sermReader');
+  if (el) {
+    el.hidden = true; el.style.display = 'none';
+    const b = el.querySelector('.sermrd-body'); if (b) b.innerHTML = '';
+    const t = el.querySelector('.sermrd-t'); if (t) t.textContent = '';
+  }
+  document.documentElement.style.overflow = '';
+  if (__srPushed) { __srPushed = false; try { history.back(); } catch (e) { } }
+}
+function sermOpen(i) {
+  const d = daySerm(cur);
+  const s = d && d.sel && d.sel.sermons && d.sel.sermons[i];
+  if (!s) return;
+  const el = sermReader();
+  const t = el.querySelector('.sermrd-t');
+  if (t) t.textContent = s.t || '';
+  const body = el.querySelector('.sermrd-body');
+  body.innerHTML = sermInnerHtml(s);
+  el.hidden = false; el.style.display = 'block'; el.scrollTop = 0;
+  document.documentElement.style.overflow = 'hidden';
+  bindPrint(body, s);
+  if (!__srPushed) { try { history.pushState({ katView: 1 }, ''); __srPushed = true; } catch (e) { } }
+}
+document.addEventListener('click', function (ev) {
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  const back = t.closest('#sermReader .sermrd-back');
+  if (back) { ev.preventDefault(); ev.stopPropagation(); sermClose(); return; }
+  const card = t.closest('.sermbox .selsrows > .selcard');
+  if (!card) return;
+  ev.preventDefault(); ev.stopPropagation();
+  sermOpen(parseInt(card.dataset.i, 10) || 0);
+}, true);
+addEventListener('popstate', function () { if (__srPushed) sermClose(); });
 
 function closeAap() { const p = document.getElementById('aap'); if (p) p.classList.remove('on'); document.documentElement.style.overflow = ''; }
 function openAap() {
@@ -1135,21 +1191,25 @@ function sermSource(s, className) {
    sel.items[]: slot القراءة · k المسمى الكنسي · v الآية · x الشرح · gl خدمة هدف اليوم
    و q + fa لقول آبائي حرفي من الكوربس، و from سجل: من أنهي عظة اتاخد العنصر وليه. */
 const sermOpenParam = () => { try { return new URLSearchParams(location.search).has('serm'); } catch (e) { return false; } };
+/* ٢٩ ديسمبر: حالة فتح صندوق «عظات» بتتفتكر عبر إعادة الرسم (تغيير اليوم) — الصندوق ما يقفلش لوحده */
+let __sermOpen = false;
 /* الشكل الجديد (sel.v = 2): ٧ كروت، كل كارت عنوان عظة، وبيفتح فكرتها + عناصرها السبعة.
    الحقول: sel.sermons[].t العنوان · .m الفكرة · .items[] = slot/ref/v/gl/x (+q/fa اختياريين).
    الشهور القديمة (sel.v = 1) لسه بترندر من sel.items — تفريع، مفيش ترحيل. */
 function selHtml2(d) {
-  const op = sermOpenParam();
+  const op = sermOpenParam() || __sermOpen;
   const sers = (d.sel && d.sel.sermons) || [];
-  const cards = sers.map((s, i) =>
-    `<button class="selcard" data-i="${i}"><span class="sn">${i + 1}</span><span class="st">${esc(s.t || '')}</span></button>`
+  /* ٢٩ ديسمبر ٢٠٢٦ (قاعدة أبونا: مفيش تاب جوه تاب): «عظات» تاب المستوى الأول،
+     واللي جواه كان شبكة ٩ كروت = صف اختيارات جوّه تاب. بقى سطور كتابة، والضغط على
+     عظة بيفتح شاشة العظة المستقلة (#sermReader) برجوع واحد — مش جوّه نفس الشاشة. */
+  const rows = sers.map((s, i) =>
+    `<button class="selcard" data-i="${i}" aria-haspopup="dialog"><span class="sn" aria-hidden="true">${AR(i + 1)}</span><span class="st">${esc(s.t || '')}</span><span class="go" aria-hidden="true">←</span></button>`
   ).join('');
   return `<button class="sermbtn" aria-expanded="${op ? 'true' : 'false'}"><span class="sh">عظات</span></button>
     <div class="sermbox${op ? ' open' : ''}"><p class="sermline">${AR(sers.length)} عظات مختارة من قراءات اليوم</p>
-    <div class="selgrid">${cards}</div><div class="sermpanel" hidden></div></div>`;
+    <div class="selsrows">${rows}</div><div class="sermpanel" hidden></div></div>`;
 }
-function fillSelSerm(panel, s) {
-  const wasHiddenSel = panel.hidden;
+function sermInnerHtml(s) {
   const its = (s && s.items) || [];
   const body = its.map((it, i) => {
     /* سطر السند: يظهر بس لو type مش none وفيه أب + اقتباس + مصدر — مفيش سطر فاضي ولا «غير متوفر» */
@@ -1187,8 +1247,12 @@ function fillSelSerm(panel, s) {
   const names = nameList.length
     ? `<div class="selnames"><p class="selnh">عناصر العظة</p><ol class="selnl">${nameList.map((nm, i) => `<li><span class="selnnum" aria-hidden="true">${i + 1}</span><span class="selntxt">${esc(nm)}</span></li>`).join('')}</ol></div>`
     : '';
-  panel.innerHTML = `<div class="sermhead"><button class="sermclose" aria-label="إغلاق">✕</button></div>
-    <h3 class="sermt">${esc((s && s.t) || '')}</h3><p class="sermm">${esc((s && s.m) || '')}</p>${printBar()}${names}<div class="sels">${body}</div>`;
+
+  return `<h3 class="sermt">${esc((s && s.t) || '')}</h3><p class="sermm">${esc((s && s.m) || '')}</p>${printBar()}${names}<div class="sels">${body}</div>`;
+}
+function fillSelSerm(panel, s) {
+  const wasHiddenSel = panel.hidden;
+  panel.innerHTML = `<div class="sermhead"><button class="sermclose" aria-label="إغلاق">✕</button></div>` + sermInnerHtml(s);
   panel.hidden = false;
   if (wasHiddenSel) viewOpen(() => { panel.hidden = true; panel.innerHTML = ''; });
   const cl = $('.sermclose', panel);
@@ -1367,14 +1431,15 @@ function bindSerm() {
     const box = btn.nextElementSibling;
     btn.onclick = () => {
       const o = btn.getAttribute('aria-expanded') !== 'true';
-      btn.setAttribute('aria-expanded', o); box.classList.toggle('open', o);
-      if (o) viewOpen(() => { btn.setAttribute('aria-expanded', 'false'); box.classList.remove('open'); });
+      btn.setAttribute('aria-expanded', o); box.classList.toggle('open', o); __sermOpen = o;
+      /* ٢٩ ديسمبر: صندوق «عظات» بقى زي أقسام القراءات — أكورديون من غير خطوة history،
+         عشان رجوع شاشة العظة ما يقفلش الصندوق معاه (رجوع واحد = خطوة واحدة). */
     };
   });
   const d = daySerm(cur), panel = $('.sermpanel');
   if (d && panel) {
     document.querySelectorAll('.sermcard').forEach(c => c.onclick = () => fillSerm(panel, d.sermons[+c.dataset.i]));
-    document.querySelectorAll('.selcard').forEach(c => c.onclick = () => fillSelSerm(panel, d.sel.sermons[+c.dataset.i]));
+    /* ٢٩ ديسمبر: الضغط على سطر عظة بيفتح شاشة #sermReader (مستمع مفوَّض تحت) — مفيش ربط لكل كارت */
   }
   const go = $('.sermgo');
   if (go) go.onclick = () => { const p = go.dataset.d.split('-').map(Number); setFromG({ y: p[0], m: p[1], d: p[2] }); };
@@ -1400,13 +1465,13 @@ function smPaintSerm(g) {
   const nb = $('.sermbtn:not(.reflbtn)');
   const nbox = nb && nb.nextElementSibling;
   if (!nb || !nbox) return;
-  nb.onclick = () => { const o = nb.getAttribute('aria-expanded') !== 'true'; nb.setAttribute('aria-expanded', o); if (nbox) nbox.classList.toggle('open', o); };
+  nb.onclick = () => { const o = nb.getAttribute('aria-expanded') !== 'true'; nb.setAttribute('aria-expanded', o); if (nbox) nbox.classList.toggle('open', o); __sermOpen = o; };
   if (wasOpen) { nb.setAttribute('aria-expanded', 'true'); if (nbox) nbox.classList.add('open'); }
   const d = daySerm(g);
   if (d && nbox) {
     const panel = nbox.querySelector('.sermpanel');
     nbox.querySelectorAll('.sermcard').forEach(c => c.onclick = () => fillSerm(panel, d.sermons[+c.dataset.i]));
-    nbox.querySelectorAll('.selcard').forEach(c => c.onclick = () => fillSelSerm(panel, d.sel.sermons[+c.dataset.i]));
+    /* ٢٩ ديسمبر: نفس السبب — الشاشة المستقلة بتقرأ العظة وقت الفتح من اليوم الحالي */
   }
   const go = nbox && nbox.querySelector('.sermgo');
   if (go) go.onclick = () => { const p2 = go.dataset.d.split('-').map(Number); setFromG({ y: p2[0], m: p2[1], d: p2[2] }); };
