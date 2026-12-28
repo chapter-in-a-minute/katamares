@@ -3,8 +3,8 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 /* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
-window.__rdBuild = 'katamares-20261229-0030';
-try { document.documentElement.dataset.rdJs = 'katamares-20261229-0030'; } catch (e) {}
+window.__rdBuild = 'katamares-20261229-0031';
+try { document.documentElement.dataset.rdJs = 'katamares-20261229-0031'; } catch (e) {}
 
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
@@ -1534,7 +1534,8 @@ const EN2AR = t => String(t);   /* قرار أبونا ٨: مفيش تحويل �
 const A2EN = t => String(t).replace(/[٠-٩]/g, ARD);
 const REF_BOOKS = ['مزامير','متى','مرقس','لوقا','يوحنا','أعمال','اعمال','رومية','كورنثوس','غلاطية','افسس','فيلبي','كولوسي','تسالونيكي','تيموثاوس','تيطس','فليمون','عبرانيين','يعقوب','بطرس','يهوذا','رؤيا'];
 function refHtml(t) {
-  const s0 = String(t || '').replace(/اعمال/g, 'أعمال').replace(/\s+/g, ' ').trim();
+  /* ٢٩ ديسمبر ٢٠٢٦ (طلب أبونا): المرجع من غير أقواس — لا () ولا [] ولا «» */
+  const s0 = String(t || '').replace(/[()\[\]\u00AB\u00BB]/g, ' ').replace(/اعمال/g, 'أعمال').replace(/\s+/g, ' ').trim();
   /* فصل المرجعين المتلاصقين: «مزامير ٨٣: ٧مزامير ٦٥: ٢» */
   const splitParts = (str) => {
     const out = []; let rest = str;
