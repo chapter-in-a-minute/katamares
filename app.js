@@ -2,6 +2,10 @@
 'use strict';
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
+/* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
+window.__rdBuild = 'katamares-20261228-2455';
+try { document.documentElement.dataset.rdJs = 'katamares-20261228-2455'; } catch (e) {}
+
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
 const AT_ROOT = HOME === location.pathname;
@@ -182,6 +186,7 @@ function syncZval() { const v = document.getElementById('zval'); if (v) v.textCo
    كل فتحة جوه التطبيق (قراءة · عظة · قسم · لوحة المزيد) بتضيف history entry، وpopstate
    بيقفل اللي مفتوح بدل ما يخرج من الموقع. الزرار الداخلي «رجوع» ما اتغيرش. */
 var __views = [];
+let __rdClose = null;            /* ٢٨ ديسمبر ٢٠٢٦: مقفول شاشة القراءة المفتوحة دلوقتي (زرار رجوعها) */
 function viewOpen(close) {
   try { history.pushState({ katView: 1 }, ''); } catch (e) { return; }
   if (typeof close === 'function') __views.push(close);
@@ -190,6 +195,97 @@ addEventListener('popstate', function () {
   var close = __views.pop();
   if (close) { try { close(); } catch (e) { } }
 });
+
+/* ══ ٢٨ ديسمبر ٢٠٢٦ · شاشة قراءة مستقلة (#katReader في <body>) ══
+   ليه كده وليس لوحة جوّه #app:
+   ١) إعادة رسم #app (وصول التأملات/العظات/تغيير اليوم) كانت بتمسح اللوحة في نص الفتح.
+   ٢) المستمع بيتحط مرة واحدة على المستند (تفويض) — مفيش زرار يفضل من غير معالج بعد
+      إعادة رسم، ومفيش ازدواج ربط.
+   ٣) كل فتح له رقم (__rdToken): أي تحميل نص قديم بيخلص متأخر ما بيكتبش فوق اللي مفتوح.
+   ٤) الرجوع بيقفل الشاشة نفسها مباشرة، ومش بيعتمد على مكدّس __views المشترك مع الأقسام. */
+let __rdToken = 0;
+let __rdPushed = false;
+function katReader() {
+  let el = document.getElementById('katReader');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'katReader';
+  el.className = 'katrd';
+  el.hidden = true;
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', 'شاشة القراءة');
+  el.innerHTML = '<div class="katrd-head"><button class="katrd-back" type="button" aria-label="رجوع"><span>رجوع</span></button>'
+    + '<div class="katrd-ttl"><b class="katrd-t"></b><span class="katrd-s"></span></div></div>'
+    + '<div class="txt"></div>';
+  el.style.cssText = 'position:fixed;inset:0;z-index:95;display:none;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch';
+  document.body.appendChild(el);
+  return el;
+}
+function rdClose() {
+  const el = document.getElementById('katReader');
+  __rdToken++;
+  __rdClose = null;
+  if (el) { el.hidden = true; el.style.display = 'none'; el.classList.remove('on'); el.dataset.r = el.dataset.k = el.dataset.in = el.dataset.co = el.dataset.cm = el.dataset.cd = ''; }
+  document.documentElement.style.overflow = '';
+  document.querySelectorAll('.tiles .rd.open').forEach(t => { t.classList.remove('open'); const b = t.querySelector('button'); if (b) b.setAttribute('aria-expanded', 'false'); });
+  if (__rdPushed) { __rdPushed = false; try { history.back(); } catch (e) { } }
+}
+function rdOpen(tile) {
+  const el = katReader();
+  const token = ++__rdToken;
+  const kEl = $('.k', tile), rfEl = $('.refs', tile);
+  const ttl = $('.katrd-t', el), sub = $('.katrd-s', el);
+  if (ttl) ttl.textContent = kEl ? kEl.textContent.trim() : '';
+  if (sub) sub.textContent = rfEl ? rfEl.textContent.replace(/\s+/g, ' ').trim() : '';
+  const box = $('.txt', el);
+  delete box.dataset.done;
+  box.innerHTML = '<p class="intro">' + (tile.classList.contains('syn') ? 'بيحمّل السنكسار…' : 'بيحمّل القراءة…') + '</p>';
+  el.hidden = false; el.style.display = 'block'; el.scrollTop = 0;
+  document.documentElement.style.overflow = 'hidden';
+  el.classList.add('on');
+  __rdClose = rdClose;
+  if (!__rdPushed) { try { history.pushState({ katView: 1 }, ''); __rdPushed = true; } catch (e) { } }
+  const isSyn = tile.classList.contains('syn');
+  const tmp = document.createElement('div');
+  tmp.innerHTML = '<div class="txt"></div>';
+  const paint = () => {
+    if (token !== __rdToken) return;
+    const src = tmp.querySelector('.txt');
+    box.innerHTML = src.innerHTML;
+    if (isSyn) box.insertAdjacentHTML('beforeend', SRC_NOTE);
+    el.scrollTop = 0;
+  };
+  (async () => {
+    try {
+      if (isSyn) {
+        Object.assign(tmp.dataset, { cm: tile.dataset.cm, cd: tile.dataset.cd });
+        await fillSyn(tmp);
+        paint();
+      } else {
+        await loadVersesFor(tile.dataset.r);
+        if (token !== __rdToken) return;
+        Object.assign(tmp.dataset, { r: tile.dataset.r, k: tile.dataset.k, in: tile.dataset.in, co: tile.dataset.co });
+        await fill(tmp);
+        paint();
+      }
+    } catch (e) {
+      if (token === __rdToken) box.innerHTML = '<p class="intro">تعذّر تحميل النص الآن.</p>';
+    }
+  })();
+}
+/* مستمع واحد للمستند كله: بيشتغل قبل أي معالج تاني، وبيقعد بعد أي إعادة رسم */
+document.addEventListener('click', function (ev) {
+  const t = ev.target;
+  if (!t || !t.closest) return;
+  const back = t.closest('#katReader .katrd-back');
+  if (back) { ev.preventDefault(); rdClose(); return; }
+  const btn = t.closest('.tiles .rd.rt > button');
+  if (!btn) return;
+  ev.preventDefault();
+  rdOpen(btn.parentElement);
+}, true);
+addEventListener('popstate', function () { if (__rdClose) rdClose(); });
 
 function closeAap() { const p = document.getElementById('aap'); if (p) p.classList.remove('on'); document.documentElement.style.overflow = ''; }
 function openAap() {
@@ -738,7 +834,8 @@ async function synLabel() {
 }
 function synSection(c) {
   return `<section class="sec closed"><button class="sech" aria-expanded="false"><span class="sh">السنكسار</span><span class="sc">سير القديسين</span></button><div class="secb">
-    <div class="rd syn" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">سنكسار اليوم</span><span class="refs"><span class="synsub">سير قديسي اليوم</span></span><span class="chev">▾</span></button><div class="txt"></div></div>
+    <div class="tiles"><div class="rd syn rt" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false" aria-haspopup="dialog"><span class="k">سنكسار اليوم</span><span class="refs"><span class="synsub">سير قديسي اليوم</span></span><span class="go" aria-hidden="true">←</span></button></div></div>
+    <div class="rdpanel" hidden><div class="rdhead"><button class="rdback" type="button" aria-label="رجوع"><span>رجوع</span></button><div class="rdttl"><b class="rdt"></b><span class="rds"></span></div></div><div class="txt"></div></div>
     <button class="xbtn srcbtn" aria-expanded="false"><span class="srct">المصدر: النص منسوب إلى طبعة اللجنة الطقسية بالمجمع المقدس 2012، كما هي منشورة على موقع مركز بوباسطس للتاريخ القبطي.</span><span class="chev">▾</span></button>
     <div class="srcbox">
       <p>النص منقول كما هو من الصفحة المنشورة على موقع مركز بوباسطس للتاريخ القبطي، وهي تنسبه إلى طبعة اللجنة الطقسية بالمجمع المقدس 2012. النسبة هنا كما وردت في المصدر، ولم يصل إلينا من جهة كنسية ما يؤكدها.</p>
@@ -1363,11 +1460,7 @@ function footBlock() {                      // شريط تفاعلي: يفتح �
 }
 
 const secName0 = sec => str(sec[0]) || 'القراءات';
-function tileSpans(n) {                      // صفوف من ثلاثة مربعات (أو اثنين)، والباقي يتقاسم الصف الأخير
-  const out = [], per = n === 4 ? 2 : 3;
-  for (let i = 0; i < n; i += per) { const k = Math.min(per, n - i); for (let j = 0; j < k; j++) out.push(6 / k); }
-  return out;
-}
+/* ٢٨ ديسمبر ٢٠٢٦: tileSpans اتشالت مع مربعات القراءات — عناصر القسم بقت سطور كتابة. */
 let synHosted = false;
 /* مرجع القراءة (RULE.md): اسم السفر عربي، والأرقام عربي-هندي، ومسافة حوالين النقطتين،
    وترتيب RTL طبيعي زي المطبوع — ممنوع bdi أو أي override، والآيات بترتيب المصدر كما هو */
@@ -1426,14 +1519,16 @@ function secHtml(blk, c) {
     const secName = secName0(sec);
     const hostSyn = secName0(sec) === 'قداس' && c;
     if (hostSyn) { synHosted = true; items.splice(Math.max(items.length - 2, 0), 0, { syn: true }); }
-    const spans = tileSpans(items.length);
+    /* ٢٨ ديسمبر ٢٠٢٦ (قاعدة أبونا: مفيش تاب جوه تاب): رؤوس «العشية · باكر · القداس»
+       هي تابات المستوى الأول وبتفضل زي ما هي. اللي جواها (البولس · الكاثوليكون ·
+       الإبركسيس · المزامير · الإنجيل · السنكسار) بقى سطر كتابة مش مربع، والضغط عليه
+       بيفتح نصه في شاشة قراءة لوحدها. عشان كده مفيش صفوف مربعات ولا span للشبكة هنا. */
     /* ٢٨ ديسمبر ٢٠٢٦ (طلب أبونا): رؤوس «العشية · باكر · القداس» من غير علامة ▾ —
        نص الرأس لوحده في وسط الزر. الحجم ومسافة النص زي ما هما. */
     h += `<section class="sec reading"><button class="sech" aria-expanded="true" style="height:auto!important;min-height:50px!important;padding-top:8px!important;padding-bottom:8px!important;white-space:normal!important"><span class="sh" style="white-space:normal!important;line-height:1.25!important;font-size:calc(min(15px,3.6vw)*var(--z,1))!important;display:block!important;text-align:center!important">${esc(secName === 'قداس' ? 'القداس' : secName)}</span></button><div class="secb"><div class="tiles">`;
-    let ti = 0;
     for (const it of items) {
       if (it.syn) {
-        h += `<div class="rd syn" style="grid-column:span ${spans[ti++]}" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false"><span class="k">السنكسار</span><span class="refs"><span class="synsub">سير قديسي اليوم</span></span></button></div>`;
+        h += `<div class="rd syn rt" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false" aria-haspopup="dialog"><span class="k">السنكسار</span><span class="refs"><span class="synsub">سير قديسي اليوم</span></span><span class="go" aria-hidden="true">←</span></button></div>`;
         continue;
       }
       const id = n++, rd = it.rd;
@@ -1443,9 +1538,9 @@ function secHtml(blk, c) {
         const ords = FEM.indexOf(label) > -1 ? ORD_F : ORD_M;
         label = label + ' ' + (ords[i] || AR(i + 1));
       }
-      h += `<div class="rd" style="grid-column:span ${spans[ti++]}" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false"><span class="k">${esc(label)}</span><span class="refs">${rd[2].map(p => `<span>${refHtml(passageLabel(p))}</span>`).join('<span class="rfsep"> · </span>')}</span></button></div>`;
+      h += `<div class="rd rt" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false" aria-haspopup="dialog"><span class="k">${esc(label)}</span><span class="refs">${rd[2].map(p => `<span>${refHtml(passageLabel(p))}</span>`).join('<span class="rfsep"> · </span>')}</span><span class="go" aria-hidden="true">←</span></button></div>`;
     }
-    h += `</div><div class="rdpanel" hidden><div class="txt"></div></div>`;
+    h += `</div><div class="rdpanel" hidden><div class="rdhead"><button class="rdback" type="button" aria-label="رجوع"><span>رجوع</span></button><div class="rdttl"><b class="rdt"></b><span class="rds"></span></div></div><div class="txt"></div></div>`;
     h += '</div></section>';
   }
   return h;
@@ -1652,33 +1747,12 @@ function bind() {
     b.setAttribute('aria-expanded', o); b.nextElementSibling.classList.toggle('open', o);
     if (o) viewOpen(() => { b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.classList.remove('open'); });
   });
-  document.querySelectorAll('.tiles .rd>button').forEach(b => b.onclick = async () => {
-    const tile = b.parentElement, secb = tile.closest('.secb'), panel = $('.rdpanel', secb);
-    const open = !tile.classList.contains('open');
-    secb.querySelectorAll('.rd.open').forEach(t => { t.classList.remove('open'); $('button', t).setAttribute('aria-expanded', 'false'); });
-    if (!open) { panel.hidden = true; return; }
-    const box = $('.txt', panel); delete box.dataset.done; box.innerHTML = '';
-    if (tile.classList.contains('syn')) {
-      Object.assign(panel.dataset, { cm: tile.dataset.cm, cd: tile.dataset.cd });
-      await fillSyn(panel);
-      box.insertAdjacentHTML('beforeend', SRC_NOTE);
-    } else {
-      await loadVersesFor(tile.dataset.r);
-      Object.assign(panel.dataset, { r: tile.dataset.r, k: tile.dataset.k, in: tile.dataset.in, co: tile.dataset.co });
-      await fill(panel);
-    }
-    panel.hidden = false; tile.classList.add('open'); b.setAttribute('aria-expanded', 'true');
-    viewOpen(() => { tile.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); panel.hidden = true; });
-    panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  });
+  /* ٢٨ ديسمبر ٢٠٢٦ · قاعدة أبونا: «لو مسكنا تاب زي البولس ما ينفعش يكون جواها تاب تاني.
+     كل التابات اللي جواها تاب — الغي التاب الداخلية تبقى كتابة فقط، وعند الضغط عليها
+     ندخل لمحتواها». يعني: سطر القراءة مش تاب، والضغط عليه بيفتح نصه في شاشة قراءة
+     لوحدها (مش صندوق بينفك تحت السطور)، والرجوع منها خطوة واحدة. */
   bindSerm();
   applySermParam();   /* الرابط المباشر ?serm=N يتطبّق بعد كل رسم، مش مرة واحدة */
-  document.querySelectorAll('.secb>.rd.syn>button').forEach(b => b.onclick = async () => {
-    const card = b.parentElement, open = !card.classList.contains('open');
-    if (open) { await fillSyn(card); }
-    card.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
-    if (open) viewOpen(() => { card.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); });
-  });
 }
 
 /* التأملات (٣٤٦ كيلو مضغوط) والعظات (٤ ميجا مضغوط) كانوا بينزلوا قبل أول رسم:
