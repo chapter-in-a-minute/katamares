@@ -153,19 +153,19 @@
    • التنقّل شبكة-الأول، والكاش بديل أوفلاين.
    • كل حاجة الصفحة بتطلبها بتتخزّن بمفتاحها بالظبط، فالأوفلاين كامل بعد أول زيارة.
    ═══════════════════════════════════════════════════════════════════ */
-const BUILD = 'katamares-20261229-2605';
+const BUILD = 'katamares-20261229-2610';
 const CACHE = 'kat-' + BUILD;                    /* اسم الكاش = اسم البيلد */
 const HOME = '/katamares/';
 const HOME_HTML = HOME + 'index.html';
 const OWN_PREFIXES = ['kat-'];         /* بادئات كاشات التطبيق ده (نفس بادئات shield) */
 const KEEP = ['katdata1', 'sw-heal'];                     /* كاشات مش مربوطة بالبيلد: بيانات/صور/علامة الإصلاح */
 const SHELL = [
-  './', 'index.html', 'data/synaxarium.json', 'app.js?v=katamares-20261229-2605', 'appbar.css?v=kat-20261220-2207',
+  './', 'index.html', 'data/synaxarium.json', 'app.js?v=katamares-20261229-2610', 'appbar.css?v=kat-20261220-2207',
   'appbar.js?v=kat-20261220-2207', 'bar.css?v=kat-20261225-0645',
   'ch.css?v=katamares-20261225-0320', 'coptic.js?v=kat-20261220-2207',
   'seasons.js?v=kat-20261220-2207', 'dark-fix.css?v=20261217-dark1', 'kt8.css?v=1',
   'kt9.css?v=1', 'style.css?v=kat-20261227-perf1', 'lite.css', 'lite.js',
-  'print.css?v=katamares-20261229-2605', 'print.js?v=katamares-20261228-0030', 'print.html',
+  'print.css?v=katamares-20261229-2610', 'print.js?v=katamares-20261228-0030', 'print.html',
   'v7.css?v=v7-20261220-1150', 'v7.js?v=v7-20261220-1150', 'vcons.css?v=1',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
   'icons/favicon-32.png', 'fonts/amiri400.woff2', 'fonts/amiri700.woff2',
