@@ -23,14 +23,14 @@ html[data-theme="dark"] .sermprint .psz.on{background:#2a2615;color:#ecc875;bord
 #printroot{
   --ink:#1c2a2f;--ink2:#5b686c;--brand:#0e3440;--brand2:#14566a;--gold:#a97b22;--verse:#a5341f;--goldsoft:#f6ecd8;--line:#e4dbc7;
 }
-#printroot[data-paper="A6"]{--pw:105mm;--ph:148mm;--pm:9mm;--pfs:8.6pt;--ptfs:14pt;--plh:1.8;--pvh:1.9}
+#printroot[data-paper="A6"]{--pw:105mm;--ph:148mm;--pm:10mm;--pfs:8.6pt;--ptfs:14pt;--plh:1.8;--pvh:1.9}
 #printroot[data-paper="A5"]{--pw:148mm;--ph:210mm;--pm:10mm;--pfs:10.2pt;--ptfs:16.5pt;--plh:1.8;--pvh:1.9}
-#printroot[data-paper="A4"]{--pw:210mm;--ph:297mm;--pm:12mm;--pfs:11.8pt;--ptfs:19pt;--plh:1.8;--pvh:1.9}
-#printroot[data-paper="Letter"]{--pw:215.9mm;--ph:279.4mm;--pm:12mm;--pfs:11.8pt;--ptfs:19pt;--plh:1.8;--pvh:1.9}
+#printroot[data-paper="A4"]{--pw:210mm;--ph:297mm;--pm:10mm;--pfs:11.8pt;--ptfs:19pt;--plh:1.8;--pvh:1.9}
+#printroot[data-paper="Letter"]{--pw:215.9mm;--ph:279.4mm;--pm:10mm;--pfs:11.8pt;--ptfs:19pt;--plh:1.8;--pvh:1.9}
 
 #printroot .pr-page{position:relative;width:var(--pw);height:var(--ph);background:#fff;color:var(--ink);overflow:hidden;box-sizing:border-box;direction:rtl;text-align:start;font-family:"BCX Amiri","BCX Naskh","Geeza Pro","Noto Naskh Arabic",serif;font-size:var(--pfs);line-height:var(--plh);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #printroot .pr-body{position:absolute;top:var(--pm);right:var(--pm);left:var(--pm);height:calc(var(--ph) - var(--pm)*2 - 4mm);overflow:hidden}
-#printroot .pr-foot{position:absolute;right:0;left:0;bottom:3.5mm;text-align:center;font-size:calc(var(--pfs)*.72);color:#8b8b8b;direction:ltr;font-variant-numeric:tabular-nums}
+#printroot .pr-foot{position:absolute;right:0;left:0;bottom:calc(var(--pm) + .5mm);text-align:center;font-size:calc(var(--pfs)*.72);color:#8b8b8b;direction:ltr;font-variant-numeric:tabular-nums}
 
 #printroot .pr-b{break-inside:avoid;page-break-inside:avoid}
 #printroot .pr-head{padding-bottom:calc(1.5mm*var(--pc,1));border-bottom:1px solid var(--line);margin-bottom:calc(1.5mm*var(--pc,1))}
@@ -87,3 +87,6 @@ html[data-theme="dark"] .sermpanel .pnote .pnote-go{background:#13242b;color:#8f
 /* ---------- زرار الطباعة بقى لينك حقيقي (iOS standalone) ---------- */
 .sermprint a.pbtn{text-decoration:none;box-sizing:border-box}
 .sermpanel .pnote .pnote-go{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+
+/* ٢٩ ديسمبر ٢٠٢٦: زر الطباعة بقى واحد في سطر العنوان (.sermpbtn) — نسخة .sermprint تتخفي، وأزرار المقاس تفضل ظاهرة */
+.sermprint>.pbtn{display:none!important}

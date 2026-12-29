@@ -3,8 +3,8 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 /* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
-window.__rdBuild = 'katamares-20261229-0799';
-try { document.documentElement.dataset.rdJs = 'katamares-20261229-0799'; } catch (e) {}
+window.__rdBuild = 'katamares-20261229-1427';
+try { document.documentElement.dataset.rdJs = 'katamares-20261229-1427'; } catch (e) {}
 
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
@@ -2612,7 +2612,7 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
   function hideDups() {
     /* ٢٨ ديسمبر ٢٠٢٦: «الفهرس» اتشال من الدواير، فحبة «رجوع للفهرس» في آخر الصفحة
        رجعت ظاهرة — هي البديل الوحيد ليه (زر الرجوع فوق بيروح للبيت مش للفهرس). */
-    var sel = ['#th', '#ktTodayBar', '#toTop', '.bawwhl .whl[data-whl]', '.sermprint'];
+    var sel = ['#th', '#ktTodayBar', '#toTop', '.bawwhl .whl[data-whl]'];   /* ٢٩ ديسمبر ٢٠٢٦ (طلب أبونا): .sermprint مبقاش يتخفي — اختيار مقاس الورق لازم يبان */
     for (var i = 0; i < sel.length; i++) {
       var ns = document.querySelectorAll(sel[i]);
       for (var j = 0; j < ns.length; j++) {
