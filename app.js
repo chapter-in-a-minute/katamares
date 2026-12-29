@@ -3,8 +3,8 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 /* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
-window.__rdBuild = 'katamares-20261229-0700';
-try { document.documentElement.dataset.rdJs = 'katamares-20261229-0700'; } catch (e) {}
+window.__rdBuild = 'katamares-20261229-0745';
+try { document.documentElement.dataset.rdJs = 'katamares-20261229-0745'; } catch (e) {}
 
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
@@ -479,6 +479,18 @@ function renderGoal(g) {
 /* الشواهد الطويلة: تصغير الخط بدرجة أو اتنين بدل القص أو اللف.
    الحد الأدنى ٨٠٪ من مقاس الكارت، واللي مايدخلش بعد كده يلف عادي. */
 function fitRefs() {
+  /* ٢٩ ديسمبر ٢٠٢٦: مقطع المرجع اللي أعرض من الكارت بيصغّر خطه بدل ما يتقطع أو يخرج بره */
+  for (const g of document.querySelectorAll('.tiles>.rd.rt>button .refs .rg')) {
+    g.style.removeProperty('font-size');
+    if (g.scrollWidth <= g.clientWidth + 1) continue;
+    const base = parseFloat(getComputedStyle(g).fontSize), min = Math.max(8.5, base * 0.66);
+    let fs = base;
+    for (let i = 0; i < 24 && g.scrollWidth > g.clientWidth + 1; i++) {
+      fs = Math.max(min, fs - 0.5);
+      g.style.setProperty('font-size', fs.toFixed(2) + 'px', 'important');   /* لازم important: قاعدة الـclamp في الستايل بـ!important */
+      if (fs <= min) break;
+    }
+  }
   const els = [...document.querySelectorAll('.rd .refs span.vnum')];
   for (const e of els) {
     e.style.removeProperty('font-size');
@@ -492,7 +504,31 @@ function fitRefs() {
     }
   }
 }
-addEventListener('resize', () => fitRefs());
+/* ٢٩ ديسمبر ٢٠٢٦ (قرار أبونا): عنوان الكارت ما يتقسمش في نص الكلمة — لو ما دخلش في سطر
+   واحد بنصغّر خطه تدريجي لحد ما يدخل (حد أدنى 11px)، زي fitRefs بالظبط */
+function fitTitles() {
+  for (const k of document.querySelectorAll('.tiles>.rd.rt>button .k')) {
+    k.style.removeProperty('font-size');
+    if (k.scrollWidth <= k.clientWidth) continue;
+    const base = parseFloat(getComputedStyle(k).fontSize), min = Math.max(11, base * 0.55);
+    let fs = base;
+    for (let i = 0; i < 26 && k.scrollWidth > k.clientWidth; i++) {
+      fs = Math.max(min, fs - 0.5);
+      k.style.setProperty('font-size', fs.toFixed(2) + 'px', 'important');
+      if (fs <= min) break;
+    }
+  }
+}
+addEventListener('resize', () => { fitRefs(); fitTitles(); });
+/* ٢٩ ديسمبر ٢٠٢٦: الكروت بتتبني بعد ما الداتا توصل — بنعيد الضبط مع كل رسم جديد */
+(function watchRefs() {
+  const kick = () => { clearTimeout(watchRefs.t); watchRefs.t = setTimeout(() => { try { fitRefs(); fitTitles(); } catch (e) { } }, 120); };
+  const app = document.getElementById('app');
+  if (app) new MutationObserver(kick).observe(app, { childList: true, subtree: true });
+  addEventListener('load', kick);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(kick).catch(() => { });
+  kick();
+})();
 
 function render() {
   const g = cur, c = C.gregorianToCoptic(g.y, g.m, g.d), wd = C.WEEKDAYS[c.wd];
@@ -1557,19 +1593,23 @@ function refHtml(t) {
     let num = m[2].trim()
       .replace(/\s*[:\uFF1A]\s*/g, ': ')                            // مسافة حوالين النقطتين (RULE.md §٢)
       .replace(/\s*([-–])\s*/g, '$1')
-      .replace(/\s*[,،]\s*/g, '، ')
-      .replace(/\s*[؛;]\s*/g, '؛ ')
+      .replace(/\s*[,،]\s*/g, '،\u200B ')
+      .replace(/\s*[؛;]\s*/g, '؛\u200B ')
       .replace(/([\d٠-٩]+)-\1(?![\d٠-٩])/g, '$1');                    // «٤٠-٤٠» ← «٤٠»
     num = EN2AR(num);                                                    // أي رقم لاتيني فاضل في الشاهد يبقى عربي
     const mm = num.match(/^([\d٠-٩]+): ([\d٠-٩]+(?:، [\d٠-٩]+)*)$/);
     if (mm) {                                                            // آيات متعددة: بترتيب المصدر كما هو
       const nums = mm[2].split('، ').map(x => parseInt(A2EN(x), 10)).filter(n => !isNaN(n));
-      if (nums.length > 1) num = mm[1] + ': ' + nums.map(EN2AR).join('،\u00A0');
+      if (nums.length > 1) num = mm[1] + ': ' + nums.map(EN2AR).join('، ');
     }
     /* أرقام عربي-هندي في سياق RTL بتترتب لوحدها زي المطبوع: الإصحاح يمين والعدد شمال */
-    return (book ? esc(book) + ' ' : '') + vnumHtml(num);
+    /* ٢٩ ديسمبر ٢٠٢٦ (طلب أبونا): ممنوع أي رقم أو نطاق زي «14-15» يتقطع على سطرين —
+       كل مقطع بين فاصلتين في span.rg لوحده white-space:nowrap، واللف بس بين المقاطع */
+    const segs = num.split(/\s*،\s*/).filter(Boolean);
+    return segs.map((x, i) => `<span class="rg">${i === 0 && book ? `<span class="refbk">${esc(book)}</span> ` : ''}<span class="refvv">\u2066${esc(x)}\u2069</span></span>`).join('، ');
   };
-  return parts.map(one).join('<span class="rfsep"> · </span>');
+  /* ٢٩ ديسمبر ٢٠٢٦: الفاصل «·» ما يبدأش سطر لوحده — ملزوق بالمقطع اللي قبله بـNBSP */
+  return parts.map(one).join('<span class="rfsep">\u00A0·</span> ');
 }
 const refHtmlOf = refHtml;   // اسم مستعار لكروت هدف اليوم
 function secHtml(blk, c) {
@@ -1604,7 +1644,7 @@ function secHtml(blk, c) {
         const ords = FEM.indexOf(label) > -1 ? ORD_F : ORD_M;
         label = label + ' ' + (ords[i] || AR(i + 1));
       }
-      h += `<div class="rd rt" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false" aria-haspopup="dialog"><span class="k">${esc(label)}</span><span class="refs">${rd[2].map(p => `<span>${refHtml(passageLabel(p))}</span>`).join('<span class="rfsep"> · </span>')}</span><span class="go" aria-hidden="true">←</span></button></div>`;
+      h += `<div class="rd rt" data-i="${id}" data-r='${JSON.stringify(rd[2])}' data-k="${rd[2].map(p => medKey(p)).join('+')}" data-in="${rd[0] ?? ''}" data-co="${rd[1] ?? ''}"><button aria-expanded="false" aria-haspopup="dialog"><span class="k">${esc(label)}</span><span class="refs">${rd[2].map((p, i) => `<span>${refHtml(passageLabel(p))}${i < rd[2].length - 1 ? '<span class="rfsep">\u00A0·</span> ' : ''}</span>`).join('')}</span><span class="go" aria-hidden="true">←</span></button></div>`;
     }
     h += `</div><div class="rdpanel" hidden><div class="rdhead"><button class="rdback" type="button" aria-label="رجوع"><span>رجوع</span></button><div class="rdttl"><b class="rdt"></b><span class="rds"></span></div></div><div class="txt"></div></div>`;
     h += '</div></section>';
