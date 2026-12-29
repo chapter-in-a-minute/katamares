@@ -1,6 +1,6 @@
 {
  "note": "قيم مقاسة على بناء معتمد — تتغيّر بالـ--accept-baseline بس",
- "captured": "2026-12-29T04:26:52.480Z",
+ "captured": "2026-12-29T04:39:20.006Z",
  "apps": {
   "katamares": {
    "@title": "عظات يومية",
@@ -27,7 +27,7 @@
    ".sec.radius": "16px",
    ".sec.display": "block",
    ".sech.count": 5,
-   ".sech.w": 344,
+   ".sech.w": 346,
    ".sech.h": 50,
    ".sech.bg": "rgb(255, 255, 255)",
    ".sech.color": "rgb(232, 201, 138)",
