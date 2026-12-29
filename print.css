@@ -90,3 +90,17 @@ html[data-theme="dark"] .sermpanel .pnote .pnote-go{background:#13242b;color:#8f
 
 /* ٢٩ ديسمبر ٢٠٢٦: زر الطباعة بقى واحد في سطر العنوان (.sermpbtn) — نسخة .sermprint تتخفي، وأزرار المقاس تفضل ظاهرة */
 .sermprint>.pbtn{display:none!important}
+
+
+/* ═══ ٢٩ ديسمبر ٢٠٢٦ (طلب أبونا ٣:٤٥ م) ═══
+   عناصر العظة في عمودين. تنسيق الشاشة ممنوع يتلمس — القاعدة دي بتخصّ الورق بس
+   (.pr-cols جوه #printroot اللي شغّال في صفحة الطباعة). */
+#printroot .pr-body{display:flex;flex-direction:column}
+#printroot .pr-cols{display:flex;gap:var(--pgap,4mm);flex:1 1 auto;min-height:0}
+#printroot .pr-col{flex:1 1 0;min-width:0;overflow:hidden}
+
+/* الطباعة بس: هوامش ٠٫٥ سم من كل ناحية */
+@media print{
+  #printroot .pr-page{padding:5mm!important}
+  #printroot .pr-body{top:5mm!important;right:5mm!important;left:5mm!important;height:calc(var(--ph) - 10mm)!important}
+}
