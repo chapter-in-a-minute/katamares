@@ -102,5 +102,5 @@ html[data-theme="dark"] .sermpanel .pnote .pnote-go{background:#13242b;color:#8f
 /* الطباعة بس: هوامش ٠٫٥ سم من كل ناحية */
 @media print{
   #printroot .pr-page{padding:5mm!important}
-  #printroot .pr-body{top:5mm!important;right:5mm!important;left:5mm!important;height:calc(var(--ph) - 10mm)!important}
+  #printroot .pr-body{top:6.5mm!important;right:5mm!important;left:5mm!important;height:calc(var(--ph) - 11.5mm)!important}
 }
