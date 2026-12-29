@@ -3,8 +3,8 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 /* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
-window.__rdBuild = 'katamares-20261229-0790';
-try { document.documentElement.dataset.rdJs = 'katamares-20261229-0790'; } catch (e) {}
+window.__rdBuild = 'katamares-20261229-0796';
+try { document.documentElement.dataset.rdJs = 'katamares-20261229-0796'; } catch (e) {}
 
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
@@ -1284,7 +1284,9 @@ function sermInnerHtml(s) {
     ? `<div class="selnames"><p class="selnh">عناصر العظة</p><ol class="selnl">${nameList.map((nm, i) => `<li><span class="selnnum" aria-hidden="true">${i + 1}</span><span class="selntxt">${esc(nm)}</span></li>`).join('')}</ol></div>`
     : '';
 
-  return `<h3 class="sermt">${esc((s && s.t) || '')}</h3><p class="sermm">${esc((s && s.m) || '')}</p>${printBar()}${names}<div class="sels">${body}</div>`;
+  /* ٢٩ ديسمبر ٢٠٢٦ (أبونا): زر «طباعة» بجوار عنوان العظة على الشمال */
+  const titlePrint = `<a class="pbtn sermpbtn" href="print.html" target="_blank" rel="noopener" aria-label="طباعة العظة">${PRINT_ICON}<span>طباعة</span></a>`;
+  return `<div class="sermthead"><h3 class="sermt">${esc((s && s.t) || '')}</h3>${titlePrint}</div><p class="sermm">${esc((s && s.m) || '')}</p>${printBar()}${names}<div class="sels">${body}</div>`;
 }
 function fillSelSerm(panel, s) {
   const wasHiddenSel = panel.hidden;
@@ -1380,8 +1382,9 @@ function printBar() {
 }
 function bindPrint(panel, s) {
   const wrap = $('.sermprint', panel); if (!wrap) return;
+  const pbs = [...panel.querySelectorAll('.pbtn')];
   const pb = $('.pbtn', wrap);
-  const syncHref = () => { if (pb) pb.setAttribute('href', printUrl(panel, s)); };
+  const syncHref = () => { pbs.forEach(x => x.setAttribute('href', printUrl(panel, s))); };
   wrap.querySelectorAll('.psz').forEach(b => {
     b.onclick = () => {
       st.set(PAPER_KEY, b.dataset.p);
@@ -1389,9 +1392,9 @@ function bindPrint(panel, s) {
       syncHref();
     };
   });
-  if (!pb) return;
+  if (!pbs.length) return;
   syncHref();
-  pb.onclick = e => {
+  const onPrint = (pb, e) => {
     syncHref();
     /* العظة نفسها في التخزين المحلي: صفحة الطباعة تاخدها بالحرف لو نفس المتصفح */
     try { const ds = panel.dataset || {}; localStorage.setItem('kat-print-' + (ds.d || '') + '-' + (ds.i || '0'), JSON.stringify(s)); } catch (err) { }
@@ -1403,6 +1406,7 @@ function bindPrint(panel, s) {
     if (e && e.preventDefault) e.preventDefault();
     printSermon(s, panel);
   };
+  pbs.forEach(b => { b.onclick = e => onPrint(b, e); });
 }
 /* مسار سطح المكتب: طباعة من نفس الصفحة زي الأول */
 function printSermon(s, panel) {
@@ -2578,7 +2582,7 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
     panel.appendChild(cell('fs', 'حجم الخط', IC.fs));
     panel.appendChild(cell('lh', 'التباعد', IC.lh));
     /* ٢٨ ديسمبر ٢٠٢٦ (توجيه أبونا): زر الطباعة انتقل من «أدوات العظة» للدايرة — نسخة واحدة. */
-    panel.appendChild(cell('print', 'طباعة', IC.print));
+    /* ٢٩ ديسمبر ٢٠٢٦: زر الطباعة بقى ظاهر في آخر صفحة العظة — النسخة اللي هنا اتشالت */
     panel.appendChild(cell('up', 'لفوق', IC.up));
     fab.appendChild(panel);
     fab.appendChild(f);
