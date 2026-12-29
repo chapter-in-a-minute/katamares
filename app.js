@@ -3,8 +3,8 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 /* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
-window.__rdBuild = 'katamares-20261229-0630';
-try { document.documentElement.dataset.rdJs = 'katamares-20261229-0630'; } catch (e) {}
+window.__rdBuild = 'katamares-20261229-0645';
+try { document.documentElement.dataset.rdJs = 'katamares-20261229-0645'; } catch (e) {}
 
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
@@ -533,6 +533,7 @@ function render() {
     <div class="daynav" role="group" aria-label="التنقل بين الأيام">
       <button class="navb" type="button" data-nav="-1">السابق</button>
       <button class="navb" type="button" data-nav="0"${isTodayG(g) ? ' aria-current="date"' : ''}>اليوم</button>
+      <button class="navb" type="button" data-nav="1">التالي</button>
     </div>
     <div class="tags">${extraPill ? `<span class="pill">${esc(extraPill)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}</div>
   </div></section>
