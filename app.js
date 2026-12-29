@@ -3,8 +3,8 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 /* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
-window.__rdBuild = 'katamares-20261229-1427';
-try { document.documentElement.dataset.rdJs = 'katamares-20261229-1427'; } catch (e) {}
+window.__rdBuild = 'katamares-20261229-1432';
+try { document.documentElement.dataset.rdJs = 'katamares-20261229-1432'; } catch (e) {}
 
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
@@ -2528,11 +2528,11 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
     if (!s) { s = document.createElement('style'); s.id = 'kt-orbs-css'; (document.head || document.documentElement).appendChild(s); }
     var CARD = 'var(--card,#FFFDF7)', GOLD = 'var(--gold,#C8A24A)', ACC = 'var(--acc,#6E1A24)', BG = 'var(--bg,#FFFDF7)';
     s.textContent = [
-      '.kt-fab{position:fixed;z-index:60;left:12px;bottom:120px;width:52px;height:52px}',
+      '.kt-fab{position:fixed;z-index:9999;left:12px;bottom:120px;width:52px;height:52px}',
       '.kt-fab[hidden]{display:none!important}',
       '.kt-f{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:inherit;font-size:23px;line-height:1;color:#f7efe1;background:#6E1A24;border:1px solid #C8A24A;box-shadow:0 12px 26px -14px rgba(110,26,36,.6),0 2px 6px rgba(110,26,36,.07);transition:transform .22s ease;-webkit-tap-highlight-color:transparent}',
       '.kt-fab.open .kt-f{transform:rotate(45deg)}',
-      '.kt-scrim{position:fixed;inset:0;padding:0;margin:0;border:0;background:transparent;-webkit-tap-highlight-color:transparent}',
+      '.kt-scrim{position:fixed;z-index:9998;inset:0;padding:0;margin:0;border:0;background:transparent;-webkit-tap-highlight-color:transparent}',
       '.kt-scrim[hidden]{display:none!important}',
       '.kt-orbs{position:absolute;left:0;bottom:60px;display:grid;grid-auto-flow:column;grid-template-rows:auto;gap:7px 9px;padding:9px 8px 14px;border-radius:20px;background:' + CARD + ';border:1px solid ' + GOLD + ';box-shadow:0 14px 34px -18px rgba(110,26,36,.5);width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}',
       '.kt-orbs[hidden]{display:none!important}',
