@@ -3,8 +3,8 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 /* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
-window.__rdBuild = 'katamares-20261229-0765';
-try { document.documentElement.dataset.rdJs = 'katamares-20261229-0765'; } catch (e) {}
+window.__rdBuild = 'katamares-20261229-0781';
+try { document.documentElement.dataset.rdJs = 'katamares-20261229-0781'; } catch (e) {}
 
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
@@ -1631,7 +1631,7 @@ function secHtml(blk, c) {
        بيفتح نصه في شاشة قراءة لوحدها. عشان كده مفيش صفوف مربعات ولا span للشبكة هنا. */
     /* ٢٨ ديسمبر ٢٠٢٦ (طلب أبونا): رؤوس «العشية · باكر · القداس» من غير علامة ▾ —
        نص الرأس لوحده في وسط الزر. الحجم ومسافة النص زي ما هما. */
-    h += `<section class="sec reading"><button class="sech" aria-expanded="true" style="height:auto!important;min-height:50px!important;padding-top:8px!important;padding-bottom:8px!important;white-space:normal!important"><span class="sh" style="white-space:normal!important;line-height:1.25!important;font-size:calc(min(15px,3.6vw)*var(--z,1))!important;display:block!important;text-align:center!important">${esc(secName === 'قداس' ? 'القداس' : secName)}</span></button><div class="secb"><div class="tiles">`;
+    h += `<section class="sec reading"><button class="sech" aria-expanded="true" style="height:auto!important;min-height:58px!important;padding-top:11px!important;padding-bottom:11px!important;white-space:nowrap!important"><span class="sh" style="white-space:nowrap!important;line-height:1.3!important;font-size:calc(min(17.5px,4.2vw)*var(--z,1))!important;display:block!important;text-align:center!important">${esc(secName === 'قداس' ? 'القداس' : secName)}</span></button><div class="secb"><div class="tiles">`;
     for (const it of items) {
       if (it.syn) {
         h += `<div class="rd syn rt" data-cm="${c.m}" data-cd="${c.d}"><button aria-expanded="false" aria-haspopup="dialog"><span class="k">السنكسار</span><span class="refs"><span class="synsub">سير قديسي اليوم</span></span><span class="go" aria-hidden="true">←</span></button></div>`;
