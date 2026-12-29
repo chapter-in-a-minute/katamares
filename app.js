@@ -3,8 +3,8 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 /* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
-window.__rdBuild = 'katamares-20261229-0031';
-try { document.documentElement.dataset.rdJs = 'katamares-20261229-0031'; } catch (e) {}
+window.__rdBuild = 'katamares-20261229-0630';
+try { document.documentElement.dataset.rdJs = 'katamares-20261229-0630'; } catch (e) {}
 
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
@@ -523,7 +523,7 @@ function render() {
   </div></header>
   <section class="hero"><div class="wrap col">
     <div class="heroDateRow">
-    <button class="daterow datebtn" id="daybtn" type="button" data-sun="${esc(sunName)}" aria-expanded="${pkOpen}" aria-controls="pk" aria-label="${String(dgc.d)} ${C.MONTHS[dgc.m - 1]} ${String(dgc.y)} ق ${String(dg.d)} ${GM[dg.m - 1]} ${String(dg.y)} م — تغيير التاريخ">
+    <button class="daterow datebtn" id="daybtn" type="button" data-sun="${esc(sunName)}" data-cop="${esc(String(dgc.d) + ' ' + C.MONTHS[dgc.m - 1])}" aria-expanded="${pkOpen}" aria-controls="pk" aria-label="${String(dgc.d)} ${C.MONTHS[dgc.m - 1]} ${String(dgc.y)} ق ${String(dg.d)} ${GM[dg.m - 1]} ${String(dg.y)} م — تغيير التاريخ">
       <span class="cd"><b>${String(dgc.d)} ${C.MONTHS[dgc.m - 1]}</b> <span>${String(dgc.y)} ق</span></span>
       <span class="gd"><b>${String(dg.d)} ${GM[dg.m - 1]}</b> <span>${String(dg.y)} م</span></span>
       <span class="dchev" aria-hidden="true">▾</span>
@@ -533,7 +533,6 @@ function render() {
     <div class="daynav" role="group" aria-label="التنقل بين الأيام">
       <button class="navb" type="button" data-nav="-1">السابق</button>
       <button class="navb" type="button" data-nav="0"${isTodayG(g) ? ' aria-current="date"' : ''}>اليوم</button>
-      <button class="navb" type="button" data-nav="1">التالي</button>
     </div>
     <div class="tags">${extraPill ? `<span class="pill">${esc(extraPill)}</span>` : ''}${seas.map(s => `<span class="pill">${s.label}${s.week ? ' · الأسبوع ' + AR(s.week) : ''}</span>`).join('')}</div>
   </div></section>
