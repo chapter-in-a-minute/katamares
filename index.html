@@ -8,8 +8,8 @@ try{var mo=new MutationObserver(function(){if(!document.querySelector("[data-boo
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="app-build" content="katamares-20261230-1180">
-<script id="rd-build-marker">window.__rdBuild="katamares-20261229-0799";try{document.documentElement.dataset.rd="katamares-20261229-0799";}catch(e){}</script>
+<meta name="app-build" content="katamares-20261230-1190">
+<script id="rd-build-marker">window.__rdBuild="katamares-20261230-1190";try{document.documentElement.dataset.rd="katamares-20261230-1190";}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عظات يومية</title>
 <meta name="description" content="قراءات اليوم (عشية وباكر والقداس) والسنكسار، والعظات اليومية على القراءات، وتأملاتها. يعمل بدون إنترنت.">
@@ -2136,7 +2136,7 @@ html body #app#app#app#app#app#app#app#app#app#app#app#app .tiles>.rd.rt{align-s
           sessionStorage.setItem('rd-heal','1');
           var jobs=[];
           if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('kat-')===0;}).map(function(k){return caches.delete(k);}));}));
-          if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));
+          if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.filter(function(r){try{return new URL(r.scope).pathname.indexOf('/katamares/')===0;}catch(e){return false;}}).map(function(r){return r.unregister();}));}));
           var go=function(){location.replace(location.pathname+'?fresh='+Date.now());};
           Promise.all(jobs).then(go).catch(go);
         }catch(e){}
