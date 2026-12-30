@@ -62,8 +62,12 @@ function findBook(raw) {
   }
   return null;
 }
+/* ٣٠ ديسمبر ٢٠٢٦ (طلب المالك): مراجع السند في أيام البصخة بتيجي بلاحقة ساعة بين قوسين
+   زي «المزامير 105: 23 (عشية)» و«المزامير 19: 2 (باكر)». اللاحقة بيانات مصاحبة
+   (وقت القراءة) مش جزء من المرجع، فبتتشال قبل التحليل ومش بتغيّر أي عنصر. */
+const stripSuffix = (x) => String(x).replace(/\s*\([^)]*\)\s*$/, '').trim();
 function refRanges(ref) {
-  const s = toEN(String(ref)).trim().replace(/،/g, ',');
+  const s = toEN(stripSuffix(ref)).trim().replace(/،/g, ',');
   const m = s.match(/^(.+?)\s+([0-9].*)$/);
   if (!m) return null;
   const bookRaw = m[1].trim(), nums = m[2];
@@ -101,7 +105,7 @@ function checkRef(ref) {
    «أعمال»/«اعمال» و«إشعياء»/«اشعياء» و«العدد»/«عدد» تتحسب نفس السفر.
    الشرط: كل جزء في مرجع العظة لازم يقع جوه جزء من مرجع اليوم — نفس السفر، نفس الإصحاح، والآية جوه المدى. */
 function parseRefPart(part) {
-  const m = toEN(part).trim().match(/^(.+?)\s+(\d+)\s*:\s*(.*)$/);
+  const m = toEN(stripSuffix(part)).trim().match(/^(.+?)\s+(\d+)\s*:\s*(.*)$/);
   if (!m) return null;
   const book = findBook(m[1]);
   if (!book) return null;
