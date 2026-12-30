@@ -27,7 +27,8 @@ function findBook(bookRaw) {
 
 // «٨٩: ٥، ١٥» · «١: ١٢-١٨، ٢: ١-١٠» · «٨: ١٩-٩: ٢٤»
 function parseNumbers(numRaw, where, problems) {
-  const s = toEN(numRaw).trim().replace(/،/g, ',');
+  /* ٣٠ ديسمبر ٢٠٢٦: لاحقة ساعة بين قوسين في آخر المرجع مش جزء من الأعداد. */
+  const s = toEN(String(numRaw).replace(/\s*\([^)]*\)\s*$/, '')).trim().replace(/،/g, ',');
   const chapters = new Set();
   const verses = [];
   const segs = s.split(',').map(x => x.trim()).filter(Boolean);

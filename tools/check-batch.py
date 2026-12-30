@@ -204,8 +204,15 @@ def book_ids(nm):
         if ids: return ids
     return set()
 
+def _strip_ref_suffix(ref):
+    """٣٠ ديسمبر ٢٠٢٦: لاحقة الساعة بين قوسين في آخر المرجع («… 105: 23 (عشية)»)
+    بيانات مصاحبة مش جزء من المرجع."""
+    return re.sub(r'\s*\([^)]*\)\s*$', '', str(ref or '')).strip()
+
+
 def ref_parts(ref):
     """السفر والأصحاح والآية من المرجع نفسه (اسم السفر مطبَّع ← رقمه)"""
+    ref = _strip_ref_suffix(ref)
     head = ref.split(':')[0]
     m = re.search(r'(\d+)\s*:\s*(\d+)', to_en(ref))
     if not m: return (None, None, None)
