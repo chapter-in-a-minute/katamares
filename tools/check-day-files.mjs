@@ -140,6 +140,39 @@ function refInside(itemRef, dayRef) {
     a.ranges.every(([c, v1, v2]) => b.ranges.some(([d, w1, w2]) => c === d && v1 >= w1 && v2 <= w2))));
 }
 
+/* ٣٠ ديسمبر ٢٠٢٦ (اعتماد المالك ١٠:١٧ م): عنصر «حكاية …» الثامن.
+   المسموح بضبطه: عنصر واحد إضافي (رقم ٨) في آخر items، اسمه وعنوانه يبدأوا «حكاية »،
+   وخانته = خانة «إنجيل القداس» في نفس العظة، وآيته = آية عنصر «إنجيل القداس» نفسه.
+   في أيام البصخة اللي مفيهاش «إنجيل القداس»: آيته لازم تطابق آية عنصر موجود في نفس العظة
+   وخانته = خانة العنصر ده.
+   ممنوع: عنصر تاسع · عنصر ثامن مش «حكاية » · آية مش مطابقة · أي تكرار خانة تاني. */
+const HEKAYA_PREFIX = 'حكاية ';
+function hekayaOk(its, expect, dayRefs) {
+  const last = its[its.length - 1];
+  if (!last) return false;
+  if (!String(last.name || '').startsWith(HEKAYA_PREFIX)) return false;
+  if (!String(last.title || '').startsWith(HEKAYA_PREFIX)) return false;
+  const base = its.slice(0, -1);
+  const slots = base.map(x => String(x.slot || '').trim());
+  if (slots.length - new Set(slots).size > 1) return false;   /* السبعة الأصلية: تكرار واحد كحد أقصى (نفس قاعدة الشكل الجديد) */
+  const lastSlot = String(last.slot || '').trim();
+  const lastRef = String(last.ref || '').trim();
+  if (!lastSlot || !lastRef) return false;
+  /* أيام مالهاش قراءات في goals: مفيش مدى نتحقق بيه، فبنشترط بس إن الخانة تكون
+     «إنجيل القداس» (أو خانة موجودة فعلًا في العظة) والسبعة الأصلية من غير تكرار. */
+  if (!expect || !dayRefs) return lastSlot === 'إنجيل القداس' || slots.includes(lastSlot);
+  /* الخانة المطلوبة: «إنجيل القداس» لو موجودة في قراءات اليوم، وإلا أي قراءة في اليوم آيتها بتغطي آية العنصر */
+  const gi = expect.indexOf('إنجيل القداس');
+  if (gi > -1) {
+    if (lastSlot !== 'إنجيل القداس') return false;
+    return refInside(lastRef, dayRefs[gi]);
+  }
+  for (let j = 0; j < expect.length; j++) {
+    if (refInside(lastRef, dayRefs[j])) return lastSlot === expect[j];
+  }
+  return false;
+}
+function isHekayaItem(it) { return String(it && it.title || '').startsWith(HEKAYA_PREFIX) || String(it && it.name || '').startsWith(HEKAYA_PREFIX); }
 const REQ = ['slot', 'ref', 'v', 'x'];
 const OPEN_COUNT = new Set(['2027-04-26', '2027-04-27', '2027-04-28', '2027-04-29', '2027-04-30',
   /* 2028: أيام البصخة بنفس شكل ٢٠٢٧ بالساعات (قرار المالك ١٧ ديسمبر) */
@@ -231,7 +264,8 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
         if (missing.length) add(`خانات ناقصة: ${missing.join(' · ')}`, { sermon: si + 1 });
       } else if (OPEN_COUNT.has(key)) {
         if (its.length < 1) add('عظة فاضية — صفر عناصر', { sermon: si + 1 });
-      } else if (its.length !== expectedItems) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
+      } else if (its.length !== expectedItems && !(its.length === expectedItems + 1 && hekayaOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null))) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
+      else if (its.length === expectedItems + 1 && !hekayaOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null)) add('عنصر ثامن مش «حكاية » مطابقة لإنجيل القداس', { sermon: si + 1 });
       const slots = its.map(it => String(it.slot || '').trim());
       /* ١٩ ديسمبر ٢٠٢٦ · قرار المالك: الشكل الجديد للعظات (العنصر فيه حقل k) بيختار ٧ آيات
          من قراءات اليوم بحرية، فممكن آيتين من نفس الخانة لما آيات اليوم ما تكفيش ٤٩ خانة مختلفة.
@@ -241,12 +275,20 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
       /* قرار المالك ١٩ ديسمبر: أيام البصخة (OPEN_COUNT) مستثناة من فحص الشكل الجديد كمان —
          عدد العناصر والخانات المكررة، لأن البصخة بتتقرا بالساعات وبتكرر الخانة بشكل مقصود. */
       if (isNewShape && !OPEN_COUNT.has(key)) {
-        if (its.length !== expectedItems) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
+        if (its.length !== expectedItems && !(its.length === expectedItems + 1 && hekayaOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null))) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
         if (expect) {
           const bad = slots.filter(sl => !expect.includes(sl));
           if (bad.length) add(`خانات مش من خانات اليوم: ${[...new Set(bad)].join(' · ')}`, { sermon: si + 1 });
           const dups = slots.length - new Set(slots).size;
-          if (dups > 1) add(`خانة مكررة أكتر من مرة في العظة (${dups} تكرار)`, { sermon: si + 1 });
+          const hekayaSlots = new Set(its.filter(isHekayaItem).map(it => String(it.slot || '').trim()));
+          /* الزيادة المسموحة في التكرار: تكرار واحد بس، وسببه عنصر «حكاية …» وخانته إنجيل القداس.
+             أي تكرار في السبعة الأصلية بيتحاسب بقاعدة الشكل الجديد (١ كحد أقصى) زي ما هو. */
+          const baseSlots = slots.slice(0, -1);
+          const baseDups = baseSlots.length - new Set(baseSlots).size;
+          const hekayaSlot = String(its[its.length - 1] && its[its.length - 1].slot || '').trim();
+          const hekayaDupOk = (slots.length === expectedItems + 1 && hekayaOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null) &&
+            dups <= baseDups + 1 && hekayaSlot === 'إنجيل القداس');
+          if (dups > 1 && !hekayaDupOk) add(`خانة مكررة أكتر من مرة في العظة (${dups} تكرار)`, { sermon: si + 1 });
         }
       }
       /* أيام البصخة: الساعة الواحدة فيها أكتر من قراءة بنفس اسم الخانة، فالتكرار مقصود ومش بنفحصه */
