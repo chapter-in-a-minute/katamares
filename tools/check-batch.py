@@ -9,6 +9,36 @@ def to_en(s): return ''.join(str(AR.index(c)) if c in AR else c for c in str(s))
 DIA = re.compile(r'[\u064B-\u0652\u0670\u0640]')
 WS = re.compile(r'[\s\u00A0\u1680\u2000-\u200F\u2028\u2029\u202F\u205F\u3000\uFEFF]+')
 
+# ---- أسماء الآباء المعتمدة (٣٠ ديسمبر ٢٠٢٦) ----
+APPROVED_FATHERS = [
+    'القمص تادرس يعقوب ملطي', 'تادرس يعقوب ملطي',
+    'البابا شنودة الثالث', 'قداسة البابا شنودة الثالث', 'شنودة الثالث',
+    'يوحنا الذهبي الفم', 'القديس يوحنا الذهبي الفم', 'الذهبي الفم',
+    'كيرلس الكبير', 'القديس كيرلس الكبير', 'القديس كيرلس السكندري',
+    'أثناسيوس الرسولي', 'القديس أثناسيوس', 'أثناسيوس',
+    'الأنبا متى المسكين', 'متى المسكين',
+    'أنطونيوس فكري', 'الأنبا بيشوي', 'بيشوي',
+    'الموسوعة الكنسية', 'الموسوعة الكنسية لتفسير العهد القديم',
+]
+_FATHER_TITLE = re.compile(r'^(?:ال)?(?:قمص|أنبا|الأنبا|قديس|القديس|بابا|البابا|أبونا|الأب|الشماس|الشمامسة)\s+')
+
+
+def starts_with_full_father(src):
+    """بداية السند لازم تكون اسم أب كامل: إما من القايمة المعتمدة، أو لقب + كلمتين على الأقل."""
+    s = (src or '').strip()
+    if not s:
+        return False
+    for name in APPROVED_FATHERS:
+        if s.startswith(name):
+            return True
+    m = _FATHER_TITLE.match(s)
+    if not m:
+        return False
+    rest = s[m.end():]
+    words = [w for w in re.split(r'[\s،,.:()\[\]]+', rest) if w]
+    return len(words) >= 2
+
+
 def norm_ws(s):
     """تطبيع الفراغ فقط: كل أنواع المسافات والأسطر ← مسافة واحدة، وشيل الأطراف."""
     return WS.sub(' ', str(s)).strip()
@@ -648,13 +678,15 @@ def main(days):
                     if f and src.count(f) > 1:
                         bad(day, 'مصدر-مكرر', src)
                     BASE = 'القمص تادرس يعقوب ملطي'
+                    # ٣٠ ديسمبر ٢٠٢٦ (قرار المالك): مش شرط يكون ملطي. أي أب بالاسم الكامل
+                    # مقبول كبداية للسند، وملطي بيفضل الأول لما النص بتاعه.
+                    if f and not starts_with_full_father(src):
+                        bad(day, 'مصدر-بلا-اسم', src)
                     if re.search(r'(مجموعة\s*"|صورة\s*\(|صور\s+سفر|St-Takla|صورة في موقع|أيقونة)', mine[:80]):
                         bad(day, 'سند-وصف-صورة', it['ref'])
                     if mine.count('تادرس') > 1:
                         bad(day, 'سند-اسم-مكرر', 'اسم الأب متكرر جوّه الاقتباس')
                     if f and not src.startswith(f):
-                        bad(day, 'مصدر-بلا-اسم', src)
-                    if f and f != BASE and not src.startswith(BASE):
                         bad(day, 'مصدر-بلا-اسم', src)
                     if f and f != BASE and 'نقلًا عن' not in src:
                         bad(day, 'مصدر-بلا-نقل', src)
