@@ -153,7 +153,7 @@
    • التنقّل شبكة-الأول، والكاش بديل أوفلاين.
    • كل حاجة الصفحة بتطلبها بتتخزّن بمفتاحها بالظبط، فالأوفلاين كامل بعد أول زيارة.
    ═══════════════════════════════════════════════════════════════════ */
-const BUILD = 'katamares-20261231-1539';
+const BUILD = 'katamares-20261231-1540';
 const CACHE = 'kat-' + BUILD;                    /* اسم الكاش = اسم البيلد */
 const HOME = '/katamares/';
 const HOME_HTML = HOME + 'index.html';
@@ -161,20 +161,20 @@ const OWN_PREFIXES = ['kat-'];         /* بادئات كاشات التطبيق
 const KEEP = ['katdata1', 'sw-heal'];                     /* كاشات مش مربوطة بالبيلد: بيانات/صور/علامة الإصلاح */
 const SHELL = [
   '/shared/ui/family-nav.js?v=fn1-20261231-1145',
-  './', 'index.html', 'data/synaxarium.json', 'app.js?v=katamares-20261231-1539', 'appbar.css?v=kat-20261220-2207',
+  './', 'index.html', 'data/synaxarium.json', 'app.js?v=katamares-20261231-1540', 'appbar.css?v=kat-20261220-2207',
   'appbar.js?v=kat-20261220-2207', 'bar.css?v=kat-20261225-0645',
-  'ch.css?v=katamares-20261231-1539', 'coptic.js?v=kat-20261220-2207',
+  'ch.css?v=katamares-20261231-1540', 'coptic.js?v=kat-20261220-2207',
   'seasons.js?v=kat-20261220-2207', 'dark-fix.css?v=20261217-dark1', 'kt8.css?v=1',
   'kt9.css?v=1', 'style.css?v=kat-20261227-perf1', 'lite.css', 'lite.js',
-  'print.css?v=katamares-20261231-1539', 'print.js?v=katamares-20261231-1539', 'print.html',
+  'print.css?v=katamares-20261231-1540', 'print.js?v=katamares-20261231-1540', 'print.html',
   'v7.css?v=v7-20261220-1150', 'v7.js?v=v7-20261220-1150', 'vcons.css?v=1',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
   'icons/favicon-32.png', 'fonts/amiri400.woff2', 'fonts/amiri700.woff2',
   'fonts/ruqaa400.woff2', 'fonts/ruqaa700.woff2', 'fonts/naskh.woff', 'fonts/kufi.woff',
   '/shared/datewheel.css?v=capsule-20261228', '/shared/datewheel.js?v=capsule-20261228',
-  '/shared/ui/base.css?v=katamares-20261231-153924',
-  '/shared/ui/components.css?v=katamares-20261231-153924',
-  '/shared/ui/tokens.css?v=katamares-20261231-153924',
+  '/shared/ui/base.css?v=katamares-20261231-154024',
+  '/shared/ui/components.css?v=katamares-20261231-154024',
+  '/shared/ui/tokens.css?v=katamares-20261231-154024',
   '/shared/ui/curtain-unified.css?v=cu2-20261225-0355',
   '/shared/ui/curtain-unified.js?v=cu9-20261225-2110',
   '/shared/ui/wheel.css?v=whl31-20261225-1225', '/shared/ui/wheel.js?v=whl31-20261225-1225',
@@ -400,7 +400,10 @@ async function asset(req, url) {
   var hit = null;
   try { hit = await c.match(req); } catch (e) { }
   if (hit) return hit;
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return missFor(url);
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    var off = await anyCached(url);
+    return off || missFor(url);
+  }
   try {
     var res = await fetch(fresh(req));
     if (res && res.ok && res.type === 'basic') {
@@ -408,7 +411,29 @@ async function asset(req, url) {
       return res;
     }
   } catch (e) { }
-  return missFor(url);
+  try {
+    var res2 = await fetch(fresh(req));
+    if (res2 && res2.ok && res2.type === 'basic') {
+      try { await c.put(req, res2.clone()); } catch (e) { }
+      return res2;
+    }
+  } catch (e) { }
+  var near = await anyCached(url);
+  return near || missFor(url);
+}
+/* ٣١ ديسمبر ٢٠٢٦: مفتاح مش موجود والشبكة فشلت → أقرب نسخة مخزّنة من نفس المسار
+   من كاش البيلد الحالي، بدل رد فاضي (سكربت فاضي = تطبيق أبيض من غير أي خطأ). */
+async function anyCached(url, cacheName) {
+  try {
+    var target = (url instanceof Request) ? new URL(url.url) : ((typeof url === 'string') ? new URL(url, self.location.href) : url);
+    var c = await caches.open(cacheName || CACHE);
+    var keys = await c.keys();
+    for (var i = keys.length - 1; i >= 0; i--) {
+      var u; try { u = new URL(keys[i].url); } catch (e) { continue; }
+      if (u.pathname === target.pathname) { var hit = await c.match(keys[i]); if (hit) return hit; }
+    }
+  } catch (e) { }
+  return null;
 }
 function missFor(url) {
   var p = url.pathname;
