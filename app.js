@@ -2526,13 +2526,13 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
   /* ── CSS ── */
   function ensureCSS() {
     var s = document.getElementById('kt-orbs-css');
-    if (s && s.getAttribute('data-v') === '4') return;
+    if (s && s.getAttribute('data-v') === '5') return;
     if (!s) { s = document.createElement('style'); s.id = 'kt-orbs-css'; (document.head || document.documentElement).appendChild(s); }
     var CARD = 'var(--card,#FFFDF7)', GOLD = 'var(--gold,#C8A24A)', ACC = 'var(--acc,#6E1A24)', BG = 'var(--bg,#FFFDF7)';
     s.textContent = [
-      '.kt-fab{position:fixed;z-index:9999;left:12px;bottom:120px;width:52px;height:52px}',
+      '.kt-fab{position:fixed;z-index:9999;left:12px;bottom:120px;width:52px;height:52px;pointer-events:none}',
       '.kt-fab[hidden]{display:none!important}',
-      '.kt-f{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:inherit;font-size:23px;line-height:1;color:#f7efe1;background:#6E1A24;border:1px solid #C8A24A;box-shadow:0 12px 26px -14px rgba(110,26,36,.6),0 2px 6px rgba(110,26,36,.07);transition:transform .22s ease;-webkit-tap-highlight-color:transparent}',
+      '.kt-f{pointer-events:auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:inherit;font-size:23px;line-height:1;color:#f7efe1;background:#6E1A24;border:1px solid #C8A24A;box-shadow:0 12px 26px -14px rgba(110,26,36,.6),0 2px 6px rgba(110,26,36,.07);transition:transform .22s ease;-webkit-tap-highlight-color:transparent}',
       '.kt-fab.open .kt-f{transform:rotate(45deg)}',
       '.kt-scrim{position:fixed;z-index:9998;inset:0;padding:0;margin:0;border:0;background:transparent;-webkit-tap-highlight-color:transparent}',
       '.kt-scrim[hidden]{display:none!important}',
@@ -2562,7 +2562,7 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
       '.kt-psz[aria-pressed="true"]{background:#6E1A24;color:#fbf3e6;border-color:#6E1A24}',
       '.kt-pgo{min-height:44px;border-radius:13px;border:1px solid rgba(200,162,74,.62);background:#6E1A24;color:#fbf3e6;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}'
     ].join('');
-    s.setAttribute('data-v', '4');
+    s.setAttribute('data-v', '5');
   }
 
   /* ── الواجهة ── */
@@ -2655,7 +2655,9 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
        فالزرارين ما يتلامسوش على أي مقاس، و«أعلى» مكانه ما بيتغيّرش. */
     var t = document.querySelector('.totop');
     var gap = 12;
-    var bottom = 24;
+    /* 31 Dec 2026: no .totop button in Katameros, so the fab fell back to
+       24px and covered the last card (48x52 of the Abrexis card). Fallback is now 120px. */
+    var bottom = 120;
     if (t) {
       var r = t.getBoundingClientRect();
       if (r && r.height) bottom = Math.round(window.innerHeight - r.top + gap);
