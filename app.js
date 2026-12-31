@@ -1714,8 +1714,10 @@ function setFromG(g) { cur = g; st.set('kat-last', ''); syncURL(g); render(); }
 function syncURL(g) {
   try {
     const u = new URL(location.href), t = today();
-    if (!g || (g.y === t.y && g.m === t.m && g.d === t.d)) u.searchParams.delete('d');
-    else u.searchParams.set('d', iso(g));
+    /* ٣١ ديسمبر ٢٠٢٦ (قرار المنسّق): التاريخ يفضل في العنوان دايمًا — أبونا بيبعت لينكات لأيام،
+       ولازم اللينك يوصّل لليوم. قبل كده «اليوم» كان بيتشال من العنوان فيرجع /katamares/ لوحده. */
+    if (g) u.searchParams.set('d', iso(g));
+    else u.searchParams.delete('d');
     const q = u.searchParams.toString();
     history.replaceState(history.state, '', u.pathname + (q ? '?' + q : '') + u.hash);
   } catch (_) { }
