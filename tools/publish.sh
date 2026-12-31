@@ -50,6 +50,13 @@ if [ "$SKIP_GATES" = 0 ] && [ -f tools/check-day-files.mjs ]; then
   [ -f tools/check-verse-counts.mjs ] && node tools/check-verse-counts.mjs | grep -o '"violations": [0-9]*' | head -1
 fi
 
+# بوابة where — إلزامية، مبتتخطّاش بـ--skip-gates
+SERMONS=$(echo $PATHS | tr ' ' '\n' | grep -E '^data/sermons/.+\.json$' | grep -v 'index.json' || true)
+if [ -n "$SERMONS" ]; then
+  echo "== ٣ب) بوابة where"
+  node tools/check-where.mjs $SERMONS || { echo "!! بوابة where رفضت — مفيش نشر" >&2; exit 5; }
+fi
+
 echo "== ٤) staging"
 FILES=""
 for p in $PATHS; do
