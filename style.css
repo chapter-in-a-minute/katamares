@@ -426,12 +426,12 @@ body:has(.zpan.on) .zfab{display:none!important}
 .zbtn.zdone{display:flex;align-items:center;justify-content:center;width:100%;margin-top:2px;background:var(--gold);border-color:var(--gold);color:#fff;line-height:1}
 :root[data-theme=dark] .zbtn.zdone{color:#1b1500}
 
-body{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
+body{padding-bottom:calc(196px + env(safe-area-inset-bottom,0px))!important}
 body:has(.bar) .zfab{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
 body:has(.bar) .totop{bottom:calc(142px + env(safe-area-inset-bottom,0px))!important}
 /* 31 Dec 2026: was 10px, which cancelled the 104px rule above and put content
    back under the fab. Bottom clearance is 120px = fab height + margin. */
-body{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
+body{padding-bottom:calc(196px + env(safe-area-inset-bottom,0px))!important}
 .zfab.hide{transform:translateY(calc(100% + 24px))!important;opacity:0!important;pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){.zfab{transition:none!important}}
 
