@@ -153,7 +153,7 @@
    • التنقّل شبكة-الأول، والكاش بديل أوفلاين.
    • كل حاجة الصفحة بتطلبها بتتخزّن بمفتاحها بالظبط، فالأوفلاين كامل بعد أول زيارة.
    ═══════════════════════════════════════════════════════════════════ */
-const BUILD = 'katamares-20261231-1652';
+const BUILD = 'katamares-20261231-1653';
 const CACHE = 'kat-' + BUILD;                    /* اسم الكاش = اسم البيلد */
 const HOME = '/katamares/';
 const HOME_HTML = HOME + 'index.html';
@@ -161,24 +161,26 @@ const OWN_PREFIXES = ['kat-'];         /* بادئات كاشات التطبيق
 const KEEP = ['katdata1', 'sw-heal'];                     /* كاشات مش مربوطة بالبيلد: بيانات/صور/علامة الإصلاح */
 const SHELL = [
   '/shared/ui/family-nav.js?v=fn1-20261231-1145',
-  './', 'index.html', 'data/synaxarium.json', 'app.js?v=katamares-20261231-1652', 'appbar.css?v=kat-20261220-2207',
+  './', 'index.html', 'data/synaxarium.json', 'app.js?v=katamares-20261231-1653', 'appbar.css?v=kat-20261220-2207',
   'appbar.js?v=kat-20261220-2207', 'bar.css?v=kat-20261225-0645',
-  'ch.css?v=katamares-20261231-1652', 'coptic.js?v=kat-20261220-2207',
+  'ch.css?v=katamares-20261231-1653', 'coptic.js?v=kat-20261220-2207',
   'seasons.js?v=kat-20261220-2207', 'dark-fix.css?v=20261217-dark1', 'kt8.css?v=1',
   'kt9.css?v=1', 'style.css?v=kat-20261227-perf1', 'lite.css', 'lite.js',
-  'print.css?v=katamares-20261231-1652', 'print.js?v=katamares-20261231-1652', 'print.html',
+  'print.css?v=katamares-20261231-1653', 'print.js?v=katamares-20261231-1653', 'print.html',
   'v7.css?v=v7-20261220-1150', 'v7.js?v=v7-20261220-1150', 'vcons.css?v=1',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
   'icons/favicon-32.png', 'fonts/amiri400.woff2', 'fonts/amiri700.woff2',
   'fonts/ruqaa400.woff2', 'fonts/ruqaa700.woff2', 'fonts/naskh.woff', 'fonts/kufi.woff',
   '/shared/datewheel.css?v=capsule-20261228', '/shared/datewheel.js?v=capsule-20261228',
-  '/shared/ui/base.css?v=katamares-20261231-165224',
-  '/shared/ui/components.css?v=katamares-20261231-165224',
-  '/shared/ui/tokens.css?v=katamares-20261231-165224',
+  '/shared/ui/base.css?v=katamares-20261231-165324',
+  '/shared/ui/components.css?v=katamares-20261231-165324',
+  '/shared/ui/tokens.css?v=katamares-20261231-165324',
   '/shared/ui/curtain-unified.css?v=cu2-20261225-0355',
   '/shared/ui/curtain-unified.js?v=cu9-20261225-2110',
   '/shared/ui/wheel.css?v=whl31-20261225-1225', '/shared/ui/wheel.js?v=whl31-20261225-1225',
-  '/boot-guard.js', '/build-watch.js?v=20261226-1700', '/update-pill.js?v=20261225-2340'
+  '/boot-guard.js', '/build-watch.js?v=20261226-1700', '/update-pill.js?v=20261225-2340',
+  /* ٣١ ديسمبر ٢٠٢٦: أصول مشتركة الصفحة بتطلبها ومش في التثبيت — أوفلاين بترجع فاضية */
+  '/shared/ui/fab-clearance.js', '/shared/ui/wide.js'
 ];
 
 /* كاش بيانات المحتوى: اسمه ثابت ومالوش علاقة بالبيلد، فملفات القراءات والسنكسار
@@ -472,3 +474,4 @@ self.addEventListener('fetch', function (e) {
   if (url.pathname.indexOf('/data/') !== -1) { e.respondWith(dataAsset(req, url)); return; }
   e.respondWith(asset(req, url));
 });
+
