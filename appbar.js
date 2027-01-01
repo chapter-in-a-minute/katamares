@@ -120,7 +120,11 @@
       var y = scrollY();
       var hh = H ? H.offsetHeight : 0;
       if (H) {
-        if (y > 8) H.classList.add('appbar-scrolled'); else H.classList.remove('appbar-scrolled');
+        /* ١ يناير ٢٠٢٧ — «تقطيع» في الشريط: الكلاس كان بيتكتب مع كل فريم سكرول (٧٤ مرة في ٣ ثواني).
+           بقى بحدّين مختلفين (hysteresis): يتضاف عند ١٦px ويتشال عند ٤px، ومش بيتكتب لو حالته هي هي. */
+        var sc = H.classList.contains('appbar-scrolled');
+        if (!sc && y > 16) H.classList.add('appbar-scrolled');
+        else if (sc && y < 4) H.classList.remove('appbar-scrolled');
       }
       var dy = y - lastY;
       if (y <= 6) show();
