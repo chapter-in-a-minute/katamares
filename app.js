@@ -2794,12 +2794,21 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
        بيسيبها ظاهرة لحد ١٥٠٠ms (وميض الأيقونات اللي أبونا شافه). بنشغّل hideDups في أول
        فريم بعد أي تغيير — قبل الرسم — فالستارة ثابتة من أول لحظة. */
     try {
-      var hdRaf = 0;
+      /* ١ يناير ٢٠٢٧ — «تقطيع» في رئيسية عظات يومية: hideDups بتكتب style، والمراقب ده كان
+         شايف style/class، فبتتنادى تاني كل فريم وتخفي/تظهر خلية في الستارة ٦٠ مرة في الثانية
+         (قياس: ١٥٠ كتابة + ١٥٠ إزالة في ٢٫٥ ثانية، و٣٧١ تغيير style في ٣ ثواني سكون).
+         بقى بيتنادى على تغيير التركيب بس (childList + علامات الخلايا)، ومع حارس إعادة دخول.
+         الحاجة الوحيدة اللي كانت محتاجة style/class هي وميض الأيقونات بعد إعادة بناء الستارة،
+         والبناء نفسه بيولّد childList — فالتغطية زي ما هي. */
+      var hdRaf = 0, hdBusy = false;
       var hdSoon = function () {
-        if (hdRaf) return;
-        hdRaf = requestAnimationFrame(function () { hdRaf = 0; try { hideDups(); } catch (e) { } });
+        if (hdRaf || hdBusy) return;
+        hdRaf = requestAnimationFrame(function () {
+          hdRaf = 0; hdBusy = true;
+          try { hideDups(); } catch (e) { } finally { hdBusy = false; }
+        });
       };
-      new MutationObserver(hdSoon).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'data-cu-cell', 'data-cu-role', 'hidden'] });
+      new MutationObserver(hdSoon).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-cu-cell', 'data-cu-role', 'hidden'] });
     } catch (e) { }
     setInterval(function () { if (!document.querySelector('.kt-fab')) { fab = null; build(); } try { hideDups(); } catch (e) { } }, 1500);
   }
