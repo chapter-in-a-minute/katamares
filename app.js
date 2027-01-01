@@ -3,8 +3,8 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 /* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
-window.__rdBuild = 'katamares-20270101-124755';
-try { document.documentElement.dataset.rdJs = 'katamares-20270101-124755'; } catch (e) {}
+window.__rdBuild = 'katamares-20270101-125003';
+try { document.documentElement.dataset.rdJs = 'katamares-20270101-125003'; } catch (e) {}
 
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
