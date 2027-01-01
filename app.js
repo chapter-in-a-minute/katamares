@@ -2531,6 +2531,7 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
     var CARD = 'var(--card,#FFFDF7)', GOLD = 'var(--gold,#C8A24A)', ACC = 'var(--acc,#6E1A24)', BG = 'var(--bg,#FFFDF7)';
     s.textContent = [
       '.kt-fab{position:fixed;z-index:9999;left:12px;bottom:120px;width:52px;height:52px;pointer-events:none}',
+      '.kt-orbs,.kt-c{pointer-events:auto}',
       '.kt-fab[hidden]{display:none!important}',
       '.kt-f{pointer-events:auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:inherit;font-size:23px;line-height:1;color:#f7efe1;background:#6E1A24;border:1px solid #C8A24A;box-shadow:0 12px 26px -14px rgba(110,26,36,.6),0 2px 6px rgba(110,26,36,.07);transition:transform .22s ease;-webkit-tap-highlight-color:transparent}',
       '.kt-fab.open .kt-f{transform:rotate(45deg)}',
