@@ -3,8 +3,8 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 /* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
-window.__rdBuild = 'katamares-20270101-130535';
-try { document.documentElement.dataset.rdJs = 'katamares-20270101-130535'; } catch (e) {}
+window.__rdBuild = 'katamares-20270101-132429';
+try { document.documentElement.dataset.rdJs = 'katamares-20270101-132429'; } catch (e) {}
 
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
@@ -1921,6 +1921,61 @@ function warmOffline(opts) {
           /* سنكسار الشهور: ملفات /saints/ على جذر الموقع — بتتخزن في كاش التطبيق عشان تشتغل أوفلاين */
           for (const f of Object.keys(SAINT_F).map(k => SAINT_F[k])) { try { await cachedJson('/saints/' + f); } catch (_) { } }
         }
+
+/* ===== ١ يناير ٢٠٢٧: تسخين ملفات آيات قراءات اليوم =====
+   الأوفلاين كان بيعتمد على verses.json (٨.٥ ميجا) اللي مش بيتنزّل على 3G أصلًا،
+   وملفات data/verses/<سفر>.json ما كانتش بتتسخّن غير لو المستخدم فتح القراءة بنفسه. */
+const VBOOK_BUDGET = 3 * 1024 * 1024;
+const VBOOK_QUEUE = 'kt-vbooks-queue';
+function booksOfDay(key) {
+  const out = [];
+  try {
+    if (!D || !D.blocks || !D.days) return out;
+    const parts = key.split('-').map(Number);
+    const g = { y: parts[0], m: parts[1], d: parts[2] };
+    if (!inRange(g)) return out;
+    const idx = dayIndex(g);
+    if (idx < 0 || idx >= D.days.length) return out;
+    const blk = D.blocks[D.days[idx]];
+    if (!blk || !blk[2]) return out;
+    for (const sec of blk[2]) for (const sub of (sec[1] || [])) for (const rd of (sub[1] || []))
+      for (const p of (rd[2] || [])) if (p && p[0] != null && out.indexOf(+p[0]) < 0) out.push(+p[0]);
+  } catch (_) { }
+  return out;
+}
+async function warmDayBooks(dayKeys) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  const want = [];
+  for (const k of dayKeys) for (const b of booksOfDay(k)) if (want.indexOf(b) < 0) want.push(b);
+  if (!want.length) return;
+  let queue = [];
+  try { queue = JSON.parse(localStorage.getItem(VBOOK_QUEUE) || '[]') || []; } catch (_) { queue = []; }
+  const all = want.concat(queue.filter(b => want.indexOf(b) < 0));
+  const todo = [];
+  for (const b of all) {
+    const u = DB + 'data/verses/' + b + '.json';
+    let hit = null;
+    try { hit = await caches.match(u, { ignoreSearch: true }); } catch (_) { }
+    if (hit) continue;
+    todo.push({ b: b, u: u });
+  }
+  if (!todo.length) { try { localStorage.removeItem(VBOOK_QUEUE); } catch (_) { } return; }
+  const sized = [];
+  for (const t of todo) {
+    let n = 0;
+    try { const h = await fetch(t.u, { method: 'HEAD', cache: 'no-cache' }); n = +(h.headers.get('Content-Length') || 0); } catch (_) { n = 0; }
+    sized.push({ b: t.b, u: t.u, n: n });
+  }
+  sized.sort((a, b) => a.n - b.n);
+  let used = 0; const rest = [];
+  for (const s of sized) {
+    if (s.n && used + s.n > VBOOK_BUDGET) { rest.push(s.b); continue; }
+    used += s.n;
+    try { await fetch(s.u); } catch (_) { }
+  }
+  try { localStorage.setItem(VBOOK_QUEUE, JSON.stringify(rest)); } catch (_) { }
+}
+
         try { await fetch(DB + 'data/sermons/index.json'); } catch (_) { }
         for (const k of dayKeys) {
           const url = DB + 'data/sermons/' + k + '.json';
@@ -1929,6 +1984,7 @@ function warmOffline(opts) {
           }
           try { await fetch(url); } catch (_) { }
         }
+        try { await warmDayBooks(dayKeys); } catch (_) { }
         warmDayKey = key;
         /* الأوفلاين الكامل: بعد نافذة اليوم ±٢ ننزّل أيام نافذة السنتين في الخلفية.
            ده اللي كان ناقص: sermAll موجودة من ١٢ ديسمبر بس مفيش حاجة بتنادي عليها،
