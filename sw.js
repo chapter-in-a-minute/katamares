@@ -162,7 +162,7 @@ const KEEP = ['katdata1', 'sw-heal'];                     /* كاشات مش م�
 const SHELL = [
   '/shared/ui/family-nav.js?v=fn1-20261231-1145',
   './', 'index.html', 'data/synaxarium.json', 'app.js?v=katamares-20270101-1667', 'appbar.css?v=kat-20261220-2207',
-  'appbar.js?v=kat-20261220-2207', 'bar.css?v=kat-20261225-0645',
+  'appbar.js?v=kat-20270101-1667', 'bar.css?v=kat-20261225-0645',
   'ch.css?v=katamares-20270101-1667', 'coptic.js?v=kat-20261220-2207',
   'seasons.js?v=kat-20261220-2207', 'dark-fix.css?v=20261217-dark1', 'kt8.css?v=1',
   'kt9.css?v=1', 'style.css?v=kat-20261227-perf1', 'lite.css', 'lite.js',
