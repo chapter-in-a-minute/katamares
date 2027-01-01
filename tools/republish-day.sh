@@ -51,7 +51,8 @@ assert len(set(qs))==len(qs), 'اقتباسات مكررة'
 # ١ يناير ٢٠٢٧: الشكل الجديد مالوش q/fa — بنشترطهم بس لو العنصر فيه q
 _req=[k for k in ('slot','ref','name','v') if not all(str(x.get(k) or '').strip() for x in its)]
 if any(x.get('q') for x in its):
-    _req += [k for k in ('q','fa') if not all(str(x.get(k) or '').strip() for x in its)]
+    # ١ يناير ٢٠٢٧ : بند القصة (isStory) مش اقتباس أبوي — مستثنى من شرط q/fa
+    _req += [k for k in ('q','fa') if not all(str(x.get(k) or '').strip() for x in its if not x.get('isStory'))]
 _miss=_req
 assert not _miss, 'حقول ناقصة في العناصر: %s'%_miss
 PY
