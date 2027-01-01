@@ -99,15 +99,18 @@ NEW=$(date +"katamares-%Y%m%d-%H%M")
 if [ "$DRY" = "1" ]; then
   say "  الستامب (لو نُشر): $OLD → $NEW"
 else
-  sed -i "s/$OLD/$NEW/g" sw.js index.html
+  # ١ يناير ٢٠٢٧ (بإذن الأب): app.js كان بيتساب على استامب قديم، فـrd-build-heal كان
+  # بيقارن data-rd (جديد) بـdataset.rdJs (قديم) ويمسح كاش التطبيق ويعمل reload كل فتحة.
+  sed -i "s/$OLD/$NEW/g" sw.js index.html app.js
   [ "$(stamp_old)" = "$NEW" ] || die "الستامب في sw.js ماتغيّرش"
   grep -qF "$NEW" index.html || die "الستامب في index.html ماتغيّرش"
+  grep -qF "$NEW" app.js || die "الستامب في app.js ماتغيّرش"
   say "  الستامب: $OLD → $NEW"
 fi
 
 # ٥) كوميت للملفات دي بس
-git add "data/sermons/$DAY.json" sw.js index.html
-git -c user.name="katamares-bot" -c user.email="bot@local" commit -q -m "$NEW: إعادة نشر $DAY فقط" -- "data/sermons/$DAY.json" sw.js index.html
+git add "data/sermons/$DAY.json" sw.js index.html app.js
+git -c user.name="katamares-bot" -c user.email="bot@local" commit -q -m "$NEW: إعادة نشر $DAY فقط" -- "data/sermons/$DAY.json" sw.js index.html app.js
 SHA=$(git rev-parse HEAD)
 say "  الكوميت: $SHA"
 git diff --stat HEAD~1 HEAD | sed 's/^/    /'
