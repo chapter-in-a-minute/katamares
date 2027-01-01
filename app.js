@@ -3,8 +3,8 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 /* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
-window.__rdBuild = 'katamares-20261229-1432';
-try { document.documentElement.dataset.rdJs = 'katamares-20261230-1190'; } catch (e) {}
+window.__rdBuild = 'katamares-20270101-114359';
+try { document.documentElement.dataset.rdJs = 'katamares-20270101-114359'; } catch (e) {}
 
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
@@ -1934,7 +1934,15 @@ function warmOffline(opts) {
            ده اللي كان ناقص: sermAll موجودة من ١٢ ديسمبر بس مفيش حاجة بتنادي عليها،
            فأي يوم بره ±٢ كان بيفتح فاضي أوفلاين (بلاغ أبونا ١٤ ديسمبر). */
         const cn = navigator.connection || {};
-        if (!cn.saveData && !/(^|-)2g$/.test(cn.effectiveType || '')) setTimeout(() => { sermAll(); }, 20000);
+        /* ١ يناير ٢٠٢٧: مفيش تحميل كامل تلقائي تاني — مرة واحدة في العمر، وعلى شبكة كويسة وبطارية كفاية */
+        const _slow = /(^|-)2g$|(^|-)3g$/.test(cn.effectiveType || '');
+        if (await sermAllDone() || cn.saveData || _slow) return;
+        let _battOk = true;
+        try {
+          if (navigator.getBattery) { const b = await navigator.getBattery(); _battOk = !(b && !b.charging && b.level < 0.2); }
+        } catch (_) { }
+        if (!_battOk) return;
+        setTimeout(() => { sermAll(); }, 20000);
       } finally { warming = false; }
     };
     warming = true;
@@ -1953,9 +1961,42 @@ try {
    بيمشي يوم ورا يوم بهدوء، بيتخطى اللي متخزن، ولو النت قطع بيقف ويكمّل في الفتحة اللي بعدها
    لأنه بيقرأ الكاش الأول. مفيش أي سؤال ومفيش استثناء saveData — في كل الحالات بينزّل. */
 let sermAllBusy = false;
+try {
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) {
+    if (e && e.data && e.data.type === 'kt-quota') { flagSet('quotaFail', 1); sermStatus('مساحة الجهاز اتملّت — التحميل وقف.'); }
+  });
+} catch (_) { }
+/* ١ يناير ٢٠٢٧ — التحميل الأوفلاين بقى مرة واحدة في العمر، بحصة تخزين، وبإيقاف عند امتلاء المساحة.
+   السبب: كان بينزل ٧٤ ميجا كل فتحة (٧٣١ ملف) من غير أي علامة إنه خلص. */
+const SERM_DONE_KEY = 'kt-serm-all-done-v1';
+const SERM_MIN_FREE = 250 * 1024 * 1024;
+/* العلامة في IndexedDB (بتتكتب على القرص فورًا) — وlocalStorage احتياط */
+function idbOpen() { return new Promise(function (res, rej) { try { var r = indexedDB.open('kt-offline', 1); r.onupgradeneeded = function () { try { r.result.createObjectStore('flags'); } catch (_) { } }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; } catch (e) { rej(e); } }); }
+function flagGet(k) { return idbOpen().then(function (db) { return new Promise(function (res) { try { var g = db.transaction('flags', 'readonly').objectStore('flags').get(k); g.onsuccess = function () { res(g.result); }; g.onerror = function () { res(null); }; } catch (_) { res(null); } }); }).catch(function () { return null; }); }
+function flagSet(k, v) { return idbOpen().then(function (db) { return new Promise(function (res) { try { var tx = db.transaction('flags', 'readwrite'); tx.objectStore('flags').put(v, k); tx.oncomplete = function () { res(true); }; tx.onerror = function () { res(false); }; } catch (_) { res(false); } }); }).catch(function () { return false; }); }
+async function sermAllDone() { if (await flagGet('sermAll') === 1) return true; try { return localStorage.getItem(SERM_DONE_KEY) === '1'; } catch (_) { return false; } }
+async function sermAllMark() { await flagSet('sermAll', 1); try { localStorage.setItem(SERM_DONE_KEY, '1'); } catch (_) { } }
+function sermStatus(msg) {
+  try {
+    var el = document.getElementById('kt-serm-note');
+    if (el) { el.textContent = msg || ''; el.hidden = !msg; }
+    if (msg) console.warn('[sermAll] ' + msg);
+  } catch (_) { }
+}
 function sermProgLine() { /* السطر المرئي اتشال بطلب أبونا ١٢ ديسمبر — التنزيل شغال في الخلفية */ }
 async function sermAll() {
   if (sermAllBusy || navigator.onLine === false) return;
+  if (await sermAllDone()) return;
+  if (await flagGet('quotaFail') === 1) { sermStatus('مساحة الجهاز اتملّت قبل كده — التحميل موقوف.'); return; }
+  /* الحصة والمساحة قبل أي تنزيل */
+  try {
+    if (navigator.storage && navigator.storage.persist) { try { await navigator.storage.persist(); } catch (_) { } }
+    if (navigator.storage && navigator.storage.estimate) {
+      const est = await navigator.storage.estimate();
+      const free = (est.quota || 0) - (est.usage || 0);
+      if (free > 0 && free < SERM_MIN_FREE) { sermStatus('مش فاضل مساحة كفاية للتحميل الأوفلاين — محتاج ٢٥٠ ميجا فاضية.'); return; }
+    }
+  } catch (_) { }
   sermAllBusy = true;
   try {
     const idx = await smIndex();
@@ -1967,16 +2008,30 @@ async function sermAll() {
        عشان أبونا يفتح أي يوم بيبنيه دلوقتي (٢٠٢٨) من الموبايل من غير نت. الحجم ~٦٠ ميجا. */
     const keys = [...idx.keys()].sort().filter(k => { const y = +String(k).slice(0, 4); return y === Y || y === Y + 1 || y === Y + 2; });
     const has = async k => { try { return !!(await caches.match(DB + 'data/sermons/' + k + '.json', { ignoreSearch: true })); } catch (_) { return false; } };
-    let done = 0;
+    let done = 0, broke = false;
     for (const k of keys) if (await has(k)) done++;
     sermProgLine(done, keys.length);
     for (const k of keys) {
-      if (navigator.onLine === false) break;
+      if (navigator.onLine === false) { broke = true; break; }
       if (await has(k)) continue;
-      try { const r = await fetch(DB + 'data/sermons/' + k + '.json'); if (!r || !r.ok) break; } catch (_) { break; }
+      try {
+        const r = await fetch(DB + 'data/sermons/' + k + '.json');
+        if (!r || !r.ok) { broke = true; break; }
+      } catch (e) {
+        if (e && (e.name === 'QuotaExceededError' || /quota/i.test(String(e)))) {
+          sermStatus('مساحة الجهاز اتملّت — التحميل وقف وهيكمّل لما تفضى مساحة.');
+        }
+        broke = true; break;
+      }
       done++; sermProgLine(done, keys.length);
       await new Promise(r => setTimeout(r, 100));          /* دفعات صغيرة: ما نزحمش الشبكة ولا الواجهة */
     }
+    /* ١ يناير ٢٠٢٧: العلامة مش على عدد الـfetch — على قراءة الكاش الفعلية.
+       الـfetch بيرجع ٢٠٠ حتى لو الـSW فشل في التخزين (حصة/خطأ)، فالعدّاد لوحده بيكذب. */
+    let missing = 0;
+    for (const k of keys) { if (!(await has(k))) missing++; }
+    if (!broke && missing === 0 && keys.length) { await sermAllMark(); sermStatus(''); }
+    else sermStatus('التحميل ناقص ' + missing + ' ملف من ' + keys.length + ' — هيكمّل في الفتحة الجاية.');
   } catch (_) { } finally { sermAllBusy = false; }
 }
 
@@ -2057,7 +2112,7 @@ async function init() {
   render();
   loadExtras();                            /* التأملات والعظات بعد أول رسم، مش قبله */
   warmOffline();                           /* تسخين ملفات القراءات والسنكسار بهدوء بعد الفتح */
-  setTimeout(sermAll, 25000);               /* تنزيل العظات في الخلفية بعد ما الصفحة تستقر — كان ٦ ثواني فبيزاحم فتح التطبيق على النت البطيء */
+  /* ١ يناير ٢٠٢٧: اتشال — كان بينزّل ٧٤ ميجا كل فتحة بلا أي شرط. التحميل بقى من warmOffline بشرطه + علامة مرة واحدة. */
   fitDayBtn();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDayBtn);
   const sq = new URLSearchParams(location.search).get('serm');       // رابط مباشر لعظة: ?serm=3

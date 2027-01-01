@@ -153,7 +153,7 @@
    • التنقّل شبكة-الأول، والكاش بديل أوفلاين.
    • كل حاجة الصفحة بتطلبها بتتخزّن بمفتاحها بالظبط، فالأوفلاين كامل بعد أول زيارة.
    ═══════════════════════════════════════════════════════════════════ */
-const BUILD = 'katamares-20270101-1683';
+const BUILD = 'katamares-20270101-114359';
 const CACHE = 'kat-' + BUILD;                    /* اسم الكاش = اسم البيلد */
 const HOME = '/katamares/';
 const HOME_HTML = HOME + 'index.html';
@@ -161,20 +161,20 @@ const OWN_PREFIXES = ['kat-'];         /* بادئات كاشات التطبيق
 const KEEP = ['katdata1', 'sw-heal'];                     /* كاشات مش مربوطة بالبيلد: بيانات/صور/علامة الإصلاح */
 const SHELL = [
   '/shared/ui/family-nav.js?v=fn1-20261231-1145',
-  './', 'index.html', 'data/synaxarium.json', 'app.js?v=katamares-20270101-1683', 'appbar.css?v=kat-20261220-2207',
+  './', 'index.html', 'data/synaxarium.json', 'app.js?v=katamares-20270101-114359', 'appbar.css?v=kat-20261220-2207',
   'appbar.js?v=kat-20270101-1667', 'bar.css?v=kat-20261225-0645',
-  'ch.css?v=katamares-20270101-1683', 'coptic.js?v=kat-20261220-2207',
+  'ch.css?v=katamares-20270101-114359', 'coptic.js?v=kat-20261220-2207',
   'seasons.js?v=kat-20261220-2207', 'dark-fix.css?v=20261217-dark1', 'kt8.css?v=1',
   'kt9.css?v=1', 'style.css?v=kat-20261227-perf1', 'lite.css', 'lite.js',
-  'print.css?v=katamares-20270101-1683', 'print.js?v=katamares-20270101-1683', 'print.html',
+  'print.css?v=katamares-20270101-114359', 'print.js?v=katamares-20270101-114359', 'print.html',
   'v7.css?v=v7-20261220-1150', 'v7.js?v=v7-20261220-1150', 'vcons.css?v=1',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
   'icons/favicon-32.png', 'fonts/amiri400.woff2', 'fonts/amiri700.woff2',
   'fonts/ruqaa400.woff2', 'fonts/ruqaa700.woff2', 'fonts/naskh.woff', 'fonts/kufi.woff',
-  '/shared/datewheel.css?v=capsule-20261228', '/shared/datewheel.js?v=capsule-20261228',
-  '/shared/ui/base.css?v=katamares-20270101-168324',
-  '/shared/ui/components.css?v=katamares-20270101-168324',
-  '/shared/ui/tokens.css?v=katamares-20270101-168324',
+  '/shared/datewheel.css?v=capsule-20261228-1215', '/shared/datewheel.js?v=capsule-20261228-1215',
+  '/shared/ui/base.css?v=katamares-20270101-114359',
+  '/shared/ui/components.css?v=katamares-20270101-114359',
+  '/shared/ui/tokens.css?v=katamares-20270101-114359',
   '/shared/ui/curtain-unified.css?v=cu2-20261225-0355',
   '/shared/ui/curtain-unified.js?v=cu9-20261225-2110',
   '/shared/ui/wheel.css?v=whl31-20261225-1225', '/shared/ui/wheel.js?v=whl31-20261225-1225',
@@ -190,6 +190,12 @@ const DATA_FILES = ['data/days.json', 'data/sermons/index.json'];
 const DATA_LATER = ['data/med.json', 'data/goals.json'];
 
 /* ملفات البيانات اللي الفتح محتاجها: بتتخزن مع التثبيت، والناقص بس (الكاش مش بيتغير مع البيلد). */
+/* ١ يناير ٢٠٢٧: فشل الحصة في cache.put ما يبقاش صامت — إشارة للصفحة + علامة في كاش */
+function isQuota(e) { return !!(e && (e.name === 'QuotaExceededError' || /quota/i.test(String((e && e.message) || e)))); }
+async function quotaFail(url) {
+  try { var c = await caches.open('sw-heal'); await c.put('/__quota-fail', new Response(JSON.stringify({ at: Date.now(), url: String(url || '').slice(-80) }))); } catch (_) { }
+  try { var cs = await self.clients.matchAll({ includeUncontrolled: true }); cs.forEach(function (cl) { try { cl.postMessage({ type: 'kt-quota' }); } catch (_) { } }); } catch (_) { }
+}
 async function seedData() {
   try {
     var d = await caches.open(DATA_CACHE);
@@ -215,7 +221,7 @@ async function dataAsset(req, url) {
   try {
     var res = await fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }));
     if (res && res.ok && res.type === 'basic') {
-      try { var d2 = await caches.open(DATA_CACHE); await d2.put(req, res.clone()); } catch (e) { }
+      try { var d2 = await caches.open(DATA_CACHE); await d2.put(req, res.clone()); } catch (e) { if (isQuota(e)) await quotaFail(req.url); }
       return res;
     }
   } catch (e) { }
@@ -440,14 +446,14 @@ async function asset(req, url) {
   try {
     var res = await fetch(fresh(req));
     if (res && res.ok && res.type === 'basic') {
-      try { await c.put(req, res.clone()); } catch (e) { }
+      try { await c.put(req, res.clone()); } catch (e) { if (isQuota(e)) await quotaFail(req.url); }
       return res;
     }
   } catch (e) { }
   try {
     var res2 = await fetch(fresh(req));
     if (res2 && res2.ok && res2.type === 'basic') {
-      try { await c.put(req, res2.clone()); } catch (e) { }
+      try { await c.put(req, res2.clone()); } catch (e) { if (isQuota(e)) await quotaFail(req.url); }
       return res2;
     }
   } catch (e) { }
