@@ -38,6 +38,13 @@ for (const p of paths) {
   if (!old) { console.log(`   ${p}: ملف جديد — مفيش نسخة قديمة`); continue; }
   const A = items(old);
   const B = items(JSON.parse(fs.readFileSync(p, 'utf8')));
+  /* ١ يناير ٢٠٢٧ (قرار الأب): اليوم اللي كل عناصره بلا where = شكل جديد بلا سند.
+     where هو مكان الاقتباس في سطر السند، ومش بيتعرض أصلًا بدون k — فغيابه في اليوم
+     كله مش تدهور. لو حتى عنصر واحد فيه where، الفحص بيمشي على اليوم كله زي الأول. */
+  if (B.length && B.every(function (it) { return !String(it.where || '').trim(); })) {
+    console.log(`   ${p}: شكل جديد — كل العناصر بلا where (تخطّي)`);
+    continue;
+  }
   const emptied = [];
   const collapsed = [];
   for (let i = 0; i < Math.max(A.length, B.length); i++) {

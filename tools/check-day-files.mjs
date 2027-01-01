@@ -146,12 +146,15 @@ function refInside(itemRef, dayRef) {
    في أيام البصخة اللي مفيهاش «إنجيل القداس»: آيته لازم تطابق آية عنصر موجود في نفس العظة
    وخانته = خانة العنصر ده.
    ممنوع: عنصر تاسع · عنصر ثامن مش «حكاية » · آية مش مطابقة · أي تكرار خانة تاني. */
-const HEKAYA_PREFIX = 'حكاية ';
+/* ٣١ ديسمبر ٢٠٢٦ (قرار الأب): العنصر الثامن اسمه بقى «قصة …» مش «حكاية …».
+   البادئة بقت قائمة عشان الفاحص يقبل الشكلين (الأيام القديمة لسه «حكاية»). */
+const HEKAYA_PREFIXES = ['حكاية ', 'قصة '];
+const isHekayaName = (s) => HEKAYA_PREFIXES.some(p => String(s || '').startsWith(p));
 function hekayaOk(its, expect, dayRefs) {
   const last = its[its.length - 1];
   if (!last) return false;
-  if (!String(last.name || '').startsWith(HEKAYA_PREFIX)) return false;
-  if (!String(last.title || '').startsWith(HEKAYA_PREFIX)) return false;
+  if (!isHekayaName(last.name)) return false;
+  if (!isHekayaName(last.title)) return false;
   const base = its.slice(0, -1);
   const slots = base.map(x => String(x.slot || '').trim());
   if (slots.length - new Set(slots).size > 1) return false;   /* السبعة الأصلية: تكرار واحد كحد أقصى (نفس قاعدة الشكل الجديد) */
@@ -172,7 +175,7 @@ function hekayaOk(its, expect, dayRefs) {
   }
   return false;
 }
-function isHekayaItem(it) { return String(it && it.title || '').startsWith(HEKAYA_PREFIX) || String(it && it.name || '').startsWith(HEKAYA_PREFIX); }
+function isHekayaItem(it) { return isHekayaName(it && it.title) || isHekayaName(it && it.name); }
 const REQ = ['slot', 'ref', 'v', 'x'];
 const OPEN_COUNT = new Set(['2027-04-26', '2027-04-27', '2027-04-28', '2027-04-29', '2027-04-30',
   /* 2028: أيام البصخة بنفس شكل ٢٠٢٧ بالساعات (قرار المالك ١٧ ديسمبر) */
@@ -249,7 +252,7 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
       if (TITLE_SHAPE.has(key)) {
         /* شكل جديد بالاسم: مفيش خانات قراءة أصلًا، فبنفحص الاسم والمرجع والنص والربط بس */
         if (its.length < 1) add('عظة بدون عناصر', { sermon: si + 1 });
-      } else if (expect && !OPEN_COUNT.has(key) && !its.some(it => it.k)) {
+      } else if (expect && !OPEN_COUNT.has(key) && !its.some(it => it.k !== undefined || !it.q)) {
         const slotsNow = its.map(it => String(it.slot || '').trim());
         let j = 0, orderOk = true, firstBad = null;
         for (const sl of slotsNow) {
@@ -271,7 +274,7 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
          من قراءات اليوم بحرية، فممكن آيتين من نفس الخانة لما آيات اليوم ما تكفيش ٤٩ خانة مختلفة.
          القواعد للشكل ده: ٧ عناصر بالظبط · كل الخانات من خانات اليوم (بدون شرط الترتيب أو تغطية
          كل الخانات) · قراءة واحدة مكررة كحد أقصى في العظة · والمرجع لازم يكون جوه مدى قراءة اليوم. */
-      const isNewShape = its.some(it => it.k);
+      const isNewShape = its.some(it => it.k !== undefined || !it.q);   /* ١ يناير ٢٠٢٧: الشكل الجديد = عناصر بلا q كمان */
       /* قرار المالك ١٩ ديسمبر: أيام البصخة (OPEN_COUNT) مستثناة من فحص الشكل الجديد كمان —
          عدد العناصر والخانات المكررة، لأن البصخة بتتقرا بالساعات وبتكرر الخانة بشكل مقصود. */
       if (isNewShape && !OPEN_COUNT.has(key)) {
