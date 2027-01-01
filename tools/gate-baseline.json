@@ -1,10 +1,11 @@
 {
  "note": "قيم مقاسة على بناء معتمد — تتغيّر بالـ--accept-baseline بس",
+ "note_20270101": "١ يناير ٢٠٢٧ — طلب أبونا: خلفية رئيسية عظات يومية = خلفية رئيسية بيت أبويا (كريمي #FAF7F1) مش البيج #FCF7EE (تغيّر @body.bg لـrgb(250, 247, 241))",
  "captured": "2026-12-29T13:07:47.553Z",
  "apps": {
   "katamares": {
    "@title": "عظات يومية",
-   "@body.bg": "rgb(252, 247, 238)",
+   "@body.bg": "rgb(250, 247, 241)",
    "@body.color": "rgb(28, 42, 47)",
    "@body.font": "\"BCX Amiri\", \"BCX Naskh\", \"Geeza Pro\", \"Noto Naskh Arabic\", \"Segoe UI\", Tahoma, serif",
    "@body.fontSize": "23.328px",

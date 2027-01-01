@@ -43,6 +43,14 @@ elif echo "$PATHS" | grep -q 'chapter/data/bundle'; then
 fi
 [ "$MANIFEST_DONE" = 1 ] && echo "   المانيفست اتحدّث" || echo "   التطبيق مش بيقرا مانيفست — مفيش خطوة"
 
+# ١ يناير ٢٠٢٧: بوابة gate.mjs كانت مش مربوطة بالنشر — «الباب مقفول» و«النشر مرفوض»
+# كانوا بيطبعوا والنشر بيكمل. دلوقتي كود خروجها بيوقف النشر فعلًا.
+if [ "$SKIP_GATES" = 0 ] && [ -f tools/gate.mjs ]; then
+  echo "== ٣أ) بوابة gate"
+  if ! node tools/gate.mjs | tail -2; then
+    echo "!! بوابة gate فشلت — مفيش نشر" >&2; exit 8
+  fi
+fi
 if [ "$SKIP_GATES" = 0 ] && [ -f tools/check-day-files.mjs ]; then
   echo "== ٣) البوابات"
   node tools/check-day-files.mjs | tail -1
