@@ -3,8 +3,8 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 /* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
-window.__rdBuild = 'katamares-20270101-125003';
-try { document.documentElement.dataset.rdJs = 'katamares-20270101-125003'; } catch (e) {}
+window.__rdBuild = 'katamares-20270101-125151';
+try { document.documentElement.dataset.rdJs = 'katamares-20270101-125151'; } catch (e) {}
 
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
@@ -2585,7 +2585,7 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
     if (!s) { s = document.createElement('style'); s.id = 'kt-orbs-css'; (document.head || document.documentElement).appendChild(s); }
     var CARD = 'var(--card,#FFFDF7)', GOLD = 'var(--gold,#C8A24A)', ACC = 'var(--acc,#6E1A24)', BG = 'var(--bg,#FFFDF7)';
     s.textContent = [
-      '.kt-fab{position:fixed;z-index:9999;left:12px;bottom:calc(160px + env(safe-area-inset-bottom,0px));width:52px;height:52px;pointer-events:none}',
+      '.kt-fab{position:fixed;z-index:9999;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:52px;height:52px;pointer-events:none}',
       '.kt-orbs,.kt-c{pointer-events:auto}',
       '.kt-fab[hidden]{display:none!important}',
       '.kt-f{pointer-events:auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:inherit;font-size:23px;line-height:1;color:#f7efe1;background:#6E1A24;border:1px solid #C8A24A;box-shadow:0 12px 26px -14px rgba(110,26,36,.6),0 2px 6px rgba(110,26,36,.07);transition:transform .22s ease;-webkit-tap-highlight-color:transparent}',
@@ -2705,20 +2705,33 @@ function closeAa() { const p = document.getElementById('aap'); if (p) p.classLis
       if (boxes[k].classList.contains('kt-empty') !== empty) boxes[k].classList.toggle('kt-empty', empty);
     }
   }
+  /* ١ يناير ٢٠٢٧ (قرار أبونا: «أقصى اليسار مع أقصى نقطة بالأسفل»): الزر العائم بيقيس أي
+     شريط سفلي ثابت ظاهر ويقعد فوقه بـ١٠px، ولو مفيش شريط يبقى ١٠px من تحت — ويتحرك معاه
+     لو ظهر/اختفى. */
+  function barH() {
+    var H = window.innerHeight, best = 0, els = document.querySelectorAll('body *');
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e.nodeType !== 1 || (e.matches && e.matches('.kt-fab'))) continue;
+      var cn = '' + (e.className && e.className.baseVal === undefined ? e.className : '');
+      if (/kt-orbs|kt-pop|kt-scrim/.test(cn)) continue;
+      var cs; try { cs = getComputedStyle(e); } catch (er) { continue; }
+      if (cs.position !== 'fixed' && cs.position !== 'sticky') continue;
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
+      var r = e.getBoundingClientRect();
+      if (r.height < 18 || r.width < window.innerWidth * 0.6) continue;
+      if (r.bottom < H - 6) continue;
+      var t = Math.round(H - r.top);
+      if (t > best) best = t;
+    }
+    return best;
+  }
   function place() {
     if (!fab) return;
-    /* الفاب فوق زرار «أعلى» اللي في الركن — مسافة ثابتة ١٢px من حدّه العلوي،
-       فالزرارين ما يتلامسوش على أي مقاس، و«أعلى» مكانه ما بيتغيّرش. */
-    var t = document.querySelector('.totop');
-    var gap = 12;
-    /* 31 Dec 2026: no .totop button in Katameros, so the fab fell back to
-       24px and covered the last card (48x52 of the Abrexis card). Fallback is now 120px. */
-    var bottom = 120;
-    if (t) {
-      var r = t.getBoundingClientRect();
-      if (r && r.height) bottom = Math.round(window.innerHeight - r.top + gap);
-    }
-    fab.style.bottom = 'calc(160px + env(safe-area-inset-bottom,0px))';
+    var b = barH();
+    window.__fabB = b;
+    fab.style.setProperty('bottom', (b ? b + 10 : 10) + 'px', 'important');
+    fab.style.setProperty('left', '10px', 'important');
     fitLabels();
   }
   /* الليبل بكلمته الكاملة: لو أعرض من الدايرة بنصغّر الخط بدل ما نقصّ الكلمة،
