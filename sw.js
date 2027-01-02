@@ -161,7 +161,7 @@ const OWN_PREFIXES = ['kat-'];         /* بادئات كاشات التطبيق
 const KEEP = ['katdata1', 'sw-heal'];                     /* كاشات مش مربوطة بالبيلد: بيانات/صور/علامة الإصلاح */
 const SHELL = [
   '/shared/ui/family-nav.js?v=fn1-20261231-1145',
-  './', 'index.html', 'data/synaxarium.json', 'app.js?v=katamares-20270103-0733', 'appbar.css?v=kat-20261220-2207',
+  './', 'index.html', '/shared/ui/fonts.js?v=fonts-5', 'data/synaxarium.json', 'app.js?v=katamares-20270103-0733', 'appbar.css?v=kat-20261220-2207',
   'appbar.js?v=kat-20270101-1667', 'bar.css?v=kat-20261225-0645',
   'ch.css?v=katamares-20270103-0733', 'coptic.js?v=kat-20261220-2207',
   'seasons.js?v=kat-20261220-2207', 'dark-fix.css?v=20261217-dark1', 'kt8.css?v=1',
