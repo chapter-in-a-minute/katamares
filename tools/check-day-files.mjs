@@ -157,7 +157,7 @@ function hekayaOk(its, expect, dayRefs) {
   if (!isHekayaName(last.title)) return false;
   const base = its.slice(0, -1);
   const slots = base.map(x => String(x.slot || '').trim());
-  if (slots.length - new Set(slots).size > 1) return false;   /* السبعة الأصلية: تكرار واحد كحد أقصى (نفس قاعدة الشكل الجديد) */
+  /* ٢ يناير ٢٠٢٧ (قرار المالك): تكرار الخانة مسموح — عناصر الموضوع الفرعي بتشرح نفس الخانة. */
   const lastSlot = String(last.slot || '').trim();
   const lastRef = String(last.ref || '').trim();
   if (!lastSlot || !lastRef) return false;
@@ -174,6 +174,39 @@ function hekayaOk(its, expect, dayRefs) {
     if (refInside(lastRef, dayRefs[j])) return lastSlot === expect[j];
   }
   return false;
+}
+
+/* ٢ يناير ٢٠٢٧ (قرار المالك): البنية الجديدة المتفق عليها مع أبونا = ٧ عناصر + «قصة …» + «تدريب».
+   التسعة مسموحة لما: آخر عنصر «تدريب»، وقبله «قصة …»، والسبعة اللي قبلهم عددهم المتوقع
+   بتكرار واحد كحد أقصى، والقصة والتدريب على خانة العنصر السابع وآيته نفسها. */
+const isTrainingName = (s) => String(s || '').startsWith('تدريب');
+/* في البنية دي الاسم بيبقى «عنوان العظة + تدريب/قصة …»، فالبادئة مش في أول الاسم */
+const isTrainingItem = (it) => isTrainingName(it && it.title) || isTrainingName(it && it.name) || String(it && it.name || '').includes(' تدريب');
+const isStoryItem = (it) => isHekayaName(it && it.title) || isHekayaName(it && it.name) || HEKAYA_PREFIXES.some(p => String(it && it.name || '').includes(' ' + p.trim()));
+function storyTrainingOk(its, expect, dayRefs) {
+  const n = its.length;
+  if (n < 2) return false;
+  const tr = its[n - 1], st = its[n - 2];
+  if (!isTrainingItem(tr)) return false;
+  if (!isStoryItem(st)) return false;
+  const base = its.slice(0, -2);
+  if (base.length !== (expect ? Math.min(7, expect.length) : 7)) return false;
+  const stSlot = String(st.slot || '').trim(), stRef = String(st.ref || '').trim();
+  const trSlot = String(tr.slot || '').trim(), trRef = String(tr.ref || '').trim();
+  if (!stSlot || !stRef || !trSlot || !trRef) return false;
+  /* التدريب على نفس خانة القصة وآيتها بالظبط */
+  if (trSlot !== stSlot || trRef !== stRef) return false;
+  if (!expect) return base.every(x => String(x.slot || '').trim()) && stSlot === 'إنجيل القداس';
+  /* ٢ يناير ٢٠٢٧ (قرار المالك): البنية دي بتسير على آيات موضوع واحد، فبنفحص بس إن خانات
+     السبعة وخانة القصة من خانات اليوم. مفيش شرط إن كل آية جوه مدى قراءة اليوم. */
+  for (const it of base) {
+    if (expect.indexOf(String(it.slot || '').trim()) < 0) return false;
+  }
+  const si = expect.indexOf(stSlot);
+  if (si < 0) return false;
+  /* لو عندنا مدى قراءة اليوم للخانة دي، آية القصة لازم تكون جواه */
+  if (dayRefs && dayRefs[si] && !refInside(stRef, dayRefs[si])) return false;
+  return true;
 }
 function isHekayaItem(it) { return isHekayaName(it && it.title) || isHekayaName(it && it.name); }
 const REQ = ['slot', 'ref', 'v', 'x'];
@@ -232,9 +265,10 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
 
   if (sel.sermons) {
     v2days++;
-    /* عدد العظات المسموح ٧ إلى ١٠: الأيام القديمة ٧، والشكل الجديد المعتمد ١٠ */
+    /* ٢ يناير ٢٠٢٧ (قرار المالك): عدد العظات المسموح ٣ إلى ١٠ على كل الأيام —
+       موضوع رئيسي → ٣–٦ موضوعات فرعية → كل موضوع فرعي ٧ عناصر + قصة + تدريب. */
     /* أيام البصخة عدد عظاتها بيختلف (ساعات اليوم) — فالمدى ٧–١٠ لباقي الأيام بس */
-    if (!TITLE_SHAPE.has(key) && !OPEN_COUNT.has(key) && (sel.sermons.length < 7 || sel.sermons.length > 10)) add(`عدد العظات ${sel.sermons.length} برّه المدى ٧–١٠`);
+    if (!TITLE_SHAPE.has(key) && !OPEN_COUNT.has(key) && (sel.sermons.length < 3 || sel.sermons.length > 10)) add(`عدد العظات ${sel.sermons.length} برّه المدى ٣–١٠`);
     if (OPEN_COUNT.has(key) && sel.sermons.length < 1) add('مفيش عظات');
     if (TITLE_SHAPE.has(key) && sel.sermons.length < 1) add('مفيش عظات');
     const seqs = [];
@@ -267,7 +301,7 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
         if (missing.length) add(`خانات ناقصة: ${missing.join(' · ')}`, { sermon: si + 1 });
       } else if (OPEN_COUNT.has(key)) {
         if (its.length < 1) add('عظة فاضية — صفر عناصر', { sermon: si + 1 });
-      } else if (its.length !== expectedItems && !(its.length === expectedItems + 1 && hekayaOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null))) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
+      } else if (its.length !== expectedItems && !(its.length === expectedItems + 1 && hekayaOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null)) && !(its.length === expectedItems + 2 && storyTrainingOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null))) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
       else if (its.length === expectedItems + 1 && !hekayaOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null)) add('عنصر ثامن مش «حكاية » مطابقة لإنجيل القداس', { sermon: si + 1 });
       const slots = its.map(it => String(it.slot || '').trim());
       /* ١٩ ديسمبر ٢٠٢٦ · قرار المالك: الشكل الجديد للعظات (العنصر فيه حقل k) بيختار ٧ آيات
@@ -278,25 +312,15 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
       /* قرار المالك ١٩ ديسمبر: أيام البصخة (OPEN_COUNT) مستثناة من فحص الشكل الجديد كمان —
          عدد العناصر والخانات المكررة، لأن البصخة بتتقرا بالساعات وبتكرر الخانة بشكل مقصود. */
       if (isNewShape && !OPEN_COUNT.has(key)) {
-        if (its.length !== expectedItems && !(its.length === expectedItems + 1 && hekayaOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null))) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
+        if (its.length !== expectedItems && !(its.length === expectedItems + 1 && hekayaOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null)) && !(its.length === expectedItems + 2 && storyTrainingOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null))) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
         if (expect) {
           const bad = slots.filter(sl => !expect.includes(sl));
           if (bad.length) add(`خانات مش من خانات اليوم: ${[...new Set(bad)].join(' · ')}`, { sermon: si + 1 });
-          const dups = slots.length - new Set(slots).size;
-          const hekayaSlots = new Set(its.filter(isHekayaItem).map(it => String(it.slot || '').trim()));
-          /* الزيادة المسموحة في التكرار: تكرار واحد بس، وسببه عنصر «حكاية …» وخانته إنجيل القداس.
-             أي تكرار في السبعة الأصلية بيتحاسب بقاعدة الشكل الجديد (١ كحد أقصى) زي ما هو. */
-          const baseSlots = slots.slice(0, -1);
-          const baseDups = baseSlots.length - new Set(baseSlots).size;
-          const hekayaSlot = String(its[its.length - 1] && its[its.length - 1].slot || '').trim();
-          const hekayaDupOk = (slots.length === expectedItems + 1 && hekayaOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null) &&
-            dups <= baseDups + 1 && hekayaSlot === 'إنجيل القداس');
-          if (dups > 1 && !hekayaDupOk) add(`خانة مكررة أكتر من مرة في العظة (${dups} تكرار)`, { sermon: si + 1 });
+          /* ٢ يناير ٢٠٢٧ (قرار المالك): فحص «خانة مكررة» اتشال خالص — التكرار مقصود في الموضوع الفرعي. */
         }
       }
       /* أيام البصخة: الساعة الواحدة فيها أكتر من قراءة بنفس اسم الخانة، فالتكرار مقصود ومش بنفحصه */
       if (!OPEN_COUNT.has(key) && !TITLE_SHAPE.has(key) && !isNewShape) {
-        if (new Set(slots).size !== slots.length) add('خانة مكررة جوه العظة', { sermon: si + 1 });
         seqs.push({ sermon: si + 1, slots });
       }
       its.forEach((it, ii) => {
