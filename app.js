@@ -3,8 +3,8 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 /* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
-window.__rdBuild = 'katamares-20270102-1910';
-try { document.documentElement.dataset.rdJs = 'katamares-20270102-1910'; } catch (e) {}
+window.__rdBuild = 'katamares-20270102-1925';
+try { document.documentElement.dataset.rdJs = 'katamares-20270102-1925'; } catch (e) {}
 
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
@@ -1004,13 +1004,18 @@ const smArchChain = k => {
 };
 const smStripArch = o => { if (!o || !o.__arch) return o; const c = Object.assign({}, o); delete c.__arch; return c; };
 let smIdx = null;                 // فهرس التواريخ → مراجعة اليوم (null = الفهرس مش بيبعت مراجعات)
+/* ٢ يناير ٢٠٢٧: الفهرس نفسه كان بيتقرا من كاش المتصفح (max-age=600)، فجهاز فتح التطبيق
+   قبل النشرة كان بيشوف ستامبات قديمة ويحسب اليوم المحفوظ «حديث» وميسألش الشبكة أصلًا.
+   دلوقتي الفهرس بيتطلب بـ?v=<ستامب التطبيق> وno-store، فأول فتحة بعد أي نشرة بتجيب فهرس جديد. */
+const APP_VER = ((typeof document !== 'undefined' && document.querySelector && document.querySelector('meta[name="app-build"]')) || {}).content || '';
+const smIndexUrl = () => DB + 'data/sermons/index.json' + (APP_VER ? ('?v=' + encodeURIComponent(APP_VER)) : '');
 function smIndex() {
   if (smIdx) return Promise.resolve(smIdx);
-  return fetch(DB + 'data/sermons/index.json').then(r => (r && r.ok ? r.json() : null))
+  return fetch(smIndexUrl(), { cache: 'no-store' }).then(r => (r && r.ok ? r.json() : null))
     .then(j => {
       const m = new Map();
       ((j && j.days) || []).forEach(d => { if (d && d[0]) m.set(String(d[0]), d.length > 2 ? String(d[2]) : null); });
-      smIdx = m; return smIdx;
+      smIdx = m; smPurgeStale(m); return smIdx;
     })
     .catch(() => null);           /* فشل شبكة: ما نخزّنش فهرس فاضي عشان نحاول تاني */
 }
@@ -1041,6 +1046,39 @@ async function smIdbPut(k, v) {
       const q = db.transaction('days', 'readwrite').objectStore('days').put(v, k);
       q.onsuccess = () => res(1); q.onerror = () => res(0);
     });
+  } catch (e) { }
+}
+async function smIdbDel(k) {
+  try {
+    const db = await smDB();
+    await new Promise(res => {
+      const q = db.transaction('days', 'readwrite').objectStore('days').delete(k);
+      q.onsuccess = () => res(1); q.onerror = () => res(0);
+    });
+  } catch (e) { }
+}
+/* ٢ يناير ٢٠٢٧: أي يوم محفوظ بمراجعة مختلفة عن ستامب الفهرس الحالي بيتشال فورًا، فالجهاز
+   يقرأ الملف الجديد من الشبكة بدل ما يفضل على القديم، والستوريج مايتضخمش بمفاتيح ميتة.
+   الأيام اللي مش في الفهرس (مفيش لها ملف عظة) مااتلمستش. */
+let smPurged = false;
+async function smPurgeStale(m) {
+  if (smPurged || !m || !m.size) return;
+  smPurged = true;
+  try {
+    const db = await smDB();
+    const keys = await new Promise(res => {
+      const q = db.transaction('days').objectStore('days').getAllKeys();
+      q.onsuccess = () => res(q.result || []); q.onerror = () => res([]);
+    });
+    for (const k of keys) {
+      const want = m.get(String(k));
+      if (want === undefined) continue;
+      const have = smRev(await smIdbGet(k));
+      if (want !== null && have !== undefined && String(have) !== String(want)) {
+        await smIdbDel(k);
+        if (SM && SM.days) delete SM.days[String(k)];
+      }
+    }
   } catch (e) { }
 }
 /* المخزن بقى فيه مراجعة لكل يوم: {__rev, data}. اليوم المحفوظ قبل التحديث ده
