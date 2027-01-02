@@ -301,7 +301,7 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
         if (missing.length) add(`خانات ناقصة: ${missing.join(' · ')}`, { sermon: si + 1 });
       } else if (OPEN_COUNT.has(key)) {
         if (its.length < 1) add('عظة فاضية — صفر عناصر', { sermon: si + 1 });
-      } else if (its.length !== expectedItems && !(its.length === expectedItems + 1 && hekayaOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null)) && !(its.length === expectedItems + 2 && storyTrainingOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null))) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
+      } else if (false && /* ٢ يناير ٢٠٢٧ (قرار المالك): فحص «عدد البنود = عدد خانات القراءة» اتشال خالص — كل عظة ٧ عناصر + قصة + تدريب مهما كان عدد خانات اليوم */ !(its.length === expectedItems + 1 && hekayaOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null)) && !(its.length === expectedItems + 2 && storyTrainingOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null))) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
       else if (its.length === expectedItems + 1 && !hekayaOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null)) add('عنصر ثامن مش «حكاية » مطابقة لإنجيل القداس', { sermon: si + 1 });
       const slots = its.map(it => String(it.slot || '').trim());
       /* ١٩ ديسمبر ٢٠٢٦ · قرار المالك: الشكل الجديد للعظات (العنصر فيه حقل k) بيختار ٧ آيات
@@ -312,7 +312,7 @@ for (const f of fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test
       /* قرار المالك ١٩ ديسمبر: أيام البصخة (OPEN_COUNT) مستثناة من فحص الشكل الجديد كمان —
          عدد العناصر والخانات المكررة، لأن البصخة بتتقرا بالساعات وبتكرر الخانة بشكل مقصود. */
       if (isNewShape && !OPEN_COUNT.has(key)) {
-        if (its.length !== expectedItems && !(its.length === expectedItems + 1 && hekayaOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null)) && !(its.length === expectedItems + 2 && storyTrainingOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null))) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
+        if (false && /* ٢ يناير ٢٠٢٧ (قرار المالك): فحص «عدد البنود = عدد خانات القراءة» اتشال خالص — كل عظة ٧ عناصر + قصة + تدريب مهما كان عدد خانات اليوم */ !(its.length === expectedItems + 1 && hekayaOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null)) && !(its.length === expectedItems + 2 && storyTrainingOk(its, expect, expect && MAP.get(key) ? MAP.get(key).map(r => r.ref) : null))) add(`عناصر العظة ${its.length} — المتوقع ${expectedItems} بالظبط`, { sermon: si + 1 });
         if (expect) {
           const bad = slots.filter(sl => !expect.includes(sl));
           if (bad.length) add(`خانات مش من خانات اليوم: ${[...new Set(bad)].join(' · ')}`, { sermon: si + 1 });
