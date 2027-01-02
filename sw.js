@@ -426,7 +426,7 @@ async function navigation(req) {
     var only = await net;
     return (only && only.ok) ? only : offline();
   }
-  var winner = await Promise.race([net, later(NAV_MS, null)]);
+  var winner = await Promise.race([net, later(NAV_MS * 4, null)]);
   if (winner && winner.ok) return winner;
   return cached || offline();
 }
