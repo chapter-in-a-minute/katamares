@@ -3,8 +3,8 @@
 
 const HOME = '/' + (location.pathname.split('/')[1] || '') + '/';
 /* علامة البيلد اللي بتشتغل فعلاً — data-rd في HTML و data-rd-js هنا */
-window.__rdBuild = 'katamares-20270102-2100';
-try { document.documentElement.dataset.rdJs = 'katamares-20270102-2100'; } catch (e) {}
+window.__rdBuild = 'katamares-20270102-2115';
+try { document.documentElement.dataset.rdJs = 'katamares-20270102-2115'; } catch (e) {}
 
 const HUB = 'بيت أبويا';
 const INDEX = '/katamares/';   // فهرس التطبيقات
@@ -1099,6 +1099,17 @@ async function smFetchDay(k) {
     return await r.json();
   } catch (e) { return null; }
 }
+/* ٢ يناير ٢٠٢٧: أول فتحة بعد نشرة، اليوم لسه مش متنزّل، فأول طلب ساعات بيرجع فاضي
+   (سباق مع تفعيل الـSW). بدل ما نعرض «غير متاحة دون اتصال» على طول، بنحاول تاني
+   تلقائيًا مرتين بمهل قصيرة قبل ما نعتبره فشل. */
+async function smFetchDayRetry(k) {
+  for (let i = 0; i < 3; i++) {
+    const j = await smFetchDay(k);
+    if (j !== null) return j;
+    if (i < 2) await new Promise(r => setTimeout(r, 700 * (i + 1)));
+  }
+  return null;
+}
 async function smSaveDay(k, rev, j, keep) {
   await smIdbPut(k, { __rev: (rev === undefined ? null : rev), data: j });
   if (keep) { SM.days = SM.days || {}; SM.days[k] = j; }
@@ -1157,8 +1168,8 @@ async function smLoad(g, keep) {
       }
       return data;
     }
-    let j = await smFetchDay(k);
-    if (j === null && arch) { const ja = await smFetchDay(arch.key); if (ja) j = Object.assign({}, ja, { __arch: arch.key, __arcy: arch.cy }); }
+    let j = await smFetchDayRetry(k);
+    if (j === null && arch) { const ja = await smFetchDayRetry(arch.key); if (ja) j = Object.assign({}, ja, { __arch: arch.key, __arcy: arch.cy }); }
     if (j === null) {
       /* مفيش شبكة: بنرجع المحفوظ القديم بدل ما نعرض «مفيش عظات» */
       if (data) { if (keep) { SM.days = SM.days || {}; SM.days[k] = data; } return data; }
@@ -1368,11 +1379,13 @@ function sermBlock(g) {
     <div class="sermbox${op ? ' open' : ''}">`;
   if (!d) {
     if (smPending(g)) {
-      h += `<p class="sermnone">بيحمّل عظات هذا اليوم…</p>`;
+      h += `<p class="sermnone">بنجهّز عظات اليوم…</p>`;
     } else if (smNoDay.has(iso(g))) {
       h += `<p class="sermnone">لم تُكتب عظات هذا اليوم بعد، ولا توجد عظة مطابقة في أرشيف السنوات التي من نفس نوع سنتها.</p>`;
     } else if (smFail.has(iso(g))) {
-      h += `<p class="sermnone">عظات هذا اليوم غير متاحة دون اتصال. اتصل بالإنترنت مرة واحدة فتُنزَّل وتبقى محفوظة.</p>`;
+      h += navigator.onLine === false
+        ? `<p class="sermnone">عظات هذا اليوم غير متاحة دون اتصال. اتصل بالإنترنت مرة واحدة فتُنزَّل وتبقى محفوظة.</p>`
+        : `<p class="sermnone">بنجهّز عظات اليوم… لسه بنحاول نحمّلها. لو ماوصلتش في ثانية، اضغط تحديث الصفحة.</p>`;
     } else if (g.y <= 2027) {   // زر المقترح التجريبي بيودّي لـ٤ ديسمبر ٢٠٢٦: مالوش معنى برّه سنين العظات
       h += `<p class="sermnone">العظات تُكتب يومًا بيوم على قراءات اليوم نفسه. المقترح التجريبي جاهز لقراءات الجمعة ${AR(4)} ديسمبر.</p>
       <button class="sermgo" data-d="${SERM_DAY}">عرض مقترح عظات الجمعة</button>`;
